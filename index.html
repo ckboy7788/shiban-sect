@@ -4275,16 +4275,21 @@ function interact(){
 }
 function updateFPS(dt){
   const p = player.p;
-  const run = keys.ShiftLeft || keys.ShiftRight || (touch.joy && !player.flying && Math.hypot(touch.joy.x, touch.joy.y) > 0.92);
-  const sp = player.boat ? (run ? 11 : 7) : player.flying ? 20 : player.swim ? 2.6 : (run && mode === 'fps' ? 9 : 5);
+  const run = keys.ShiftLeft || keys.ShiftRight || (touch.joy && !player.flying && Math.hypot(touch.joy.x, touch.joy.y) > 0.85);
+  const wdt = player.raw || dt; player.raw = 0;      // 走路用真正經過的時間
+  const want = player.boat ? (run ? 15 : 10) : player.flying ? 28 : player.swim ? 5 : mode !== 'fps' ? 7 : run ? 18 : 9;
+  const push = touch.joy && !run && !player.flying ? Math.max(0.4, Math.min(1, Math.hypot(touch.joy.x, touch.joy.y) / 0.7)) : 1;      // 搖桿輕推就慢慢走
+  player.spd = player.moving ? Math.min(want, Math.max(player.spd || 0, 6) + wdt*40) : 6;                                          // 起步稍微加速，不會一按就衝出去
+  const sp = (player.boat || player.flying ? want : Math.min(want, player.spd)) * push;
   const f = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw)), r = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
   const mv = new THREE.Vector3();
   if (keys.KeyW) mv.add(f); if (keys.KeyS) mv.sub(f); if (keys.KeyD) mv.add(r); if (keys.KeyA) mv.sub(r);
   if (touch.joy) mv.addScaledVector(f, -touch.joy.y).addScaledVector(r, touch.joy.x);
   if ($('dialog').classList.contains('on') || (RIT.on && RIT.on.kind !== 'chant')) mv.set(0, 0, 0);
   if (RIT.on || player.downT > 0 || player.cliff) mv.set(0, 0, 0);
-  const moving = mv.lengthSq() > 0;
-  if (moving) mv.normalize().multiplyScalar(sp*dt);
+  if ($('atlas').classList.contains('on')) mv.set(0, 0, 0);
+  const moving = player.moving = mv.lengthSq() > 0;
+  if (moving) mv.normalize().multiplyScalar(sp*(player.boat ? dt : wdt));
   if (combat.dash) mv.set(0, 0, 0);
   if (mode === 'interior'){
     player.pos.x = Math.max(-6.3, Math.min(6.3, player.pos.x + mv.x));
@@ -4292,10 +4297,11 @@ function updateFPS(dt){
   } else if (player.flying){
     // 御劍：每個方向分開移動，碰到島、島下的岩層或樓閣就停住（身體和頭都要檢查）
     let vy = 0;
-    if (keys.Space) vy += sp*0.6*dt;
-    if (run) vy -= sp*0.6*dt;
+    if (keys.Space) vy += sp*0.6*wdt;
+    if (run) vy -= sp*0.6*wdt;
     const P = player.pos;
-    for (const [ax, d] of [['x', mv.x], ['z', mv.z], ['y', vy]]){
+    const n = Math.max(1, Math.ceil(Math.hypot(mv.x, mv.z, vy) / 0.5));      // 分小步走，快了也不會穿牆
+    for (let i = 0; i < n; i++) for (const [ax, d] of [['x', mv.x/n], ['z', mv.z/n], ['y', vy/n]]){
       if (!d) continue;
       const nx = P.x + (ax === 'x' ? d : 0), ny = P.y + (ax === 'y' ? d : 0), nz = P.z + (ax === 'z' ? d : 0);
       if (!solidAt(nx, ny, nz) && !solidAt(nx, ny + 1.7, nz)) P[ax] += d;
@@ -4304,7 +4310,8 @@ function updateFPS(dt){
   } else if (player.boat){
     boatMove(mv, dt);
   } else {
-    for (const [ax, val] of [['x', mv.x], ['z', mv.z]]){
+    const n = Math.max(1, Math.ceil(mv.length() / 0.3));
+    for (let i = 0; i < n; i++) for (const [ax, val] of [['x', mv.x/n], ['z', mv.z/n]]){
       if (!val) continue;
       const nx = player.pos.x + (ax === 'x' ? val : 0), nz = player.pos.z + (ax === 'z' ? val : 0);
       const cur = player.pos.y, g = groundAt(nx, nz, cur);
@@ -4313,7 +4320,7 @@ function updateFPS(dt){
         player.jh = Math.max(0, cur - g);
         if (player.jh > 0.05 && player.fallFrom == null) player.fallFrom = cur;
       }
-      player.pos.x = nx; player.pos.z = nz; player.gy = g;
+      player.pos.x = nx; player.pos.z = nz; player.gy = g; player.pos.y = g + player.jh;
     }
   }
   if (!player.flying){                       // 跳躍與重力
@@ -4333,7 +4340,7 @@ function updateFPS(dt){
   p.foot.visible = player.flying; p.back.visible = !player.flying;
   if (player.flying){ setPose(p, 0, 0.35); p.g.position.y += Math.sin(clock.elapsedTime*3)*0.08; }
   else if (moving){
-    p.phase += dt*sp*1.6;
+    p.phase += dt*(3.5 + sp*0.85);
     const s = Math.sin(p.phase)*0.6;
     p.legL.rotation.x = s; p.legR.rotation.x = -s; p.armL.rotation.x = -s*0.6; p.armR.rotation.x = s*0.6;
     p.g.position.y += Math.abs(Math.cos(p.phase))*0.05;
@@ -5008,7 +5015,7 @@ function hurtPlayer(d){
   if (p.hp <= 0) playerKO();
 }
 function landFall(h){                               // 從高處跳下來：5 公尺以內沒事；越高扣越多（約 50 公尺會摔暈）
-  if (!player.p || h < 5) return;
+  if (!player.p || !player.p.hpMax || h < 5) return;
   burst(player.pos.clone().setY(player.gy + 0.3), '#e8e0cc', 2 + Math.min(4, h/10));
   const d = Math.round(player.p.hpMax * Math.min(1.2, (h - 5)/45));
   if (d <= 0) return;
@@ -6836,10 +6843,10 @@ function hallDrawer(b){                                  // 全景點樓閣：�
 }
 // ----- 地圖與傳送陣 -----
 const at = (g, x, z) => g.localToWorld(new THREE.Vector3(x, 0, z));
-const PLACES = [['山門廣場', '主峰', () => at(center.g, 0, 14)], ['文昌殿', '上香、拜文昌', () => at(wenIsl.g, 0, 11)], ['武學閣', '演武峰', () => doorWorld(skillB)], ['考驗塔', '師生登入後練習', () => doorWorld(towerB)],
+const PLACES = [['山門廣場', '主峰', () => at(center.g, 0, 14)], ['文昌殿', '上香、拜文昌', () => at(wenIsl.g, 0, 11), wenIsl.g], ['武學閣', '演武峰', () => at(skillB.isl.g, skillB.lx, skillB.lz + 8.2), skillB.isl.g], ['考驗塔', '師生登入後練習', () => at(towerB.isl.g, towerB.lx, towerB.lz + 8.2), towerB.isl.g],
   ['天湖碼頭', '坐船、釣魚、海洋生物', () => new THREE.Vector3(30, GY, 34)], ['科學城', '27 位科學家', () => at(CITY.g, 0, 6)], ['大學區', '傅科擺、特斯拉線圈', () => at(UNI.g, 0, 12)],
   ['物理研究院', '模擬與競賽', () => at(INST.isl.g, 0, 19)], ['探界晶圓一廠', '晶片怎麼做', () => at(FAB.g, FAB.entry.x, FAB.entry.z)], ['諾貝爾獎殿堂', '得主與貢獻', () => at(NOBEL.g, 0, NOBEL.D/2 - 4)]];
-function travel(to, inside){                             // to：樓閣，或世界座標
+function travel(to, inside, yaw){                             // to：樓閣，或世界座標
   if (!meP) return openGate();
   closeAtlas(true); closeDrawer(); if (talkNPC) closeDialog();
   if (player.cliff) return toast('思過期間不能離開');
@@ -6849,11 +6856,11 @@ function travel(to, inside){                             // to：樓閣，或世
   const b = to.unit || to.skillHall || to.towerHall ? to : null, w = b ? at(b.isl.g, b.lx, b.lz + 8.2) : to.clone();
   const g = groundAt(w.x, w.z, w.y + 1); if (g !== null) w.y = g;
   player.flying = false; player.pos.copy(w); player.gy = w.y; player.jh = 0; player.vy = 0; player.fallFrom = null;
-  player.yaw = b ? b.isl.g.rotation.y : Math.PI; player.pitch = -0.12; player.p.g.position.copy(w); player.p.g.rotation.set(0, player.yaw + Math.PI, 0);
+  player.yaw = b ? b.isl.g.rotation.y : yaw != null ? yaw : Math.PI; GATE.armed = false; touch.joy = null; player.pitch = -0.12; player.p.g.position.copy(w); player.p.g.rotation.set(0, player.yaw + Math.PI, 0);
   if (b && b.unit && inside) enterHall(b);
   relock();
 }
-function openAtlas(){ if (!meP) return openGate(); freeMouse(); $('toast').style.display = 'none'; $('aq').value = ''; renderAtlas(); $('atlas').classList.add('on'); if (!touchMode) $('aq').focus(); }
+function openAtlas(from){ if (!meP) return openGate(); GATE.on = from && from.rings ? from : null; $('atlas').querySelector('h3').textContent = GATE.on ? '傳送門・要去哪裡？' : '地圖・傳送陣'; touch.joy = null; freeMouse(); $('toast').style.display = 'none'; $('aq').value = ''; renderAtlas(); $('atlas').classList.add('on'); if (!touchMode && !GATE.on) $('aq').focus(); }
 function closeAtlas(quiet){ $('atlas').classList.remove('on'); $('aq').blur(); if (quiet !== true) relock(); }
 const ckNorm = t => t.toLowerCase().replace(/\s/g, '').replace(/都普勒|doppler/g, '都卜勒').replace(/克普勒/g, '克卜勒');
 function renderAtlas(){
@@ -6861,12 +6868,17 @@ function renderAtlas(){
   const sec = (title, color, rows) => { if (!rows.length) return; const h = document.createElement('h4'), i = document.createElement('i'); i.style.background = color; h.append(i, title); const d = document.createElement('div'); d.className = 'ag';
     rows.forEach(([n, s, fn]) => { const e = document.createElement('button'), m = document.createElement('small'); m.textContent = s; e.append(n, m); e.onclick = fn; d.append(e); }); box.append(h, d); };
   const hit = t => !q || ckNorm(t).includes(q);
+  if (GATE.on && !q){                                      // 從傳送門打開：先列主要建築，其他樓閣用搜尋
+    const rows = l => l.filter(s => s !== GATE.on).map(s => [s.name, s.note, () => s.go()]);
+    sec('主要建築', '#9fd4ff', rows(GATES.filter(s => s.color === '#9fd4ff'))); sec('物理分區', '#e2b552', rows(GATES.filter(s => s.color !== '#9fd4ff')));
+    const m = document.createElement('p'); m.textContent = '要直接到某一座樓閣，在上面輸入單元名稱。'; box.append(m); return;
+  }
   depts.forEach(d => sec(d.dept, d.color, allBuildings.filter(b => b.dept === d.dept && b.unit && hit(b.name + (q ? d.dept : ''))).map(b => [b.name, b.files + ' 項教材', () => travel(b, false)])));
   if (q) sec('教材', '#e2b552', [...CKI.values()].filter(o => hit(o.name + o.topic)).slice(0, 40).map(o => [o.name, o.unit + '・' + CK_ICON[o.kind], () => openCk(o.id)]));
-  sec('其他去處', '#9fd4ff', PLACES.filter(p => hit(p[0] + p[1])).map(([n, s, f]) => [n, s, () => travel(f())]));
+  sec('其他去處', '#9fd4ff', PLACES.filter(p => hit(p[0] + p[1])).map(([n, s, f, face]) => [n, s, () => travel(f(), false, face && face.rotation.y)]));
   if (!box.children.length){ const m = document.createElement('p'); m.textContent = '沒有找到，換個詞試試。'; box.append(m); }
 }
-$('atlasBtn').onclick = openAtlas; $('aclose').onclick = closeAtlas; $('aq').oninput = renderAtlas;
+$('atlasBtn').onclick = () => openAtlas(); $('aclose').onclick = closeAtlas; $('aq').oninput = renderAtlas;
 // ----- 各分區的標誌：大路旁一眼認得出來 -----
 const AREA_FX = [];
 {
@@ -6897,7 +6909,50 @@ const AREA_FX = [];
 }
 function updateAreas(t){
   if (meP) meP.g.children.forEach(o => { if (o.isSprite && o.center.y === 0) o.visible = mode !== 'interior'; });   // 樓閣裡不顯示自己的名牌，才不會擋住教材
-  AREA_FX.forEach(f => f(t)); }
+  AREA_FX.forEach(f => f(t)); updateGates(t); }
+// ----- 傳送門：主要建築前各一座，走進去選目的地 -----
+const GATES = [], GATE = {armed:true, on:null};
+{
+  scene.updateMatrixWorld(true);
+  const spots = depts.map(d => { const isl = islands.find(i => i.name === d.dept); return {name:d.dept, note:'大路旁的分區廣場', color:d.color, w:at(isl.g, 0, 15.5), yaw:isl.g.rotation.y, go(){ travel(this.w, false, this.yaw); }}; })
+    .concat(PLACES.map(([name, note, f, face]) => ({name, note, color:'#9fd4ff', w:f(), face, go(){ travel(f(), false, face && face.rotation.y); }})));
+  // 在建築前的空地找位置：地要平、沒有牆、走得過去、不擋住別的門口
+  const free = (x, z, y) => { const g = groundAt(x, z, y + 0.5); return g !== null && Math.abs(g - y) < 0.06 && !COLL.some(c => insideBox(c, x, y, z)) && !ZONES.some(zn => { const l = zn.isl.g.worldToLocal(tmpV2.set(x, zn.isl.g.position.y, z)); return l.x > zn.x0 - 1 && l.x < zn.x1 + 1 && l.z > zn.z0 - 1 && l.z < zn.z1 + 1; }); };
+  const doors = allBuildings.map(doorWorld).concat(spots.map(s => s.w));
+  const folk = people.map(q => q.g.getWorldPosition(new THREE.Vector3()));
+  for (const s of spots){
+    const g0 = groundAt(s.w.x, s.w.z, s.w.y + 1); if (g0 !== null) s.w.y = g0;
+    const y = s.w.y; let best = null;
+    for (const r of s.name === '文昌殿' ? [10, 9, 11, 12, 13] : [6, 7, 8, 9, 5, 11, 13]) for (let k = 0; k < 24 && !best; k++){
+      const a = Math.PI/2 * (k % 2 ? -1 : 1) + Math.ceil(k/4) * 0.26 * (k % 4 < 2 ? 1 : -1), x = s.w.x + Math.sin(a)*r, z = s.w.z + Math.cos(a)*r;
+      if (s.face){ const l = s.face.worldToLocal(new THREE.Vector3(x, y, z)), o = s.face.worldToLocal(s.w.clone()); if (s.name === '文昌殿' ? l.z < 7 || l.z > 9.8 || Math.abs(l.x) < 9 : l.z < o.z) continue; }      // 不放在建築正面和人物之間
+      let ok = doors.every(d => Math.abs(d.y - y) > 3 || Math.hypot(d.x - x, d.z - z) > 4.6) && folk.every(d => Math.hypot(d.x - x, d.z - z) > 3.4 || Math.abs(d.y - y) > 3) && GATES.every(q => q.p.distanceTo(tmpV.set(x, y, z)) > 9);
+      for (let i = 0; ok && i < 12; i++) ok = free(x + Math.sin(i*Math.PI/6)*2.1, z + Math.cos(i*Math.PI/6)*2.1, y);
+      for (let t = 0; ok && t <= 1; t += 0.1) ok = free(s.w.x + (x - s.w.x)*t, s.w.z + (z - s.w.z)*t, y);
+      if (ok) best = new THREE.Vector3(x, y, z);
+    }
+    if (!best){ console.warn('傳送門找不到位置：' + s.name); continue; }
+    const g = new THREE.Group(); g.position.copy(best); g.rotation.y = Math.atan2(s.w.x - best.x, s.w.z - best.z); scene.add(g);
+    cube(4.2, 0.12, 2.2, M.stoneLight, 0, 0.06, 0, g, false);
+    for (const sx of [-1, 1]){ cube(0.55, 3.9, 0.7, M.stone, sx*1.75, 2.05, 0, g); cube(0.75, 0.3, 0.9, M.gold, sx*1.75, 4.05, 0, g); }
+    cube(4.6, 0.5, 0.8, M.gold, 0, 4.4, 0, g);
+    const film = new THREE.Mesh(new THREE.PlaneGeometry(2.95, 3.95), new THREE.MeshBasicMaterial({color:'#5fc8ff', transparent:true, opacity:0.5, side:THREE.DoubleSide, depthWrite:false})); film.position.y = 2.1; g.add(film);
+    const rings = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 6, 32), new THREE.MeshBasicMaterial({color:'#eafaff', transparent:true, depthWrite:false})); m.position.y = 2.1; g.add(m); return m; });
+    const sp = labelSprite([['傳送門', 58, '#9fe4ff', 44], [s.name, 38, '#ffe3a0', 100]], 512, 136, 5.6, 1.5); sp.position.y = 5.7; g.add(sp);
+    s.p = best; s.film = film; s.rings = rings; s.sp = sp; s.g = g; GATES.push(s);
+  }
+  COLL.forEach(c => { c.inv = null; });
+}
+function updateGates(t){
+  const walk = mode === 'fps' && !player.flying && !player.boat; let near = null, nd = 1e9;
+  for (const s of GATES){
+    const d = mode === 'overview' ? 1e9 : s.p.distanceTo(player.pos); if (d < nd){ nd = d; near = s; }
+    s.sp.visible = d < 46;
+    if (d < 90){ s.film.material.opacity = 0.42 + Math.sin(t*2.4)*0.12; s.rings.forEach((m, i) => { const k = (t*0.45 + i/3) % 1; m.scale.setScalar(0.15 + k*1.2); m.material.opacity = (1 - k)*0.9; }); }
+  }
+  if (nd > 2.8) GATE.armed = true;
+  else if (walk && GATE.armed && nd < 1.6 && !player.cliff && !RIT.on && !(player.downT > 0)){ GATE.armed = false; openAtlas(near); }
+}
 // ----- 山門：訪客取名、示範門人 -----
 const MEMBER = AUTH.role !== 'guest';                      // 已用學校帳號登入
 document.body.classList.toggle('member', MEMBER);
@@ -6936,7 +6991,7 @@ function join(role, rec){
   const P = $('pause').querySelector('p'); P.innerHTML = HELP;
   if (WC.root) scene.updateMatrixWorld(true);
   enterFPS(meP); player.pitch = -0.06; player.yaw = Math.PI; player.p.g.rotation.set(0, 0, 0);
-  toast(meP.guest ? `歡迎，${rec.name}！沿石階走下山門，或開「地圖」乘傳送陣` : '按 F（手機點「御劍」）就能飛', 5000);
+  toast(meP.guest ? `歡迎，${rec.name}！沿石階走下山門，或走進傳送門` : '按 F（手機點「御劍」）就能飛', 5000);
   fromHash();
 }
 $('gform').onsubmit = e => { e.preventDefault(); const [n, err] = checkName($('gname').value); $('gerr').textContent = err; if (n) join('guest', {no:900, name:n, gender:$('gform').gs.value, pers:'好學', title:'訪客', robe:'#cdbb98'}); };
@@ -7025,7 +7080,7 @@ if (API){ pollActivity(); loadSkills(); } else if (WEB) loadSkills();
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  const raw = Math.min(clock.getDelta(), 0.3), dt = Math.min(raw, 0.05), t = clock.elapsedTime; player.raw = raw;
   people.forEach(p => updatePerson(p, dt, t)); updateAreas(t); updateFest(dt, t);
   clouds.forEach(c => { const u = c.userData; u.a += u.sp*dt; c.position.set(Math.sin(u.a)*u.r, u.y, Math.cos(u.a)*u.r); });
   cranes.forEach(c => {
