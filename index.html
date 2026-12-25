@@ -344,6 +344,25 @@ body.fps #homeBtn{top:144px}body:has(#gate.on) #homeBtn,body.drawer:not(.fps) #h
 #ckHome{position:fixed;right:16px;top:102px;z-index:16;line-height:0;border-radius:50%}#ckHome img{width:68px;height:68px;display:block}#ckHome:focus-visible{outline:3px solid #ffe3a0;outline-offset:2px}
 body.fps #ckHome{top:190px}body:has(#gate.on) #ckHome{top:16px;z-index:51}body.drawer:not(.fps) #ckHome{display:none}
 @media(max-width:600px){#ckHome img{width:52px;height:52px}body:has(#gate.on) #ckHome{top:10px;right:10px}}
+
+/* 考驗塔：題目像考卷，白底黑字 */
+#tbody .tarea{color:var(--gold);font-weight:bold;margin:14px 0 2px;font-size:13px}
+#tbody .qpaper{background:#fffdf8;color:#1c1a17;border-radius:6px;padding:12px 14px;margin:8px 0;font-size:16px;line-height:1.75;overflow-x:auto;overflow-wrap:anywhere}
+#tbody .qpaper:empty{display:none}
+#tbody .qpaper p{margin:0 0 .5em}
+#tbody .qpaper .btn{color:#5a3f10;border-color:#b8862b;background:none}
+#tbody .qsol>b{color:#8a5a10}
+#tbody .qo{color:#8fe3a1}
+#tbody .qpaper img.fig{display:inline-block;max-width:100%;object-fit:contain;margin:6px 10px 2px 0}
+#tbody .qpaper img.eq{margin:0 1px}
+#tbody .qpaper img.eq:not([style*=vertical]){vertical-align:middle}
+#tbody .qpaper .tb{all:unset;display:inline-block;width:2em}
+#tbody .qpaper math{font-size:1.08em}
+#tbody .qpaper .mt{display:inline-block;padding:3px 1px}
+#tbody .qpaper u{white-space:pre-wrap}
+#tbody .qpaper table{border-collapse:collapse;margin:6px 0}
+#tbody .qpaper td{border:1px solid #999;padding:2px 10px;text-align:center}
+@media(max-width:900px){body:has(#tower.on) :is(#ckHome,#homeBtn,#atlasBtn,#photoBtn,#ruleBtn,#wishBtn,#pidxBtn,#musicBtn){display:none!important}}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgeG1sbnM6YzJwYT0iaHR0cDovL2MycGEub3JnL21hbmlmZXN0Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InR5IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmJlN2FlIi8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNkNmEyNDMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhODc1MmEiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0idHl3IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjAiIHkxPSI4MCIgeDI9IjMwMCIgeTI9IjYwMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmNmQ4Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2Y2ZDM4MiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2RkYTk0YyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGQ9Ik0xMTYuMCA2MC4wUTEyMC43IDcwLjcgMTEyLjYgNzkuMlExMTMuMyA5MC44IDEwMi45IDk2LjBROTkuNiAxMDcuMiA4OC4wIDEwOC41UTgxLjEgMTE3LjkgNjkuNyAxMTUuMVE2MC4wIDEyMS42IDUwLjMgMTE1LjFRMzguOSAxMTcuOSAzMi4wIDEwOC41UTIwLjQgMTA3LjIgMTcuMSA5Ni4wUTYuNyA5MC44IDcuNCA3OS4yUS0wLjcgNzAuNyA0LjAgNjAuMFEtMC43IDQ5LjMgNy40IDQwLjhRNi43IDI5LjIgMTcuMSAyNC4wUTIwLjQgMTIuOCAzMi4wIDExLjVRMzguOSAyLjEgNTAuMyA0LjlRNjAuMCAtMS42IDY5LjcgNC45UTgxLjEgMi4xIDg4LjAgMTEuNVE5OS42IDEyLjggMTAyLjkgMjQuMFExMTMuMyAyOS4yIDExMi42IDQwLjhRMTIwLjcgNDkuMyAxMTYuMCA2MC4wWiIgZmlsbD0idXJsKCN0eSkiIC8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNTIuNiIgZmlsbD0iIzBmMGEwOSIgLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4Ljc5IDM1LjgwKSBzY2FsZSgwLjA4NDUpIj48ZyBzdHJva2U9InVybCgjdHl3KSIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNODUxLjkgNjM4LjVDODQxLjMgNjMzLjkgODM3LjUgNjMwLjIgODM4LjEgNjI0LjhDODM4LjQgNjIyLjcgODQ0LjkgNjA1LjMgODQ5LjkgNTkzLjhDODUxLjQgNTkwLjIgODU0LjUgNTgyLjggODU2LjggNTc3LjJDODU5LjAgNTcxLjggODYxLjkgNTY0LjkgODYzLjEgNTYyLjBDODcwLjEgNTQ1LjggODcyLjYgNTM5LjUgODc0LjAgNTM0LjdDODc0LjkgNTMxLjcgODc4LjQgNTIyLjMgODgxLjcgNTEzLjhDODg1LjEgNTA1LjIgODkwLjIgNDkyLjQgODkyLjkgNDg1LjJDODk1LjcgNDc4LjEgODk5LjQgNDY4LjYgOTAxLjEgNDY0LjJDOTAyLjkgNDU5LjkgOTA1LjAgNDU0LjEgOTA1LjcgNDUxLjVDOTA2LjUgNDQ4LjkgOTEwLjYgNDM3LjMgOTE0LjkgNDI1LjhDOTI2LjkgMzkzLjIgOTMwLjkgMzgxLjggOTQxLjcgMzQ5LjVDOTQ1LjcgMzM3LjggOTQ5LjkgMzI1LjggOTUxLjEgMzIyLjhDOTUzLjYgMzE2LjggOTY1LjIgMjc4LjUgOTc5LjYgMjI4LjhDOTg0LjUgMjExLjkgOTgyLjcgMjEwLjQgOTYyLjIgMjE0LjNDOTUyLjYgMjE2LjEgOTQ5LjggMjE3LjUgOTQ3LjcgMjIxLjZDOTQ3LjAgMjIyLjkgOTQzLjkgMjM0LjEgOTM4LjggMjU0LjBDOTM2LjggMjYxLjYgOTM0LjkgMjY4LjAgOTI5LjQgMjg1LjBDOTIzLjcgMzAyLjkgOTExLjEgMzMwLjcgODkwLjggMzcwLjBDODc5LjggMzkxLjIgODc4LjggMzkyLjUgODczLjUgMzkyLjVDODY3LjEgMzkyLjUgODY0LjYgMzg3LjYgODY2LjIgMzc4LjVDODc1LjkgMzI2LjMgODg2LjQgMjc4LjcgODkzLjkgMjUzLjBDODk1LjggMjQ2LjUgODk4LjQgMjM3LjQgODk5LjcgMjMyLjhDOTAxLjAgMjI4LjEgOTAzLjAgMjIxLjQgOTA0LjAgMjE4LjBDOTA1LjEgMjE0LjYgOTA2LjggMjA5LjEgOTA3LjcgMjA1LjhDOTEyLjIgMTkwLjkgOTE2LjUgMTg4LjEgOTM2LjAgMTg2LjhDOTQ0LjggMTg2LjIgOTQ3LjUgMTg1LjggOTU1LjAgMTg0LjBDOTU5LjggMTgyLjkgOTY5LjMgMTgwLjcgOTc2LjAgMTc5LjJDOTk4LjIgMTc0LjIgOTk3LjYgMTc0LjkgMTAwNC43IDE1MC44QzEwMTQuMyAxMTguMiAxMDE2LjkgMTEwLjggMTAyMC4xIDEwNy4yQzEwMjUuOCAxMDAuNyAxMDM5LjYgOTguNyAxMDQ3LjggMTAzLjJDMTA1My44IDEwNi41IDEwNTUuMSAxMTAuOCAxMDUzLjEgMTIwLjNDMTA1MS4zIDEyOC41IDEwNDYuMCAxNjEuNiAxMDQ2LjAgMTY0LjNDMTA0Ni4wIDE3MC41IDEwNDguNSAxNzEuOSAxMDYyLjIgMTczLjVDMTA3MS40IDE3NC42IDEwNzMuNCAxNzUuMCAxMDc4LjcgMTc2LjZDMTA4My4wIDE3Ny45IDEwODYuNCAxNzcuNyAxMDkzLjQgMTc1LjZDMTEwMi44IDE3Mi43IDExMDYuOCAxNzMuNCAxMTE1LjYgMTc5LjRDMTEyNC40IDE4NS4zIDExMjYuMCAxODkuNyAxMTIzLjMgMjAwLjlDMTEyMi42IDIwMy43IDExMjEuMiAyMDkuOSAxMTIwLjMgMjE0LjZDMTExMy4zIDI0OC41IDExMDcuMCAyNzUuMSAxMTAxLjcgMjkzLjFDMTEwMC4wIDI5OS4xIDEwOTcuNiAzMDcuNCAxMDk2LjUgMzExLjZDMTA5Mi4xIDMyNy45IDEwODguNSAzMzguMCAxMDgyLjIgMzUyLjRDMTA3NC41IDM2OS45IDEwNjcuNiAzNzcuMCAxMDU0LjcgMzgwLjdDMTA0MC44IDM4NC44IDEwMjkuNiAzODEuMSAxMDE1LjUgMzY3LjdDMTAwNS4yIDM1OC4wIDEwMDMuOCAzNTguOCA5OTguMCAzNzcuNUM5OTIuNSAzOTUuMSA5ODQuNyA0MTguNiA5ODEuNyA0MjYuOEM5NzUuOSA0NDIuNyA5NjcuMyA0NjMuNyA5NjQuNyA0NjguN0M5NjMuMiA0NzEuNSA5NTkuNSA0NzguNyA5NTYuNCA0ODQuOEM5NTMuNCA0OTAuOCA5NDkuMSA0OTguOCA5NDcuMCA1MDIuNUM5NDQuOSA1MDYuMiA5NDIuMSA1MTEuMyA5NDAuOCA1MTMuOEM5MzkuNiA1MTYuMyA5MzcuMyA1MjAuNCA5MzUuOSA1MjIuOEM5MzQuNCA1MjUuMyA5MzIuMSA1MjkuMyA5MzAuNyA1MzEuOEM5MjcuMCA1MzguNiA5MTkuOCA1NTAuMiA5MTYuMyA1NTUuMEM5MTEuOCA1NjEuMSA5MTAuNyA1NjIuOCA5MDUuNyA1NzEuNUM5MDMuMiA1NzUuOCA4OTkuOSA1ODEuMyA4OTguMyA1ODMuOEM4OTYuNyA1ODYuMiA4OTIuMiA1OTMuNCA4ODguMyA1OTkuOEM4ODAuNiA2MTIuMiA4NjYuNyA2MzMuNiA4NjQuNCA2MzYuNkM4NjEuNSA2NDAuMyA4NTcuNSA2NDAuOSA4NTEuOSA2MzguNVpNNzA1LjggNTA0LjBDNzAzLjggNTAzLjUgNjk3LjcgNTAxLjYgNjkyLjIgNDk5LjhDNjg2LjYgNDk4LjAgNjgwLjAgNDk2LjIgNjc3LjIgNDk1LjhDNjcwLjUgNDk0LjcgNjY4LjYgNDk0LjIgNjU0LjggNDg5LjVDNjQ4LjEgNDg3LjMgNjM5LjYgNDg0LjYgNjM1LjggNDgzLjVDNjEwLjUgNDc2LjIgNTc4LjUgNDU3LjIgNTQ5LjUgNDMyLjJDNTM5LjQgNDIzLjYgNTIyLjkgNDA3LjggNTE4LjIgNDAyLjNDNTE1LjUgMzk5LjIgNTA5LjYgMzkyLjYgNTA1LjIgMzg3LjdDNDkwLjUgMzcxLjUgNDc0LjYgMzQ5LjAgNDYxLjcgMzI2LjFDNDU4LjUgMzIwLjQgNDQ2LjggMzAyLjAgNDQ0LjkgMjk5LjVDNDQyLjMgMjk2LjEgNDM5LjYgMjk1LjcgNDM3LjIgMjk4LjJDNDM1LjIgMzAwLjQgNDMyLjEgMzA5LjcgNDIwLjcgMzQ4LjhDNDA0LjcgNDAzLjcgMzk4LjggNDE3LjMgMzgyLjggNDM1LjlDMzcxLjggNDQ4LjYgMzY3LjkgNDUwLjIgMzU2LjggNDQ2LjVDMzQ2LjMgNDQyLjkgMzQ0LjQgNDQwLjAgMzQxLjYgNDIyLjdDMzM4LjAgNDAwLjkgMzQwLjMgMzgyLjkgMzUyLjIgMzQxLjhDMzUzLjcgMzM2LjUgMzU1LjkgMzI4LjQgMzU3LjIgMzIzLjhDMzY3LjAgMjg4LjMgMzgzLjUgMjM0LjIgMzk3LjMgMTkyLjVDMzk5LjggMTg0LjcgNDA0LjEgMTcxLjMgNDA2LjcgMTYyLjhDNDA5LjMgMTU0LjIgNDEyLjAgMTQ1LjYgNDEyLjcgMTQzLjVDNDEzLjUgMTQxLjQgNDE1LjcgMTM0LjIgNDE3LjggMTI3LjVDNDIzLjEgMTEwLjMgNDMxLjMgODUuNCA0MzIuMyA4My41QzQzNS41IDc3LjIgNDQ1LjAgNzEuNCA0NTcuMCA2OC4zQzQ2Ny43IDY1LjYgNDY3LjEgNjUuNiA0NzguOCA2OC43QzQ4NS42IDcwLjYgNDg4LjcgNzIuMiA0OTIuMyA3NS43QzQ5OC42IDgyLjAgNDk5LjUgODYuOSA0OTYuMyA5Ni44QzQ5NS40IDk5LjggNDkzLjMgMTA3LjIgNDkxLjcgMTEzLjJDNDg5LjAgMTI0LjAgNDgzLjkgMTQzLjIgNDc4LjIgMTY0LjBDNDc2LjcgMTY5LjYgNDc0LjEgMTc4LjQgNDcyLjUgMTgzLjVDNDY2LjIgMjAzLjQgNDYwLjAgMjIzLjQgNDU5LjMgMjI2LjNDNDU2LjkgMjM1LjUgNDYwLjEgMjM3LjUgNDY3LjUgMjMxLjZDNDgzLjEgMjE5LjEgNTA5LjQgMTk0LjIgNTM2LjUgMTY2LjNDNTY0LjggMTM3LjIgNTc5LjcgMTIzLjIgNjEwLjUgOTcuMkM2MTMuMSA5NS4wIDYxNy41IDkwLjcgNjIwLjMgODcuOEM2MjYuOCA4MS4wIDYyOC45IDc5LjkgNjM2LjQgNzkuNkM2NDUuMSA3OS4yIDY0OC40IDgwLjIgNjU3LjkgODYuMUM2NjYuMCA5MS4xIDY2Ny40IDkyLjYgNjcwLjcgOTguOUM2NzkuMSAxMTUuNCA2NzYuNCAxMjQuMiA2NTkuOCAxMzMuOUM2NDUuNyAxNDIuMiA2MTIuMyAxNjUuMiA1OTkuOSAxNzUuMUM1OTYuNyAxNzcuNyA1OTAuMCAxODMuNSA1ODQuOSAxODguMEM1NzkuOSAxOTIuNiA1NzMuMCAxOTguNiA1NjkuNiAyMDEuNUM1NjYuMiAyMDQuMyA1NjIuMCAyMDcuOSA1NjAuMyAyMDkuNUM1NDIuOSAyMjUuNCA1MjYuOSAyMzcuOCA1MDUuMyAyNTIuMkM0OTEuMyAyNjEuNiA0OTAuMCAyNjIuNyA0OTAuMCAyNjUuOUM0OTAuMCAyNjguOCA0OTEuNCAyNzAuMyA1MDMuMiAyODAuNEM1MTQuMSAyODkuNyA1MjYuMyAzMDEuNyA1MzkuMiAzMTYuMEM1NTEuMSAzMjkuMSA1NjQuMyAzNDIuMyA1NjkuNSAzNDYuMkM1NzIuMSAzNDguMiA1NzguNiAzNTMuOSA1ODQuMCAzNTguOEM1ODkuNCAzNjMuNyA1OTcuNCAzNzAuOCA2MDEuOCAzNzQuN0M2MDYuMSAzNzguNSA2MTEuOCAzODMuNiA2MTQuMiAzODYuMEM2MjAuMCAzOTEuNSA2MzguNiA0MDcuNCA2NDguMCA0MTQuOUM2NTIuMCA0MTguMSA2NTcuOSA0MjIuOCA2NjEuMiA0MjUuNUM2NjguOSA0MzEuNyA2ODYuNyA0NDUuMyA3MDEuNCA0NTYuMUM3MDcuOSA0NjAuOSA3MTUuOCA0NjYuNyA3MTkuMCA0NjkuMUM3MjkuNiA0NzcuMCA3MjkuOSA0NzguOSA3MjIuMSA0OTMuNEM3MTYuMSA1MDQuNSA3MTMuNyA1MDYuMSA3MDUuOCA1MDQuMFpNNzE1LjggNDM3LjJDNzEyLjcgNDM2LjUgNzEwLjAgNDM1LjMgNzA2LjEgNDMyLjhDNzAzLjQgNDMxLjEgNjk5LjYgNDI5LjMgNjk2LjEgNDI4LjFDNjg2LjAgNDI0LjUgNjg0LjIgNDIxLjkgNjg2LjQgNDEzLjdDNjg3LjAgNDExLjggNjg4LjUgNDA1LjkgNjkwLjAgNDAwLjVDNjkxLjQgMzk1LjEgNjk0LjMgMzg0LjggNjk2LjMgMzc3LjVDNzAzLjkgMzUwLjUgNzA2LjYgMzQxLjEgNzE0LjAgMzE0LjVDNzE4LjEgMjk5LjUgNzIyLjcgMjgzLjMgNzI0LjAgMjc4LjVDNzI1LjMgMjczLjcgNzI4LjEgMjYzLjIgNzMwLjIgMjU1LjJDNzM1LjMgMjM2LjIgNzQ2LjcgMTkzLjQgNzQ4LjcgMTg1LjdDNzQ5LjcgMTgyLjQgNzUxLjkgMTczLjUgNzUzLjcgMTY2LjBDNzU1LjggMTU3LjQgNzU3LjYgMTUxLjEgNzU4LjUgMTQ5LjJDNzYyLjEgMTQxLjggNzY5LjkgMTM4LjAgNzgxLjggMTM4LjBDNzg3LjUgMTM4LjAgNzg5LjkgMTM3LjIgNzkyLjEgMTM0LjZDNzkzLjUgMTMzLjAgODAwLjIgMTE5LjYgODA4LjAgMTAzLjBDODEzLjggOTAuNyA4MzAuMCA2My40IDgzNS44IDU2LjJDODQzLjYgNDYuNSA4NjEuNSA0Ny44IDg3My4wIDU4LjhDODc5LjkgNjUuNCA4ODEuNCA3MC4zIDg3OC41IDc2LjFDODc0LjAgODUuMCA4NTYuMyAxMDguNiA4NDcuMCAxMTguMkM4MzUuOCAxMjkuNyA4MzUuOCAxMzAuNSA4NDUuNyAxMzQuNEM4NTAuMyAxMzYuMyA4NTQuMyAxMzguOSA4NTcuMCAxNDEuOEM4NTguOSAxNDMuOCA4NjEuNyAxNDUuMCA4NjYuOSAxNDYuMUM4ODEuNCAxNDkuMCA4ODYuNyAxNTcuMSA4ODEuOCAxNjguOEM4ODAuOCAxNzEuMiA4NzguMiAxNzcuNyA4NzYuMiAxODMuMkM4NjkuNSAyMDAuOSA4NjUuMyAyMDkuOSA4NTkuOSAyMTguMEM4NTAuOCAyMzEuNSA4MjkuMSAyNTMuMiA4MjIuMSAyNTUuN0M4MjAuOSAyNTYuMiA4MTIuMCAyNTcuMiA4MDEuMyAyNTguMkM3NzcuMyAyNjAuNSA3NzcuMiAyNjAuNSA3NzQuMSAyNjQuM0M3NzAuNiAyNjguNSA3NjguOCAyNzkuMyA3NzEuMSAyODEuN0M3NzMuMyAyODMuOCA3NzUuMCAyODMuOCA3ODYuMSAyODEuNkM4MTEuOSAyNzYuNCA4MjMuMyAyNzcuNyA4MzEuNiAyODcuMEM4MzUuMyAyOTEuMiA4MzYuOCAyOTIuMSA4NDIuMiAyOTMuMkM4NTAuNiAyOTUuMCA4NTcuNyAyOTkuOCA4NjAuMCAzMDUuMUM4NjEuOCAzMDkuMiA4NjEuMyAzMTQuNyA4NTguNSAzMjEuOEM4NTcuMyAzMjQuOCA4NTQuMyAzMzIuOCA4NTEuNyAzMzkuN0M4NDEuOSAzNjUuNSA4MzUuNSAzNzguMSA4MjUuMCAzOTIuNEM4MTcuNiA0MDIuMyA4MDYuMyA0MTUuNyA4MDMuMyA0MTguMEM4MDEuNiA0MTkuMiA3OTguOSA0MjEuNiA3OTcuMSA0MjMuMkM3OTEuNiA0MjguMSA3OTMuNiA0MjcuNiA3NjAuOCA0MzIuMEM3MTguNyA0MzcuNiA3MTguMiA0MzcuNyA3MTUuOCA0MzcuMlpNMTQ4LjAgNDM1LjVDMTIzLjIgNDMzLjEgOTUuOSA0MTMuMCA4MS4xIDM4Ni4yQzcwLjkgMzY3LjcgNjcuMyAzNTQuMCA2Ny4zIDMzMy44QzY3LjMgMzA4LjIgNzIuNSAyODkuMSA4OC40IDI1Ni4wQzEwMC4xIDIzMS43IDExNy4zIDIwNi41IDE0My4zIDE3NS41QzE0OS40IDE2OC4zIDE3Ny45IDEzOS42IDE4Ny44IDEzMC44QzIxOS40IDEwMi42IDI2NS44IDc5LjkgMjk0LjIgNzguNkMzMTguMSA3Ny42IDMzNy41IDg4LjQgMzUyLjMgMTExLjFDMzYyLjUgMTI2LjYgMzYzLjYgMTM3LjEgMzU3LjIgMTU4LjRDMzUzLjcgMTcwLjAgMzQ5LjYgMTc2LjEgMzQzLjIgMTc5LjFDMzM3LjAgMTgyLjAgMzMwLjYgMTgxLjQgMzI2LjkgMTc3LjZDMzI0LjUgMTc1LjEgMzI0LjQgMTc0LjkgMzIxLjcgMTY2LjBDMzE4LjAgMTUzLjYgMzE2LjUgMTUwLjkgMzExLjQgMTQ3LjRDMzAxLjIgMTQwLjUgMjk2LjQgMTQwLjkgMjc4LjMgMTUwLjFDMjQ3LjYgMTY1LjggMjMwLjIgMTgxLjkgMjA3LjcgMjE1LjhDMTY0LjUgMjgwLjYgMTQ4LjggMzI2LjYgMTYwLjUgMzU0LjdDMTY0LjcgMzY0LjggMTcxLjMgMzY2LjYgMTk1LjIgMzY0LjBDMjI2LjMgMzYwLjcgMjQwLjIgMzU1LjYgMjkzLjMgMzI3LjdDMzE1LjAgMzE2LjMgMzE2LjUgMzE1LjkgMzIxLjMgMzIwLjdDMzI0LjkgMzI0LjIgMzI1LjMgMzI4LjQgMzIyLjUgMzMyLjZDMzE5LjkgMzM2LjUgMjg3LjUgMzcwLjYgMjc3LjkgMzc5LjdDMjU2LjQgMzk5LjcgMjQ2LjMgNDA2LjkgMjI0LjAgNDE4LjBDMTk4LjIgNDMxLjAgMTY5LjQgNDM3LjYgMTQ4LjAgNDM1LjVaTTc1OS4yIDM5OS4wQzc3My40IDM5Ny4xIDc3NS4yIDM5Ni43IDc3OC4zIDM5My44Qzc4MS4yIDM5MS4yIDc4Ni4xIDM4My4yIDc4OS41IDM3NS42Qzc5MC44IDM3Mi43IDc5Mi44IDM2OC40IDc5My45IDM2Ni4yQzc5Ni45IDM2MC4yIDgwMi41IDM0Ni4wIDgwNi41IDMzNC4yQzgxMy45IDMxMi40IDgxMi44IDMxMS42IDc4MC41IDMxNS4yQzc1Ny45IDMxNy44IDc1OS4xIDMxNi43IDc1Mi44IDMzOS41QzczOC4xIDM5My40IDczNy41IDM5Ni4wIDczOS44IDM5OC42Qzc0MS45IDQwMC45IDc0My45IDQwMS4wIDc1OS4yIDM5OS4wWk0xMDMzLjQgMzQ1LjhDMTAzNi42IDM0NC4xIDEwMzkuNSAzMzguOCAxMDQxLjcgMzMwLjJDMTA0Mi41IDMyNy41IDEwNDQuMSAzMjEuNiAxMDQ1LjMgMzE3LjJDMTA1NS41IDI3OS45IDEwNjguNSAyMjIuOCAxMDY4LjUgMjE1LjRDMTA2OC41IDIwOS4xIDEwNjQuNSAyMDcuMSAxMDUxLjAgMjA2LjlDMTA0MC40IDIwNi43IDEwMzkuMyAyMDcuOSAxMDM1LjcgMjI0LjBDMTAzNS4wIDIyNy4yIDEwMzQuMCAyMzIuMCAxMDMzLjQgMjM0LjhDMTAzMi45IDIzNy41IDEwMzEuOCAyNDIuNiAxMDMxLjAgMjQ2LjBDMTAzMC4yIDI0OS40IDEwMjguOCAyNTYuNSAxMDI3LjggMjYxLjhDMTAyNi4xIDI3MS4xIDEwMjEuNyAyODkuNiAxMDE0LjMgMzE4LjRDMTAxMC4xIDMzNC42IDEwMDkuOCAzMzcuMyAxMDExLjYgMzQwLjFDMTAxNC42IDM0NC40IDEwMjguOCAzNDguMiAxMDMzLjQgMzQ1LjhaTTc5OC4zIDIzMS41QzgxMS43IDIyOS41IDgxMy41IDIyOC41IDgxNy42IDIyMC4yQzgyNS4wIDIwNS42IDgzNC4wIDE4MC41IDgzNC4wIDE3NC43QzgzNC4wIDE2OC4wIDgzMC4yIDE2Ny4wIDgxNC4zIDE2OS4yQzc5Ny45IDE3MS41IDc5Ni4wIDE3My4xIDc5Mi45IDE4Ni43Qzc5Mi4zIDE4OS4yIDc5MC4wIDE5OC42IDc4Ny43IDIwNy42Qzc4Mi41IDIyNy44IDc4Mi40IDIyOS45IDc4Ni43IDIzMS44Qzc4OC44IDIzMi43IDc5MC4zIDIzMi43IDc5OC4zIDIzMS41WiIgZmlsbD0idXJsKCN0eXcpIiAvPjwvZz48cGF0aCBkPSJNMTAwMC4wIDEyOS40Qzk4OS41IDEyOC44IDk4Ni40IDEyOC4zIDk4NS45IDEyNy41Qzk4NS4yIDEyNi4xIDk3OS40IDExMy4yIDk3OC4yIDExMC4yQzk3Ny41IDEwOC42IDk3Ni4zIDEwNS43IDk3NS40IDEwMy44Qzk3My42IDk5LjggOTczLjggOTkuNCA5NzcuOCAxMDAuMEM5NzkuNCAxMDAuMiA5ODQuNSAxMDAuNiA5ODkuMCAxMDEuMEM5OTMuNSAxMDEuMyAxMDAxLjQgMTAxLjggMTAwNi41IDEwMi4yQzEwMTEuNiAxMDIuNiAxMDIxLjggMTAzLjIgMTAyOS4zIDEwMy42TDEwNDIuOCAxMDQuMkwxMDUxLjUgOTguM0MxMDU2LjMgOTUuMCAxMDYyLjUgOTAuNiAxMDY1LjIgODguNUMxMDY4LjAgODYuNCAxMDc0LjYgODEuNSAxMDgwLjAgNzcuNkMxMDg1LjQgNzMuOCAxMDkyLjQgNjguNCAxMDk1LjcgNjUuOEMxMTAwLjUgNjIuMCAxMTAxLjggNjEuMSAxMTAyLjMgNjEuNkMxMTAzLjIgNjIuNSAxMTA2LjggNzkuMyAxMTA3LjcgODYuM0wxMTA4LjAgODguOEwxMTAwLjkgOTQuNUMxMDc5LjMgMTExLjggMTA1OS45IDEyMS42IDEwMzcuMCAxMjYuNUMxMDIxLjggMTI5LjggMTAxNC45IDEzMC40IDEwMDAuMCAxMjkuNFpNMTEyMS4zIDExNC4xQzExMjEuMCAxMTMuNiAxMTI4LjIgNjQuNCAxMTI4LjcgNjMuNkMxMTI4LjkgNjMuMyAxMTI5LjkgNjMuMCAxMTMxLjAgNjMuMEMxMTM0LjIgNjMuMCAxMTM0LjMgNjIuNyAxMTM0LjIgNTAuMEMxMTM0LjIgMzYuOSAxMTMyLjkgMjYuMyAxMTMxLjIgMjUuN0MxMTMwLjkgMjUuNSAxMTI3LjggMjcuNiAxMTI0LjQgMzAuM0MxMTA3LjYgNDMuNiAxMDg1LjAgNjAuNiAxMDc3LjggNjUuNUMxMDc0LjcgNjcuNSAxMDcwLjYgNzAuNCAxMDY4LjUgNzIuMEMxMDY2LjQgNzMuNiAxMDU5LjAgNzguNyAxMDUyLjAgODMuNUwxMDM5LjMgOTIuMUwxMDI1LjMgOTEuNkMxMDE3LjYgOTEuMyAxMDA3LjMgOTAuOSAxMDAyLjUgOTAuOEM5OTcuNyA5MC42IDk4OS45IDkwLjIgOTg1LjIgODkuOEM5ODAuNiA4OS40IDk3Mi4xIDg4LjcgOTY2LjUgODguM0M5NTAuNiA4Ny4xIDkzNC44IDg1LjUgOTI4LjIgODQuNUM5MjUuMCA4NC4wIDkyMC42IDgzLjQgOTE4LjYgODMuMkM5MTYuNiA4My4wIDkxNS4wIDgyLjcgOTE1LjAgODIuNEM5MTUuMCA4Mi4wIDk2OC4zIDQxLjggOTc0LjAgMzguMEM5NzcuNyAzNS41IDk5NC4wIDIzLjIgMTAwMi4yIDE2LjhDMTAwNS4zIDE0LjQgMTAxMC4xIDEwLjkgMTAxMi45IDguOUwxMDE4LjAgNS40TDEwMjkuMSA1LjdDMTA0Ni44IDYuMiAxMDYyLjcgNy4wIDEwNzAuNSA3LjdDMTA3NC41IDguMSAxMDgxLjEgOC42IDEwODUuMiA4LjhDMTA4OS40IDguOSAxMTAyLjUgMTAuMSAxMTE0LjUgMTEuNEMxMTI2LjUgMTIuNiAxMTM4LjAgMTMuNyAxMTQwLjIgMTMuN0MxMTQ0LjQgMTMuOCAxMTQ1LjkgMTQuOCAxMTQ1LjIgMTcuMUMxMTQ1LjAgMTcuNiAxMTQ1LjIgMTguNCAxMTQ1LjUgMTguN0MxMTQ1LjggMTkuMSAxMTQ2LjIgMjAuNSAxMTQ2LjUgMjEuOEMxMTQ2LjcgMjMuMiAxMTQ3LjQgMjUuOSAxMTQ3LjkgMjguMEMxMTQ5LjMgMzIuOSAxMTUwLjIgNDQuNyAxMTQ5LjkgNTQuN0wxMTQ5LjcgNjIuNkwxMTUwLjggNjMuMEMxMTUxLjUgNjMuMyAxMTUyLjAgNjMuNSAxMTUyLjAgNjMuNkMxMTUyLjAgNjMuNyAxMTUzLjcgNzQuOSAxMTU1LjcgODguNUMxMTU3LjcgMTAyLjEgMTE1OS4yIDExMy40IDExNTkuMCAxMTMuN0MxMTU4LjggMTEzLjkgMTE1NC41IDExMi44IDExNDkuNSAxMTEuM0MxMTQ0LjUgMTA5LjggMTE0MC4xIDEwOC41IDExMzkuOCAxMDguNUMxMTM5LjQgMTA4LjUgMTEzNS40IDEwOS44IDExMzAuOCAxMTEuNUMxMTIxLjkgMTE0LjcgMTEyMS43IDExNC43IDExMjEuMyAxMTQuMVoiIGZpbGw9IiNmZmZhZjAiIC8+PC9nPjxtZXRhZGF0YT48YzJwYTptYW5pZmVzdD5BQUFXZ21wMWJXSUFBQUFlYW5WdFpHTXljR0VBRVFBUWdBQUFxZ0E0bTNFRFl6SndZUUFBQUJaY2FuVnRZZ0FBQUVkcWRXMWtZekp0WVFBUkFCQ0FBQUNxQURpYmNRTjFjbTQ2WXpKd1lUb3pNalEyWVdVd01TMHhaVGMyTFRSaE1EZ3RZakUzWkMweVkySXdNV0k1WkRNelkyRUFBQUFEbDJwMWJXSUFBQUFwYW5WdFpHTXlZWE1BRVFBUWdBQUFxZ0E0bTNFRFl6SndZUzVoYzNObGNuUnBiMjV6QUFBQUFMeHFkVzFpQUFBQVJHcDFiV1JqWW05eUFCRUFFSUFBQUtvQU9KdHhFMk15Y0dFdWFXNW5jbVZrYVdWdWRDNTJNd0FBQUFBWVl6SnphSFhsMGxvRGVOU1ZLMmE3Zk1YY001WUFBQUJ3WTJKdmNxTnBaR002Wm05eWJXRjBiV2x0WVdkbEwzTjJaeXQ0Yld4cWFXNXpkR0Z1WTJWSlJIZ3NlRzF3T21scFpEcGhaVEpqWXpZeU1DMDVaVEl3TFRSaFlUY3RZV0ZoWlMweU9UVmxNMkl6TlRoaE1UQnNjbVZzWVhScGIyNXphR2x3YUhCaGNtVnVkRTltQUFBQjRtcDFiV0lBQUFCQmFuVnRaR05pYjNJQUVRQVFnQUFBcWdBNG0zRVRZekp3WVM1aFkzUnBiMjV6TG5ZeUFBQUFBQmhqTW5Ob1kxRG9EZnpLTGFsajFSc2kxbTl4WlFBQUFabGpZbTl5b21kaFkzUnBiMjV6Z3FKbVlXTjBhVzl1YTJNeWNHRXViM0JsYm1Wa2FuQmhjbUZ0WlhSbGNuT2hhMmx1WjNKbFpHbGxiblJ6Z2FKamRYSnNlQzF6Wld4bUkycDFiV0ptUFdNeWNHRXVZWE56WlhKMGFXOXVjeTlqTW5CaExtbHVaM0psWkdsbGJuUXVkak5rYUdGemFGZ2c0UVRETk1wQTN6M0RQbWI5bFlOVmtwTU9kL3crOEprdmo4a0lGOHhBc3dta1ptRmpkR2x2Ym5nZFkyOXRMbUZ1ZEdoeWIzQnBZeTVqYkdGMVpHVXVjSEp2ZG1sa1pXUnFjR0Z5WVcxbGRHVnljNkY0SDJOdmJTNWhiblJvY205d2FXTXViM0pwWjJsdUxXTnZibVpwWkdWdVkyVm5kVzVyYm05M2JtdGtaWE5qY21sd2RHbHZibmhtUTJ4aGRXUmxJSEJ5YjNacFpHVmtJSFJvYVhNZ1ptbHNaU0JoZENCMGFHVWdjbVZ4ZFdWemRDQnZaaUJoSUhWelpYSWdZVzVrSUcxaGVTQm9ZWFpsSUdOeVpXRjBaV1FnYjNJZ2JXOWthV1pwWldRZ2RHaGxJR1pwYkdVZ1kyOXVkR1Z1ZEhNdWJYTnZablIzWVhKbFFXZGxiblNoWkc1aGJXVm1RMnhoZFdSbGNtRnNiRUZqZEdsdmJuTkpibU5zZFdSbFpQVUFBQURJYW5WdFlnQUFBRUJxZFcxa1kySnZjZ0FSQUJDQUFBQ3FBRGliY1JOak1uQmhMbWhoYzJndVpHRjBZUUFBQUFBWVl6SnphT0lUaXdWTTk4QWNFb0gzMlkwOFprMEFBQUNBWTJKdmNxVmpZV3huWm5Ob1lUSTFObU53WVdSTUFBQUFBQUFBQUFBQUFBQUFaR2hoYzJoWUlHZHEyM2x6TDNVOVY3bndaVUwvR28yTENpTW42NmV5SS91SHVCSGwzdndxWkc1aGJXVnVhblZ0WW1ZZ2JXRnVhV1psYzNScVpYaGpiSFZ6YVc5dWM0R2laWE4wWVhKMEdTaGhabXhsYm1kMGFCa2VCQUFBQWo1cWRXMWlBQUFBSjJwMWJXUmpNbU5zQUJFQUVJQUFBS29BT0p0eEEyTXljR0V1WTJ4aGFXMHVkaklBQUFBQ0QyTmliM0tsWTJGc1oyWnphR0V5TlRacGMybG5ibUYwZFhKbGVFMXpaV3htSTJwMWJXSm1QUzlqTW5CaEwzVnlianBqTW5CaE9qTXlORFpoWlRBeExURmxOell0TkdFd09DMWlNVGRrTFRKallqQXhZamxrTXpOallTOWpNbkJoTG5OcFoyNWhkSFZ5WldwcGJuTjBZVzVqWlVsRWVDeDRiWEE2YVdsa09qTTJabUprWWpabUxXWXlOMlF0TkRRMU1DMDROREpqTFdVMU0yWTFOemRqT1Rrd1pISmpjbVZoZEdWa1gyRnpjMlZ5ZEdsdmJuT0RvbU4xY214NExYTmxiR1lqYW5WdFltWTlZekp3WVM1aGMzTmxjblJwYjI1ekwyTXljR0V1YVc1bmNtVmthV1Z1ZEM1Mk0yUm9ZWE5vV0NEaEJNTTB5a0RmUGNNK1p2MlZnMVdTa3c1My9EN3dtUytQeVFnWHpFQ3pDYUpqZFhKc2VDcHpaV3htSTJwMWJXSm1QV015Y0dFdVlYTnpaWEowYVc5dWN5OWpNbkJoTG1GamRHbHZibk11ZGpKa2FHRnphRmdnN1hJcitwemNlVjRpTUZBSUROdktycXMrdm1xQXM3d2llUHc0QzVTZStGYWlZM1Z5YkhncGMyVnNaaU5xZFcxaVpqMWpNbkJoTG1GemMyVnlkR2x2Ym5Ndll6SndZUzVvWVhOb0xtUmhkR0ZrYUdGemFGZ2cwTzVMRTRFQmRsYzRnemgvTmI5aFhYQkNoWFBKZmxQZHVhUy9Td01NNmd0MFkyeGhhVzFmWjJWdVpYSmhkRzl5WDJsdVptK2paRzVoYldWdlFXNTBhSEp2Y0dsaklFWnBiR1Z6WjNabGNuTnBiMjVsTVM0d0xqQnJjM0JsWTFabGNuTnBiMjVsTWk0MExqQUFBQkE0YW5WdFlnQUFBQ2hxZFcxa1l6Smpjd0FSQUJDQUFBQ3FBRGliY1FOak1uQmhMbk5wWjI1aGRIVnlaUUFBQUJBSVkySnZjdEtFV1FJU29nRW1HQ0ZaQWdvd2dnSUdNSUlCamFBREFnRUNBaFJBNWFBSzdzSTUwTDY0Zy9vR1FnVTlaMVVUQURBS0JnZ3Foa2pPUFFRREF6QkpNUmN3RlFZRFZRUUtFdzVCYm5Sb2NtOXdhV01zSUZCQ1F6RXVNQ3dHQTFVRUF4TWxRVzUwYUhKdmNHbGpJRU52Ym5SbGJuUWdRM0psWkdWdWRHbGhiSE1nVW05dmRDQkRRVEFlRncweU5qQTRNRGN4T0RRek5UWmFGdzB5T0RBNE1EWXhPVFF6TlRaYU1FUXhGekFWQmdOVkJBb1REa0Z1ZEdoeWIzQnBZeXdnVUVKRE1Ta3dKd1lEVlFRREV5QkJiblJvY205d2FXTWdRMnhoZFdSbElFTnZiblJsYm5RZ1UybG5ibWx1WnpCWk1CTUdCeXFHU000OUFnRUdDQ3FHU000OUF3RUhBMElBQkpoNkNtdkxVQmdGRk5VMHZVS2xPVnRFNmRqZDE3TDVTdXdYMExlbUZpc0JNM2RrZC8zY3lqeEZBM1FvNVM0NmZYMC9paFkwVlo3bWZiOUtGNzAzdDVPaldEQldNQTRHQTFVZER3RUIvd1FFQXdJSGdEQVZCZ05WSFNVRURqQU1CZ29yQmdFRUFZUG9YZ0lCTUF3R0ExVWRFd0VCL3dRQ01BQXdId1lEVlIwakJCZ3dGb0FVemxIaUJJRk9aRnNqK09QRXo1bytuTUhYWE1Jd0NnWUlLb1pJemowRUF3TURad0F3WkFJd01YTWRGSjRCZXRMTFZZN09SdUU5bm9xYmJBWk9abi9hQXJYeVR3RkFaZktyUHp4RjJ2UG9KTmYxK1VDZGcxWEdBakJ3WDF6ZDlXR3FZa3FtTDVTRnF3MVF5U2pyMXpKZnBKTTkrMXJkRHdTUExNT1BPakt1aVhqb1UvcFVVZUc5UndtaFkzQmhaRmtObmdBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFQWllRTFJHeGR3ckw5SGpHZGVZUmFQZ0RYUXQ1UU1ua1B1TUt3ZzhPNWVDRmYxNnJHWDloTTVqSW5hMEQyK2J1cFdDcUlsSVphOGlOY2ttVlQrWVloT0RpUjA9PC9jMnBhOm1hbmlmZXN0PjwvbWV0YWRhdGE+PC9zdmc+">
 <link rel="apple-touch-icon" href="app-icon.png">
@@ -465,7 +484,7 @@ body.fps #ckHome{top:190px}body:has(#gate.on) #ckHome{top:16px;z-index:51}body.d
   <div id="sprev"></div><div id="scur"></div><div id="snext"></div>
 </div>
 <aside id="tower" class="card">
-  <div class="ttop"><h3 id="ttitle">考驗塔</h3><button class="btn" id="thome">樓層</button><button class="btn" id="trank">金榜</button><button class="btn" id="tclose">✕</button></div>
+  <div class="ttop"><h3 id="ttitle">考驗塔</h3><button class="btn" id="thome">單元</button><button class="btn" id="trank">金榜</button><button class="btn" id="tclose">✕</button></div>
   <div id="tbody"></div>
 </aside>
 <button id="homeBtn" class="card">🏠 回主頁（H）</button>
@@ -4517,7 +4536,7 @@ canvas.addEventListener('pointermove', e => {
     if (b){
       b.ring.visible = true;
       tip.innerHTML = b.towerHall
-        ? `<b>考驗塔</b>考驗峰<br>換新題庫中，整理好再開放`
+        ? `<b>考驗塔</b>考驗峰<br>依物理單元練習，作答後看詳解<br>師生登入後點擊入塔；答對的題數登上金榜`
         : b.skillHall
         ? `<b>武學閣</b>演武峰<br>收藏 ${SKILLDB.byName.size || 307} 門武學<br>點擊翻閱；選一門武學，演武台的虛影就會演示`
         : `<b>${esc(b.name)}</b>${esc(b.dept)}<br>${b.files} 項教材${b.busy ? '<br><span style="color:#ffd56a">✦ Claude 處理中</span>' : ''}<br>點擊看裡面有什麼`;
@@ -5649,13 +5668,15 @@ $('lreset').onclick = () => {
   toast('已恢復門派預設招式'); saveLoadout(p, null);
 };
 
-// ===== 考驗塔：一層一個章節；每題只能答一次，答對才加分（答案在 Firebase，先作答才讀得到） =====
-const TOWER = null;      // 舊題庫已停用；之後改由題庫大全供題
-const TW = {att:new Map(), ok:new Set(), ans:new Map(), pts:0, loaded:false, loading:null, run:null, top:[], img:new Map(), view:'home', rv:1};
-const RUN_LEN = 5;
-const towerOn = () => !!(TOWER && AUTH && AUTH.db && AUTH.role !== 'guest' && AUTH.no != null && AUTH.key);
-const floorQs = f => TOWER ? TOWER.qs.filter(q => q.ch === f) : [];
+// ===== 考驗塔：題目由「題庫大全」供應，存在 Firestore，依身分給（規則見 firestore.rules） =====
+// bank/{題號} 題目（open＝學生可練）、answers/{題號} 答案與詳解（作答後才讀得到）、banklist/open 學生的目錄、banklist/all 掌門的目錄
+const TW = {att:new Map(), ok:new Set(), ans:new Map(), q:new Map(), pts:0, loaded:false, loading:null, run:null, top:[], view:'home', rv:'', qs:[], rows:{}, src:'all', page:0, plan:null, err:''};
+const RUN_LEN = 5, KIND = {single:'單選題', multi:'多選題（可以選好幾個）', other:'填充與計算題'};
+const towerOn = () => !!(AUTH && AUTH.db && AUTH.role !== 'guest' && AUTH.no != null);
+const towerBoss = () => towerOn() && AUTH.role === 'master';
+const floorQs = u => TW.qs.filter(q => q.u === u);
 const rulesHint = e => e && e.code === 'permission-denied' ? '（請確認最新的 firestore.rules 已發布）' : '';
+const unitName = u => CKU.has(u) ? CKU.get(u).name : u;
 function drawTowerBoard(note){
   const c = TB.canvas; if (!c) return;
   const g = c.getContext('2d');
@@ -5680,48 +5701,56 @@ if (towerOn()){
     drawTowerBoard();
     if ($('tower').classList.contains('on') && TW.view === 'rank') renderTower();
   }, e => { console.warn('scores:', e.code); drawTowerBoard('金榜暫時讀不到'); });
-} else drawTowerBoard(!TOWER ? '題庫整理中' : AUTH && AUTH.role === 'guest' ? '門人登入後才能登榜' : '尚無人登榜');
+} else drawTowerBoard('師生登入後才能登榜');
 
 function loadTower(){
   if (TW.loaded) return Promise.resolve();
   if (TW.loading) return TW.loading;
   const db = AUTH.db, no = AUTH.no;
-  TW.loading = Promise.all([
-    db.collection('attempts').where('no', '==', no).get(),
-    db.collection('credits').where('no', '==', no).get(),
-    db.collection('scores').doc(String(no)).get().catch(() => null)
-  ]).then(([a, c, s]) => {
-    a.forEach(d => TW.att.set(d.data().q, d.data().p));
-    c.forEach(d => TW.ok.add(d.data().q));
-    TW.pts = s && s.exists ? s.data().pts : 0; TW.loaded = true;
-  }).finally(() => { TW.loading = null; });
+  TW.loading = (async () => {
+    const list = await db.collection('banklist').doc(towerBoss() ? 'all' : 'open').get();
+    const rows = list.exists ? JSON.parse(list.data().j) : {};
+    TW.rows = rows; TW.qs = Object.keys(rows).map(id => ({id, u:rows[id][0], k:rows[id][1], lv:rows[id][2], open:rows[id][3] !== 0}));
+    if (!towerBoss()){
+      const [a, c, s] = await Promise.all([
+        db.collection('attempts').where('no', '==', no).get(),
+        db.collection('credits').where('no', '==', no).get(),
+        db.collection('scores').doc(String(no)).get().catch(() => null)
+      ]);
+      a.forEach(d => TW.att.set(d.data().q, d.data().p));
+      c.forEach(d => TW.ok.add(d.data().q));
+      TW.pts = s && s.exists ? s.data().pts : 0;
+    }
+    TW.loaded = true;
+  })().finally(() => { TW.loading = null; });
   return TW.loading;
 }
-function towerImg(name){                           // 下載加密的題目圖，用內容金鑰解開
-  if (TW.img.has(name)) return TW.img.get(name);
-  const pr = (async () => {
-    const r = await fetch('q/' + name); if (!r.ok) throw new Error('HTTP ' + r.status);
-    const buf = new Uint8Array(await r.arrayBuffer());
-    const plain = new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0, 12)}, AUTH.key, buf.slice(12)));
-    const webp = plain[0] === 0x52 && plain[1] === 0x49 && plain[8] === 0x57;
-    return URL.createObjectURL(new Blob([plain], {type: webp ? 'image/webp' : 'image/png'}));
-  })();
-  TW.img.set(name, pr); pr.catch(() => TW.img.delete(name));
+// 題目是 HTML（圖片都內嵌）。只留排版需要的標籤，連結與程式一律拿掉
+const Q_TAGS = new Set('P BR B I U SUB SUP SPAN DIV IMG TABLE TBODY THEAD TR TD TH MATH MROW MI MO MN MTEXT MFRAC MOVER MUNDER MUNDEROVER MSUP MSUB MSUBSUP MSQRT MROOT MSPACE MSTYLE MTABLE MTR MTD'.split(' '));
+function qHtml(html){
+  const d = new DOMParser().parseFromString('<body>' + (html || ''), 'text/html');
+  for (const el of [...d.body.querySelectorAll('*')]){
+    if (!Q_TAGS.has(el.tagName.toUpperCase())){ el.remove(); continue; }
+    for (const a of [...el.attributes]) if (!/^(class|style|alt|colspan|rowspan|stretchy|accent|mathvariant|displaystyle|display|xmlns|linethickness)$/.test(a.name) && !(a.name === 'src' && /^data:image\//.test(a.value)) || a.name === 'style' && /url\(|position/i.test(a.value)) el.removeAttribute(a.name);
+  }
+  return d.body.innerHTML;
+}
+function getQ(id){
+  if (TW.q.has(id)) return TW.q.get(id);
+  const pr = AUTH.db.collection('bank').doc(id).get().then(s => { if (!s.exists) throw {code:'這題已經不在題庫裡'}; return s.data(); });
+  TW.q.set(id, pr); pr.catch(() => TW.q.delete(id));
   return pr;
 }
-async function fillImgs(box, q){
-  try {
-    const urls = await Promise.all(q.im.map(towerImg));
-    box.innerHTML = urls.map(u => `<img src="${u}" alt="題目">`).join('');
-  } catch (e){ box.textContent = '題目圖片載入失敗，請重新整理再試'; }
-}
-async function towerAnswer(id){
+function getAns(id){
   if (TW.ans.has(id)) return TW.ans.get(id);
-  const s = await AUTH.db.collection('answers').doc(id).get();
-  const a = s.exists ? s.data().a : null;
-  if (a) TW.ans.set(id, a);
-  return a;
+  const pr = AUTH.db.collection('answers').doc(id).get().then(s => { if (!s.exists) throw {code:'no-answer'}; return s.data(); });
+  TW.ans.set(id, pr); pr.catch(() => TW.ans.delete(id));
+  return pr;
 }
+function fillQ(box, id){
+  return getQ(id).then(q => { box.innerHTML = qHtml(q.html); }, e => { box.textContent = '題目載入失敗：' + (e.code || e.message) + '。請檢查網路再試一次。'; });
+}
+const solHtml = a => `<div class="qsol"><b>詳解</b><div>${qHtml(a.sol) || '這題還沒有詳解。'}</div></div>`;
 async function towerCredit(qid){                   // 答對：同一批建立答對證明＋金榜加 1 分
   if (TW.ok.has(qid)) return;
   const db = AUTH.db, FV = AUTH.firebase.firestore.FieldValue, id = AUTH.no + '_' + qid, sref = db.collection('scores').doc(String(AUTH.no));
@@ -5745,10 +5774,8 @@ function openTower(){
   for (const k in keys) keys[k] = false;
   $('tower').classList.add('on');
   if (!TW.run) TW.view = TW.view === 'rank' ? 'rank' : 'home';
+  if (towerOn() && !TW.loaded){ TW.err = ''; loadTower().catch(e => { TW.err = !towerBoss() && e.code === 'permission-denied' ? '題庫還在整理，很快就會開放。' : '讀取題庫失敗：' + (e.code || e.message) + rulesHint(e); }).then(() => renderTower()); }
   renderTower();
-  if (towerOn() && !TW.loaded) loadTower().then(renderTower, e => {
-    $('tbody').innerHTML = '<div class="msg">讀取進度失敗：' + esc(e.code || e.message) + rulesHint(e) + '</div>';
-  });
 }
 function closeTower(){
   if (!$('tower').classList.contains('on')) return;
@@ -5758,82 +5785,86 @@ function closeTower(){
     try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(back); } catch (e) { back(); }
   }
 }
-function startRun(f){
-  const left = floorQs(f).filter(q => !TW.att.has(q.id));
+function startRun(u){
+  const left = floorQs(u).filter(q => !TW.att.has(q.id));
   for (let i = left.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [left[i], left[j]] = [left[j], left[i]]; }
-  TW.run = {f, qs:left.slice(0, RUN_LEN), i:0, pick:new Set(), done:null, right:0, busy:false};
+  TW.run = {u, qs:left.slice(0, RUN_LEN), i:0, pick:new Set(), done:null, right:0, seen:0, busy:false};
   TW.view = 'q'; renderTower();
 }
+function towerHome(){ TW.run = null; TW.plan = null; TW.view = 'home'; renderTower(); }
 function renderTower(){
-  const B = $('tbody');
-  $('ttitle').textContent = '考驗塔' + (TOWER ? '・' + TOWER.subject : '');
-  if (!TOWER) return B.innerHTML = '<div class="msg">考驗塔正在換新題庫，整理好再開放。</div>';
-  if (!TOWER.qs.length) return B.innerHTML = '<div class="msg">掌門還在審題，考驗塔尚未開放。</div>';
-  if (TW.view === 'rank') return renderRank();
-  if (TW.view === 'review') return renderReview();
-  if (TW.view === 'q' && TW.run) return renderQ();
-  const on = towerOn();
-  let h = '<div class="tme">' + (!on ? (AUTH && AUTH.role === 'guest' ? '訪客可以參觀；用學校 Google 帳號入山才能挑戰。' : '')
-    : TW.loaded ? `已答對 <b>${TW.ok.size}</b> 題・作答 ${TW.att.size} 題・全塔共 ${TOWER.qs.length} 題。每題只能答一次，答對就登上金榜。`
-    : '讀取你的進度中…') + '</div>';
-  for (let f = TOWER.floors.length; f >= 1; f--){
-    const qs = floorQs(f), done = qs.filter(q => TW.att.has(q.id)).length, right = qs.filter(q => TW.ok.has(q.id)).length;
-    const pct = qs.length ? right / qs.length * 100 : 0;
-    const star = qs.length && done === qs.length ? (right / qs.length >= 0.8 ? ' 🏆' : ' ✔') : '';
-    h += `<div class="floor${qs.length ? '' : ' locked'}"><div class="fn">第 ${f} 層</div><div class="fm">${esc(TOWER.floors[f - 1])}${star}<br>` +
-      `<small>${qs.length ? `答對 ${right}・作答 ${done}／共 ${qs.length} 題` : '尚未開放'}</small><div class="bar"><i style="width:${pct}%"></i></div></div>` +
-      (qs.length && on && TW.loaded ? (done < qs.length ? `<button class="btn gold" data-go="${f}">挑戰</button>` : '') + (done ? `<button class="btn" data-rv="${f}">複習</button>` : '') : '') + '</div>';
-  }
-  B.innerHTML = h;
-  B.querySelectorAll('[data-go]').forEach(b => b.onclick = () => startRun(+b.dataset.go));
-  B.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { TW.view = 'review'; TW.rv = +b.dataset.rv; renderTower(); });
-}
-function renderQ(){
-  const r = TW.run, B = $('tbody');
-  if (r.i >= r.qs.length){                         // 這一輪結束
-    const left = floorQs(r.f).filter(q => !TW.att.has(q.id)).length;
-    const all = floorQs(r.f), right = all.filter(q => TW.ok.has(q.id)).length;
-    B.innerHTML = `<div class="msg" style="font-size:16px;color:var(--text)">第 ${r.f} 層・${esc(TOWER.floors[r.f - 1])}<br><br>本輪答對 <b style="color:#ffd56a">${r.right}</b>／${r.qs.length} 題` +
-      (left ? `<br><small style="color:var(--muted)">這一層還有 ${left} 題沒作答</small>` : `<br>🏆 這一層全部作答完畢：答對 ${right}／${all.length} 題`) + '</div>' +
-      `<div class="tbtns">${left ? '<button class="btn gold" id="tagain">再挑戰一輪</button>' : ''}<button class="btn" id="tback">回到樓層</button></div>`;
-    const ag = $('tagain'); if (ag) ag.onclick = () => startRun(r.f);
-    $('tback').onclick = () => { TW.run = null; TW.view = 'home'; renderTower(); };
+  const B = $('tbody'); $('ttitle').textContent = '考驗塔'; $('thome').style.display = $('trank').style.display = towerOn() ? '' : 'none';
+  if (!towerOn()){
+    B.innerHTML = '<div class="msg">考驗塔的練習題開放給石斑門的師生。<br>用學校 Google 帳號登入後，就能依單元練習、看詳解、登上金榜。' + '</div><div class="tbtns"><button class="btn gold" id="tlogin">去登入</button></div>';
+    $('tlogin').onclick = () => { $('tower').classList.remove('on'); openGate(); };
     return;
   }
-  const q = r.qs[r.i];
-  let h = `<div class="qhead"><span><b>第 ${r.f} 層</b>・${esc(TOWER.floors[r.f - 1])}</span><span>第 ${r.i + 1}／${r.qs.length} 題・${q.k === 'm' ? '多選題（可以選好幾個）' : '單選題'}</span></div>` +
-    '<div class="qimg" id="qimg">載入題目中…</div><div class="picks">';
-  for (const x of 'ABCDE'){
-    let cls = '';
-    if (r.done) cls = r.done.a.includes(x) ? ' right' : r.done.p.includes(x) ? ' wrong' : '';
-    else if (r.pick.has(x)) cls = ' on';
-    h += `<button class="btn${cls}" data-pk="${x}"${r.done ? ' disabled' : ''}>${x}</button>`;
+  if (TW.view === 'rank') return renderRank();
+  if (TW.err) return B.innerHTML = '<div class="msg">' + esc(TW.err) + '</div>' + (towerBoss() ? bossBar() : ''), wireBoss();
+  if (!TW.loaded) return B.innerHTML = '<div class="msg">讀取題庫中…</div>';
+  if (TW.view === 'plan') return renderPlan();
+  if (TW.view === 'browse') return renderBrowse();
+  if (TW.view === 'review') return renderReview();
+  if (TW.view === 'q' && TW.run) return renderQ();
+  const boss = towerBoss(), n = TW.qs.length, open = TW.qs.filter(q => q.open).length;
+  let h = boss ? bossBar() + `<div class="tme">題庫共 <b>${n}</b> 題，學生練得到 <b>${open}</b> 題（自製與改編）。出版社原題只有您看得到。</div>`
+    : n ? `<div class="tme">已答對 <b>${TW.ok.size}</b> 題・作答 ${TW.att.size} 題・目前開放 ${n} 題。每題只能答一次，答完就看得到詳解，答對登上金榜。</div>` : '<div class="msg">題庫還在整理，很快就會開放。</div>';
+  for (const [area] of CK.areas){
+    const us = [...CKU.values()].filter(u => u.area === area && floorQs(u.id).length); if (!us.length) continue;
+    h += `<div class="tarea">${esc(area)}</div>`;
+    for (const u of us){
+      const qs = floorQs(u.id), done = qs.filter(q => TW.att.has(q.id)).length, right = qs.filter(q => TW.ok.has(q.id)).length, op = qs.filter(q => q.open).length;
+      h += `<div class="floor"><div class="fm">${esc(u.name)}${!boss && done === qs.length ? ' ✔' : ''}<br><small>${boss ? `${qs.length} 題・學生可練 ${op} 題` : `答對 ${right}・作答 ${done}／共 ${qs.length} 題`}</small>` +
+        (boss ? '' : `<div class="bar"><i style="width:${right / qs.length * 100}%"></i></div>`) + '</div>' +
+        (boss ? `<button class="btn gold" data-br="${u.id}">看題目</button>` : (done < qs.length ? `<button class="btn gold" data-go="${u.id}">挑戰</button>` : '') + (done ? `<button class="btn" data-rv="${u.id}">複習</button>` : '')) + '</div>';
+    }
   }
-  h += '</div>';
-  if (r.done) h += `<div class="res ${r.done.ok ? 'ok' : 'no'}">${r.done.ok ? '✔ 答對了！金榜 +1' : '✘ 答錯了'}・正確答案：${r.done.a}${r.done.ok ? '' : '・你選 ' + r.done.p}</div>` +
+  B.innerHTML = h; wireBoss();
+  B.querySelectorAll('[data-go]').forEach(b => b.onclick = () => startRun(b.dataset.go));
+  B.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { TW.view = 'review'; TW.rv = b.dataset.rv; renderTower(); });
+  B.querySelectorAll('[data-br]').forEach(b => b.onclick = () => { TW.view = 'browse'; TW.rv = b.dataset.br; TW.page = 0; renderTower(); });
+}
+function toHall(u){ const l = CKU.get(u); if (!l || !l.list.length) return; $('tower').classList.remove('on'); travel(l.b, true); }
+function renderQ(){
+  const r = TW.run, B = $('tbody'); B.scrollTop = 0;
+  if (r.i >= r.qs.length){                         // 這一輪結束
+    const all = floorQs(r.u), left = all.filter(q => !TW.att.has(q.id)).length, right = all.filter(q => TW.ok.has(q.id)).length;
+    B.innerHTML = `<div class="msg" style="font-size:16px;color:var(--text)">${esc(unitName(r.u))}<br><br>` + (r.seen < r.qs.length ? `選擇題答對 <b style="color:#ffd56a">${r.right}</b>／${r.qs.length - r.seen} 題` : `看完 ${r.seen} 題的詳解`) +
+      (left ? `<br><small style="color:var(--muted)">這個單元還有 ${left} 題沒作答</small>` : `<br>🏆 這個單元全部作答完畢，選擇題答對 ${right} 題`) + '</div>' +
+      `<div class="tbtns">${left ? '<button class="btn gold" id="tagain">再挑戰一輪</button>' : ''}<button class="btn" id="thall">去樓閣看教材</button><button class="btn" id="tback">回到單元</button></div>`;
+    if ($('tagain')) $('tagain').onclick = () => startRun(r.u);
+    $('thall').onclick = () => { const u = r.u; towerHome(); toHall(u); };
+    $('tback').onclick = towerHome;
+    return;
+  }
+  const q = r.qs[r.i], D = r.done, wr = q.k === 'other';
+  let h = `<div class="qhead"><span><b>${esc(unitName(r.u))}</b>${q.lv ? '・' + esc(q.lv) : ''}</span><span>第 ${r.i + 1}／${r.qs.length} 題・${KIND[q.k]}</span></div><div class="qpaper" id="qimg">載入題目中…</div>`;
+  if (!wr) h += '<div class="picks">' + [...'ABCDE'].map(x => `<button class="btn${D ? (D.a.includes(x) ? ' right' : D.p.includes(x) ? ' wrong' : '') : r.pick.has(x) ? ' on' : ''}" data-pk="${x}"${D ? ' disabled' : ''}>${x}</button>`).join('') + '</div>';
+  if (D) h += (wr ? '' : `<div class="res ${D.ok ? 'ok' : 'no'}">${D.ok ? '✔ 答對了！金榜 +1' : '✘ 答錯了'}・正確答案：${esc(D.a)}${D.ok ? '' : '・你選 ' + esc(D.p)}</div>`) + '<div class="qpaper">' + solHtml(D) + '</div>' +
     `<div class="tbtns"><button class="btn gold" id="tnext">${r.i + 1 < r.qs.length ? '下一題' : '看結果'}</button></div>`;
-  else h += `<div class="tbtns"><button class="btn" id="tquit">先離開</button><button class="btn gold" id="tsend" disabled>送出答案</button></div>` +
-    '<div class="tme" style="text-align:center">每題只能答一次，送出後就不能改。</div>';
+  else h += `<div class="tbtns"><button class="btn" id="tquit">先離開</button><button class="btn gold" id="tsend" disabled>${wr ? '寫好了，看詳解' : '送出答案'}</button></div>` +
+    `<div class="tme" style="text-align:center">${wr ? '先在紙上寫完，再看詳解對答案。這種題目不計金榜。' : '每題只能答一次，送出後就不能改。'}</div>`;
   B.innerHTML = h;
-  fillImgs($('qimg'), q);
-  const nx = r.qs[r.i + 1]; if (nx) nx.im.forEach(n => towerImg(n).catch(() => {}));   // 先下載下一題
-  if (r.done){ $('tnext').onclick = () => { r.i++; r.pick = new Set(); r.done = null; renderQ(); }; return; }
-  const send = $('tsend');
-  const sync = () => { B.querySelectorAll('[data-pk]').forEach(b => b.classList.toggle('on', r.pick.has(b.dataset.pk))); send.disabled = !r.pick.size || r.busy; };
+  const nx = r.qs[r.i + 1]; if (nx) getQ(nx.id).catch(() => {});   // 先下載下一題
+  if (D){ fillQ($('qimg'), q.id); $('tnext').onclick = () => { r.i++; r.pick = new Set(); r.done = null; renderQ(); }; return; }
+  const send = $('tsend'); let ready = false;
+  const sync = () => { B.querySelectorAll('[data-pk]').forEach(b => b.classList.toggle('on', r.pick.has(b.dataset.pk))); send.disabled = !ready || r.busy || !wr && !r.pick.size; };
+  getQ(q.id).then(() => { ready = true; if (TW.run === r && r.qs[r.i] === q && !r.done) sync(); }, () => {});   // 題目沒載入成功就不能送出
+  fillQ($('qimg'), q.id);
   B.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => {
+    if (r.busy) return;
     const x = b.dataset.pk;
-    if (q.k === 'm') r.pick.has(x) ? r.pick.delete(x) : r.pick.add(x); else r.pick = new Set([x]);
+    if (q.k === 'multi') r.pick.has(x) ? r.pick.delete(x) : r.pick.add(x); else r.pick = new Set([x]);
     sync();
   });
-  sync();
-  $('tquit').onclick = () => { TW.run = null; TW.view = 'home'; renderTower(); };
+  $('tquit').onclick = towerHome;
   send.onclick = () => towerSubmit(q);
 }
 async function towerSubmit(q){
-  const r = TW.run; if (!r || r.busy || r.done || !r.pick.size) return;
+  const r = TW.run, wr = q.k === 'other'; if (!r || r.busy || r.done || !wr && !r.pick.size) return;
   r.busy = true; $('tsend').disabled = true; $('tsend').textContent = '送出中…';
   const db = AUTH.db, FV = AUTH.firebase.firestore.FieldValue, ref = db.collection('attempts').doc(AUTH.no + '_' + q.id);
-  let p = [...r.pick].sort().join('');
+  let p = wr ? 'done' : [...r.pick].sort().join('');
   try {
     if (TW.att.has(q.id)) p = TW.att.get(q.id);
     else {
@@ -5845,48 +5876,117 @@ async function towerSubmit(q){
       }
       TW.att.set(q.id, p);
     }
-    const a = await towerAnswer(q.id);
-    if (!a) throw {code:'no-answer'};
-    const ok = a === p;
+    const a = await getAns(q.id), ok = !wr && a.a === p;
     if (ok) await towerCredit(q.id);
-    r.done = {p, a, ok}; if (ok) r.right++;
-    const all = floorQs(r.f);
-    if (all.every(x => TW.att.has(x.id)) && all.filter(x => TW.ok.has(x.id)).length / all.length >= 0.8) toast(`🏆 第 ${r.f} 層「${TOWER.floors[r.f - 1]}」通關！`, 5000);
+    r.done = {p, a:a.a, sol:a.sol, ok}; if (ok) r.right++; if (wr) r.seen++;
   } catch (e){
-    toast('送出失敗：' + (e.code === 'permission-denied' || e.code === 'no-answer' ? '這題的答案還沒上傳，請告訴掌門' : esc(e.code || e.message)), 5000);
+    toast('送出失敗，再按一次試試：' + (e.code === 'permission-denied' || e.code === 'no-answer' ? '這題目前沒有開放，請告訴老師' : esc(e.code || e.message)), 5000);
   }
   r.busy = false;
   if (TW.run === r && TW.view === 'q') renderQ();
 }
-function renderReview(){
-  const f = TW.rv, qs = floorQs(f).filter(q => TW.att.has(q.id)), B = $('tbody');
-  B.innerHTML = `<div class="qhead"><span><b>第 ${f} 層</b>・${esc(TOWER.floors[f - 1])}・複習（${qs.length} 題）</span><button class="btn" id="tback">回到樓層</button></div>` +
-    qs.map((q, i) => `<div style="margin:14px 0"><div class="qhead"><span>${i + 1}. ${q.k === 'm' ? '多選' : '單選'}</span><span>` +
-      (TW.ok.has(q.id) ? '<span style="color:#8fe3a1">✔ 答對</span>' : '<span style="color:#ff9a8a">✘ 答錯</span>') +
-      `・你選 ${esc(TW.att.get(q.id))}・答案 <b data-ra="${i}">…</b></span></div><div class="qimg" data-qi="${i}">往下捲動就會載入</div></div>`).join('');
-  $('tback').onclick = () => { TW.view = 'home'; renderTower(); };
+function lazyRows(B, qs, ansNow){                   // 捲到才載入題目與詳解
   const io = new IntersectionObserver(ents => ents.forEach(en => {
     if (!en.isIntersecting) return;
-    io.unobserve(en.target);
-    const i = +en.target.dataset.qi, q = qs[i];
-    en.target.textContent = '載入中…'; fillImgs(en.target, q);
-    towerAnswer(q.id).then(a => { const el = B.querySelector(`[data-ra="${i}"]`); if (el) el.textContent = a || '?'; }, () => {});
-  }), {root:B, rootMargin:'200px'});
+    io.unobserve(en.target); const i = +en.target.dataset.qi, id = qs[i].id;
+    fillQ(en.target, id); if (ansNow) showSol(B.querySelector(`[data-sl="${i}"]`), id);
+  }), {root:B, rootMargin:'300px'});
   B.querySelectorAll('[data-qi]').forEach(el => io.observe(el));
+}
+const showSol = (el, id) => getAns(id).then(a => { el.innerHTML = (a.a ? `<p><b>答案：${esc(a.a)}</b></p>` : '') + solHtml(a); }, e => { el.textContent = '詳解讀不到：' + (e.code || e.message); });
+function renderReview(){
+  const u = TW.rv, qs = floorQs(u).filter(q => TW.att.has(q.id)), B = $('tbody');
+  B.innerHTML = `<div class="qhead"><span><b>${esc(unitName(u))}</b>・複習（${qs.length} 題）</span><button class="btn" id="tback">回到單元</button></div>` +
+    qs.map((q, i) => `<div style="margin:14px 0"><div class="qhead"><span>${i + 1}. ${KIND[q.k].slice(0, 5)}</span><span>` +
+      (q.k === 'other' ? '已看詳解' : (TW.ok.has(q.id) ? '<span style="color:#8fe3a1">✔ 答對</span>' : '<span style="color:#ff9a8a">✘ 答錯</span>') + `・你選 ${esc(TW.att.get(q.id))}`) +
+      `</span></div><div class="qpaper" data-qi="${i}">往下捲動就會載入</div><div class="qpaper" data-sl="${i}"></div></div>`).join('');
+  B.scrollTop = 0; $('tback').onclick = towerHome; lazyRows(B, qs, true);
 }
 function renderRank(){
   const list = TW.top.filter(x => x.no !== 0), B = $('tbody');
-  let h = '<div class="tme">金榜：考驗塔答對題數排行（前 30 名）' + (towerOn() && TW.loaded ? `・你目前答對 <b>${TW.ok.size}</b> 題` : '') + '</div>';
-  if (!towerOn()) h += '<div class="msg">門人用學校 Google 帳號入山後才看得到金榜。</div>';
-  else if (!list.length) h += '<div class="msg">尚無人登榜，快入塔挑戰！</div>';
+  let h = '<div class="tme">金榜：考驗塔答對題數排行（前 30 名）' + (!towerBoss() && TW.loaded ? `・你目前答對 <b>${TW.ok.size}</b> 題` : '') + '</div>';
+  if (!list.length) h += '<div class="msg">尚無人登榜，快入塔挑戰！</div>';
   else h += list.map(x => {
     const w = wishWho(x.no), rank = 1 + list.filter(y => y.pts > x.pts).length;
     return `<div class="rank${x.no === AUTH.no ? ' me' : ''}"><span class="rn">${rank}</span><span>${esc(w.name)} <small style="color:var(--muted)">${esc(w.title)}</small></span><span class="rp">${x.pts} 題</span></div>`;
   }).join('');
   B.innerHTML = h;
 }
+// ----- 掌門：看全部題目、更新題庫 -----
+const bossBar = () => '<div class="tbtns" style="margin:0 0 10px"><button class="btn gold" id="tupd">更新題庫</button><input type="file" id="tfile" accept=".json,application/json" multiple hidden></div>';
+function wireBoss(){
+  if (!$('tupd')) return;
+  $('tupd').onclick = () => { toast('請一次選 questions.json 和 answers.json 兩個檔', 6000); $('tfile').click(); };
+  $('tfile').onchange = () => planBank([...$('tfile').files]);
+}
+function renderBrowse(){
+  const u = TW.rv, B = $('tbody'), PER = 10, all = floorQs(u).filter(q => TW.src === 'all' || q.open === (TW.src === 'open')), last = Math.max(0, Math.ceil(all.length / PER) - 1);
+  TW.page = Math.min(TW.page, last); const qs = all.slice(TW.page * PER, TW.page * PER + PER);
+  const tab = (k, t) => `<button class="btn${TW.src === k ? ' gold' : ''}" data-src="${k}">${t}</button>`;
+  B.innerHTML = `<div class="qhead"><span><b>${esc(unitName(u))}</b>・${all.length} 題</span><button class="btn" id="tback">回到單元</button></div><div class="tbtns" style="margin:0 0 8px">${tab('all', '全部')}${tab('open', '學生可練')}${tab('shut', '只有我看得到')}</div>` +
+    (qs.length ? '' : '<div class="msg">這一類目前沒有題目。</div>') +
+    qs.map((q, i) => `<div style="margin:14px 0"><div class="qhead"><span>${esc(q.id)}・${KIND[q.k].slice(0, 5)}${q.lv ? '・' + esc(q.lv) : ''}</span><span class="${q.open ? 'qo' : ''}">${q.open ? '學生可練' : '只有我看得到'}</span></div><div class="qpaper" data-qi="${i}">往下捲動就會載入</div><div class="qpaper" data-sl="${i}"><button class="btn" data-sb="${i}">看答案與詳解</button></div></div>`).join('') +
+    (last ? `<div class="tbtns"><button class="btn" id="pgp"${TW.page ? '' : ' disabled'}>上一頁</button><span style="align-self:center">${TW.page + 1}／${last + 1}</span><button class="btn" id="pgn"${TW.page < last ? '' : ' disabled'}>下一頁</button></div>` : '');
+  B.scrollTop = 0; $('tback').onclick = towerHome;
+  B.querySelectorAll('[data-src]').forEach(b => b.onclick = () => { TW.src = b.dataset.src; TW.page = 0; renderBrowse(); });
+  B.querySelectorAll('[data-sb]').forEach(b => b.onclick = () => showSol(b.parentNode, qs[+b.dataset.sb].id));
+  if (last){ $('pgp').onclick = () => { TW.page--; renderBrowse(); }; $('pgn').onclick = () => { TW.page++; renderBrowse(); }; }
+  lazyRows(B, qs, false);
+}
+async function planBank(files){                     // 先比對、列出會動到什麼，按確認才寫入
+  if (!files.length) return;
+  const B = $('tbody'); B.innerHTML = '<div class="msg">比對題庫中…</div>';
+  try {
+    let Q, A;
+    for (const f of files){ const j = JSON.parse(await f.text()); if (Array.isArray(j)) Q = j; else A = j; }
+    if (!Q || !A) throw new Error('要一次選兩個檔：questions.json 和 answers.json');
+    const cur = await AUTH.db.collection('banklist').doc('all').get(), old = cur.exists ? JSON.parse(cur.data().j) : {};
+    const rows = {}, put = [], bad = [];
+    for (const q of Q){
+      const a = A[q.id], choice = q.kind === 'single' || q.kind === 'multi';
+      if (!a || !/^[^\/.\s][^\/\s]{0,39}$/.test(q.id) || rows[q.id] || !CKU.has(q.unit) || !KIND[q.kind] || !q.html || !['自製', '改編', '原題'].includes(q.src) || (choice ? !/^[A-E]{1,5}$/.test(a.a) : a.a)){ bad.push(q.id); continue; }
+      const open = q.src === '自製' || q.src === '改編', qd = {html:q.html, unit:q.unit, kind:q.kind, level:q.level || '', src:q.src, open}, ad = {a:choice ? [...a.a].sort().join('') : '', sol:a.sol || '', open};
+      const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([qd, ad]))))].slice(0, 6).map(x => x.toString(16).padStart(2, '0')).join('');
+      rows[q.id] = [q.unit, q.kind, q.level || '', open ? 1 : 0, h];
+      if (!old[q.id] || old[q.id][4] !== h) put.push({id:q.id, qd, ad, size:(q.html.length + ad.sol.length) * 1.2 + 500, add:!old[q.id]});
+    }
+    TW.plan = {rows, put, bad, del:Object.keys(old).filter(id => !rows[id] && !bad.includes(id)), keep:bad.filter(id => old[id]), old, open:Object.values(rows).filter(r => r[3]).length};
+    for (const id of TW.plan.keep) rows[id] = old[id];          // 檔案裡有問題的題目：保留線上原本的版本
+    TW.view = 'plan'; TW.err = ''; TW.loaded = true; renderPlan();
+  } catch (e){ TW.plan = null; TW.view = 'home'; toast('題庫沒有更新：' + esc(e.message || e.code) + rulesHint(e), 8000); renderTower(); }
+}
+function renderPlan(){
+  const P = TW.plan, B = $('tbody'), add = P.put.filter(x => x.add).length;
+  B.innerHTML = `<div class="msg" style="color:var(--text)">新增 <b>${add}</b> 題・修改 <b>${P.put.length - add}</b> 題・移除 <b>${P.del.length}</b> 題<br>更新後共 ${Object.keys(P.rows).length} 題，學生練得到 <b>${Object.values(P.rows).filter(r => r[3]).length}</b> 題` +
+    (P.bad.length ? `<br><small style="color:#ff9a8a">有 ${P.bad.length} 題格式不完整，先不放：${esc(P.bad.slice(0, 8).join('、'))}${P.bad.length > 8 ? '…' : ''}</small>` : '') + '</div>' +
+    `<div class="bar" style="margin:6px 20px"><i id="tprog" style="width:0"></i></div><div class="tbtns"><button class="btn" id="tno">取消</button><button class="btn gold" id="tyes"${P.put.length || P.del.length ? '' : ' disabled'}>${P.put.length || P.del.length ? '確認更新' : '沒有變動'}</button></div>`;
+  $('tno').onclick = towerHome; $('tyes').onclick = () => writeBank(P);
+}
+async function writeBank(P){
+  const db = AUTH.db, FV = AUTH.firebase.firestore.FieldValue, list = rows => ({j:JSON.stringify(rows), at:FV.serverTimestamp()}), pick = rows => Object.fromEntries(Object.entries(rows).filter(e => e[1][3]).map(([k, v]) => [k, v.slice(0, 3)]));
+  $('tyes').disabled = $('tno').disabled = true; $('tyes').textContent = '更新中，請不要關閉';
+  const done = Object.assign({}, P.old), save = () => { const b = db.batch(); b.set(db.collection('banklist').doc('all'), list(done)); b.set(db.collection('banklist').doc('open'), list(pick(done))); return b.commit(); };
+  const total = P.put.length + P.del.length; let n = 0;
+  try {
+    for (const id of P.del) delete done[id];
+    if (P.del.length) await save();                  // 先從目錄拿掉，再刪題目
+    for (let i = 0; i < P.del.length; i += 200){ const b = db.batch(), c = P.del.slice(i, i + 200); c.forEach(id => { b.delete(db.collection('bank').doc(id)); b.delete(db.collection('answers').doc(id)); }); await b.commit(); n += c.length; }
+    for (let i = 0; i < P.put.length;){
+      const b = db.batch(); let size = 0, c = [];
+      while (i < P.put.length && c.length < 100 && (!c.length || size + P.put[i].size < 2.5e6)){ const x = P.put[i++]; size += x.size; c.push(x); b.set(db.collection('bank').doc(x.id), x.qd); b.set(db.collection('answers').doc(x.id), x.ad); }
+      await b.commit(); c.forEach(x => { done[x.id] = P.rows[x.id]; }); n += c.length;
+      if ($('tprog')) $('tprog').style.width = n / total * 100 + '%';
+    }
+    await save(); toast('題庫更新完成', 5000);
+  } catch (e){
+    await save().catch(() => {});                    // 已經寫好的先記進目錄，下次只補剩下的
+    toast(`更新到一半停了（${n}／${total} 題）：${esc(e.code || e.message)}${rulesHint(e)}。再選一次同樣的檔案就會接著做。`, 10000);
+  }
+  TW.loaded = false; TW.q.clear(); TW.ans.clear(); TW.plan = null; TW.view = 'home';
+  await loadTower().catch(e => { TW.err = '讀取題庫失敗：' + (e.code || e.message) + rulesHint(e); }); renderTower();
+}
 $('tclose').onclick = closeTower;
-$('thome').onclick = () => { TW.run = null; TW.view = 'home'; renderTower(); };
+$('thome').onclick = towerHome;
 $('trank').onclick = () => { TW.view = 'rank'; renderTower(); };
 
 // ===== 文昌殿參拜：香爐前上香、拜墊上行三鞠躬禮、念經（經文逐句顯示）、祈願 =====
@@ -6735,7 +6835,7 @@ function hallDrawer(b){                                  // 全景點樓閣：�
 }
 // ----- 地圖與傳送陣 -----
 const at = (g, x, z) => g.localToWorld(new THREE.Vector3(x, 0, z));
-const PLACES = [['山門廣場', '主峰', () => at(center.g, 0, 14)], ['文昌殿', '上香、拜文昌', () => at(wenIsl.g, 0, 11)], ['武學閣', '演武峰', () => doorWorld(skillB)], ['考驗塔', '換新題庫中', () => doorWorld(towerB)],
+const PLACES = [['山門廣場', '主峰', () => at(center.g, 0, 14)], ['文昌殿', '上香、拜文昌', () => at(wenIsl.g, 0, 11)], ['武學閣', '演武峰', () => doorWorld(skillB)], ['考驗塔', '師生登入後練習', () => doorWorld(towerB)],
   ['天湖碼頭', '坐船、釣魚、海洋生物', () => new THREE.Vector3(30, GY, 34)], ['科學城', '27 位科學家', () => at(CITY.g, 0, 6)], ['大學區', '傅科擺、特斯拉線圈', () => at(UNI.g, 0, 12)],
   ['物理研究院', '模擬與競賽', () => at(INST.isl.g, 0, 19)], ['探界晶圓一廠', '晶片怎麼做', () => at(FAB.g, FAB.entry.x, FAB.entry.z)], ['諾貝爾獎殿堂', '得主與貢獻', () => at(NOBEL.g, 0, NOBEL.D/2 - 4)]];
 function travel(to, inside){                             // to：樓閣，或世界座標
