@@ -6868,6 +6868,9 @@ function drawThumb(o, c){                                // 縮圖：動畫、�
   }
 }
 const ckTex = [];
+function wallSign(lines, w, h, sx, sy, y, z, g){          // 標題牌：平貼在牆上，不跟著鏡頭轉
+  const t = textCanvas(lines, w, h, '#3a2216', '#c9962f'); ckTex.push(t); const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), new THREE.MeshBasicMaterial({map:t})); m.position.set(0, y, z); g.add(m); return m;
+}
 function ckStand(o, x, z, rotY, color){                  // 一件教材：畫框＋標題
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY; inRoot.add(g);
   const c = document.createElement('canvas'); c.width = 360; c.height = 240; drawThumb(o, c);
@@ -6875,7 +6878,7 @@ function ckStand(o, x, z, rotY, color){                  // 一件教材：畫�
   cube(3.5, 2.5, 0.16, M.gold, 0, 2.35, -0.1, g, false); cube(3.3, 2.3, 0.18, M.darkWood, 0, 2.35, -0.08, g, false);
   const pic = new THREE.Mesh(new THREE.PlaneGeometry(3.12, 2.08), new THREE.MeshBasicMaterial({map:t})); pic.position.set(0, 2.35, 0.03); g.add(pic);
   cube(2.6, 0.9, 0.9, M.wood, 0, 0.45, 0, g); cube(2.7, 0.08, 1.0, mat(CK_COLOR[o.kind]), 0, 0.94, 0, g, false);
-  const label = labelSprite([[o.name, 40, '#f2cf73', 48], [CK_ICON[o.kind] + (o.same ? '・' + o.same : ''), 26, '#d9ccb0', 104]], 512, 134, 3.3, 0.86); label.position.set(0, 4.2, 0.2); g.add(label);
+  const label = wallSign([[o.name, 44, '#f2cf73', 46], [CK_ICON[o.kind] + (o.same ? '・' + o.same : ''), 28, '#d9ccb0', 102]], 512, 134, 3.5, 0.92, 4.42, -1.26, g);
   const hit = new THREE.Mesh(box(3.3, 4.4, 2), invisible); hit.position.y = 2.2; hit.userData = {item:{kind:'ck', id:o.id, name:o.name}, label}; g.add(hit); inPicks.push(hit);
 }
 // ----- 樓閣室內：進門是大廳，三扇門通往三間房。哪些單元寫好了，進站時向「高中物理教材」問，新章節上線會自己出現 -----
@@ -6913,7 +6916,7 @@ function roomShell(b, L, carpet, back){                    // 地板、牆、梁
   const ex = new THREE.Group(); ex.position.set(0, 0, L/2 - 0.4); inRoot.add(ex);
   for (const sx of [-1, 1]) cube(0.4, 4, 0.4, M.gold, sx*2.5, 2, 0, ex, false); cube(5.4, 0.4, 0.4, M.gold, 0, 4.1, 0, ex, false);
   const gl = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.9), new THREE.MeshBasicMaterial({color:'#fff2c8'})); gl.position.set(0, 1.95, 0.1); gl.rotation.y = Math.PI; ex.add(gl);
-  const el = labelSprite([[back ? '回大廳' : '離開樓閣', 46, '#f2cf73', 60]], 512, 120, 3.4, 0.8); el.position.set(0, 4.8, -0.3); ex.add(el);
+  const el = wallSign([[back ? '回大廳' : '離開樓閣', 56, '#f2cf73', 60]], 512, 120, 3.4, 0.8, 4.8, 0.05, ex); el.rotation.y = Math.PI;
   hallPick(ex, 5, 4.4, 1.5, -0.5, back ? {kind:'room', r:'', name:'大廳'} : {kind:'exit'}, el);
 }
 function hallDoor(b, k, x, z, w){                          // 大廳的一扇門：上面掛房名，門裡透出那間房的光
@@ -6936,7 +6939,7 @@ function hallScreen(s, n, unit, x, z, rotY){               // 自主學習區：
   cube(3.5, 0.14, 1.7, M.wood, 0, 1.12, 0.1, g, false); for (const sx of [-1, 1]) cube(0.2, 1.05, 1.5, M.darkWood, sx*1.6, 0.53, 0.1, g, false);
   cube(3.3, 2.2, 0.16, dark, 0, 2.62, -0.3, g, false); cube(0.4, 0.4, 0.2, grey, 0, 1.38, -0.32, g, false); cube(1.2, 0.07, 0.6, grey, 0, 1.22, -0.2, g, false); cube(1.5, 0.06, 0.45, grey, -0.1, 1.22, 0.55, g, false); cube(0.22, 0.07, 0.32, dark, 0.95, 1.22, 0.55, g, false);
   const pic = hallPic(roomTex(480, 312, (q, put) => { q.fillStyle = '#f4f8fc'; q.fillRect(0, 0, 480, 312); q.fillStyle = '#2f64a8'; q.fillRect(0, 0, 480, 58); q.textAlign = 'left'; put(s.sec || '整章', 20, 31, 30, '#ffffff', 440); q.textAlign = 'center'; put(s.t, 240, 128, 58, '#17355e', 444); put(s.s || '', 240, 196, 32, '#46596f', 444, false); q.fillStyle = '#e8a93a'; q.fillRect(140, 240, 200, 50); put('打開講義', 240, 266, 30, '#3a2205', 190); }), 3.08, 2.0, 0, 2.62, -0.21, g);
-  const label = labelSprite([[s.t, 44, '#f2cf73', 52]], 512, 100, 3.3, 0.64); label.position.set(0, 4.15, 0); g.add(label);
+  const label = wallSign([[s.t, 50, '#f2cf73', 52]], 512, 100, 3.5, 0.68, 4.5, -1.26, g);
   hallPick(g, 3.5, 4.4, 2, 0, {kind:'lesson', k:'learn', id:unit, at:s.id, name:s.t}, label); return pic;
 }
 // 老師是虛構人物：衣服、髮色、配件各不相同
@@ -6956,7 +6959,7 @@ function hallTeacher(s, n, unit, x, z, rotY){              // 老師來教你：
   else if (x1 === 'flower'){ for (const [fx, fy] of [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]]) cube(0.1, 0.1, 0.06, fx || fy ? mat('#ff8fb0') : M.gold, 0.24 + fx, 0.56 + fy, 0.27, h, false); }
   else { cube(0.6, 0.1, 0.6, c, 0, 0.44, 0, h, false); cube(0.12, 0.34, 0.05, c, 0.24, 0.3, -0.33, h, false); }
   if (n % 2){ cube(0.36, 0.06, 0.48, c, 0, -0.84, 0.16, m.armL, false); cube(0.32, 0.03, 0.44, M.paper, 0, -0.8, 0.16, m.armL, false); } else cube(0.05, 1.3, 0.05, M.wood, 0, -1.35, 0.05, m.armR, false);      // 拿書，或拿教鞭
-  const label = labelSprite([[s.t, 46, '#f2cf73', 50], [`${nm}老師・${s.ls.length} 堂課`, 32, '#ffffff', 108]], 512, 144, 3.5, 0.98); label.position.set(0, 4.95, -0.6); g.add(label);
+  const label = wallSign([[s.t, 48, '#f2cf73', 48], [`${nm}老師・${s.ls.length} 堂課`, 34, '#ffffff', 104]], 600, 138, 4.5, 1.03, 4.85, -1.26, g);
   hallPick(g, 4.4, 4.6, 2.4, -0.2, {kind:'lesson', k:'guide', id:unit, at:s.id, name:s.t, who:nm + '老師'}, label); hallT.push({m, g, n, stick:!(n % 2)});
 }
 const hallTall = () => innerWidth < innerHeight;
