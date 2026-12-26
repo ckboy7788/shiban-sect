@@ -6941,7 +6941,7 @@ function hallScreen(s, n, unit, x, z, rotY){               // 自主學習區：
   cube(3.5, 0.14, 1.7, M.wood, 0, 1.12, 0.1, g, false); for (const sx of [-1, 1]) cube(0.2, 1.05, 1.5, M.darkWood, sx*1.6, 0.53, 0.1, g, false);
   cube(3.3, 2.2, 0.16, dark, 0, 2.62, -0.3, g, false); cube(0.4, 0.4, 0.2, grey, 0, 1.38, -0.32, g, false); cube(1.2, 0.07, 0.6, grey, 0, 1.22, -0.2, g, false); cube(1.5, 0.06, 0.45, grey, -0.1, 1.22, 0.55, g, false); cube(0.22, 0.07, 0.32, dark, 0.95, 1.22, 0.55, g, false);
   const pic = hallPic(roomTex(480, 312, (q, put) => { q.fillStyle = '#f4f8fc'; q.fillRect(0, 0, 480, 312); q.fillStyle = '#2f64a8'; q.fillRect(0, 0, 480, 58); q.textAlign = 'left'; put(s.sec || '整章', 20, 31, 30, '#ffffff', 440); q.textAlign = 'center'; put(s.t, 240, 128, 58, '#17355e', 444); put(s.s || '', 240, 196, 32, '#46596f', 444, false); q.fillStyle = '#e8a93a'; q.fillRect(140, 240, 200, 50); put('打開講義', 240, 266, 30, '#3a2205', 190); }), 3.08, 2.0, 0, 2.62, -0.21, g);
-  const label = wallSign([[s.t, 50, '#f2cf73', 52]], 512, 100, 3.5, 0.68, 4.5, -1.26, g);
+  const label = wallSign([[`${n + 1}　${s.t}`, 50, '#f2cf73', 52]], 512, 100, 3.5, 0.68, 4.5, -1.26, g);
   hallPick(g, 3.5, 4.4, 2, 0, {kind:'lesson', k:'learn', id:unit, at:s.id, name:s.t}, label); return pic;
 }
 // 老師是虛構人物：衣服、髮色、配件各不相同
@@ -6961,7 +6961,7 @@ function hallTeacher(s, n, unit, x, z, rotY){              // 老師來教你：
   else if (x1 === 'flower'){ for (const [fx, fy] of [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]]) cube(0.1, 0.1, 0.06, fx || fy ? mat('#ff8fb0') : M.gold, 0.24 + fx, 0.56 + fy, 0.27, h, false); }
   else { cube(0.6, 0.1, 0.6, c, 0, 0.44, 0, h, false); cube(0.12, 0.34, 0.05, c, 0.24, 0.3, -0.33, h, false); }
   if (n % 2){ cube(0.36, 0.06, 0.48, c, 0, -0.84, 0.16, m.armL, false); cube(0.32, 0.03, 0.44, M.paper, 0, -0.8, 0.16, m.armL, false); } else cube(0.05, 1.3, 0.05, M.wood, 0, -1.35, 0.05, m.armR, false);      // 拿書，或拿教鞭
-  const label = wallSign([[s.t, 48, '#f2cf73', 48], [`${nm}老師・${s.ls.length} 堂課`, 34, '#ffffff', 104]], 600, 138, 4.5, 1.03, 4.85, -1.26, g);
+  const label = wallSign([[`${n + 1}　${s.t}`, 48, '#f2cf73', 48], [`${nm}老師・${s.ls.length} 堂課`, 34, '#ffffff', 104]], 600, 138, 4.5, 1.03, 4.85, -1.26, g);
   hallPick(g, 4.4, 4.6, 2.4, -0.2, {kind:'lesson', k:'guide', id:unit, at:s.id, name:s.t, who:nm + '老師'}, label); hallT.push({m, g, n, stick:!(n % 2)});
 }
 const hallTall = () => innerWidth < innerHeight;
@@ -6974,19 +6974,32 @@ function enterHall(b, room = ''){
     for (const sx of [-1, 1]) cube(0.7, 0.9, 0.7, M.lantern, sx*8.6, 5.6, 0, inRoot, false);
   } else {
     const sp = room === 'guide' ? 5.6 : 4.3, groups = room === 'media' ? u.topics.map(([tp, its]) => [tp, its.map(x => u.list.find(o => o.id === x[0] && o.topic === tp))]) : bySec(room === 'guide' ? guideSecs(b.unit) : stopsOf(room, b.unit));
-    const slots = []; let row = 0, n = 0;                  // 每個主題從新的一排開始
-    groups.forEach(([tp, its]) => { slots.push({sign:tp, row}); its.forEach((o, i) => slots.push({o, n:n++, row:row + Math.floor(i/2), side:i%2 ? 1 : -1})); row += Math.ceil(its.length/2) + 0.5; });
-    L = inL = row*sp + 16.5; roomShell(b, L, ROOMS[room].c, true);
-    slots.forEach(s => {
-      const z = L/2 - 14 - s.row*sp, x = s.side*8.4, ry = s.side < 0 ? Math.PI/2 : -Math.PI/2;
-      if (s.sign) hallPic(roomTex(640, 100, (q, put) => { q.fillStyle = '#2b1a12'; q.fillRect(0, 0, 640, 100); q.strokeStyle = '#c9962f'; q.lineWidth = 8; q.strokeRect(6, 6, 628, 88); q.textAlign = 'center'; put(s.sign, 320, 52, 58, '#f2cf73', 590); }), 6, 0.94, 0, 5.8, z + sp*0.52, inRoot);
-      else if (room === 'media') ckStand(s.o, x, z, ry, b.color); else (room === 'guide' ? hallTeacher : hallScreen)(s.o, s.n, b.unit, x, z, ry);
-    });
+    // 順序是一圈：左牆由門口往裡走，到底轉到右牆，再由裡面走回門口
+    const all = []; groups.forEach(([tp, its], gi) => its.forEach(o => all.push({o, tp, gi, n:all.length}))); const N = all.length; let half = Math.ceil(N/2);
+    for (const d of [0, 1, -1]) if (all[half + d] && half + d > 0 && all[half + d].gi !== all[half + d - 1].gi){ half += d; break; }       // 差一格以內，就在換主題的地方轉彎
+    const place = list => { let r = 0; list.forEach((s, i) => { if (i) r += list[i - 1].gi === s.gi ? 1 : 1.35; s.row = r; }); return r; };
+    const left = all.slice(0, half), right = all.slice(half), row = Math.max(place(left), place([...right].reverse())) + 1;
+    L = inL = row*sp + 18.5; roomShell(b, L, ROOMS[room].c, true); const zOf = r => L/2 - 14 - r*sp;
+    for (const [side, list] of [[-1, left], [1, right]]){
+      const ry = side < 0 ? Math.PI/2 : -Math.PI/2, runs = [];
+      for (const s of list){
+        if (room === 'media') ckStand(s.o, side*8.4, zOf(s.row), ry, b.color); else (room === 'guide' ? hallTeacher : hallScreen)(s.o, s.n, b.unit, side*8.4, zOf(s.row), ry);
+        const q = runs[runs.length - 1]; if (q && q.gi === s.gi) q.to = s.row; else runs.push({gi:s.gi, tp:s.tp, from:s.row, to:s.row, more:s.n > 0 && all[s.n - 1].gi === s.gi});
+      }
+      for (const q of runs){                               // 主題橫幅：掛在牆的上緣，蓋住這個主題的範圍，名稱寫在先走到的那一頭
+        const len = (Math.abs(q.to - q.from) + 1)*sp - 0.2, w = Math.min(6, len), dir = side < 0 ? -1 : 1, z0 = zOf(q.from) - dir*(sp/2 - 0.1);
+        cube(0.12, 0.94, len, mat(darken(ROOMS[room].c, 0.35)), side*9.66, 6.1, z0 + dir*len/2, inRoot, false);
+        const px = Math.round(w*106); hallPic(roomTex(px, 100, (c, put) => { c.fillStyle = '#2b1a12'; c.fillRect(0, 0, px, 100); c.strokeStyle = '#c9962f'; c.lineWidth = 8; c.strokeRect(6, 6, px - 12, 88); c.textAlign = 'center'; put(q.tp + (q.more ? '（續）' : ''), px/2, 52, 58, '#f2cf73', px - 40); }), w, 0.94, side*9.58, 6.1, z0 + dir*w/2, inRoot).rotation.y = ry;
+      }
+    }
+    const arrow = roomTex(128, 256, c => { c.fillStyle = '#ffe3a0'; c.beginPath(); for (const [x, y] of [[64, 8], [120, 112], [84, 112], [84, 248], [44, 248], [44, 112], [8, 112]]) c.lineTo(x, y); c.fill(); }), am = new THREE.MeshBasicMaterial({map:arrow, transparent:true, opacity:0.8, depthWrite:false}), ag = new THREE.PlaneGeometry(1.2, 2.8);      // 地上的箭頭
+    const mark = (x, z, a) => { const m = new THREE.Mesh(ag, am); m.rotation.set(-Math.PI/2, 0, a); m.position.set(x, 0.07, z); inRoot.add(m); };
+    const zEnd = -L/2 + 2.6; for (let r = 0; r < row; r += 1.5){ const z = zOf(r) + sp*0.5; if (z > zEnd + 1.5){ mark(-4, z, 0); if (right.length) mark(4, z, Math.PI); } } if (right.length) for (const x of [-2.4, 0, 2.4]) mark(x, zEnd, -Math.PI/2);
     hallPic(roomTex(768, 160, (q, put) => { q.fillStyle = '#2b1a12'; q.fillRect(0, 0, 768, 160); q.strokeStyle = '#c9962f'; q.lineWidth = 8; q.strokeRect(6, 6, 756, 148); q.textAlign = 'center'; put(b.name + '・' + ROOMS[room].n, 384, 82, 68, '#f2cf73', 710); }), 9, 1.87, 0, 4, -L/2 + 0.35, inRoot);
   }
-  player.b = b; player.room = room; player.rel = b.rel + (room ? '/' + ROOMS[room].n : ''); player.pos.set(0, 0, L/2 - (room ? 5.2 : 6.6)); player.yaw = 0; player.pitch = room ? -0.16 : -0.06; player.flying = false; player.boat = null;
+  player.b = b; player.room = room; player.rel = b.rel + (room ? '/' + ROOMS[room].n : ''); player.pos.set(0, 0, L/2 - (room ? 5.2 : 6.6)); player.yaw = room && hallTall() ? 0.42 : 0; player.pitch = room ? -0.16 : -0.06; player.flying = false; player.boat = null;
   player.gy = 0; player.jh = 0; player.vy = 0; combat.sel = null; for (const k in keys) keys[k] = false;
-  inRoot.add(player.p.g); player.p.g.position.copy(player.pos); player.p.g.rotation.set(0, Math.PI, 0); mode = 'interior';
+  inRoot.add(player.p.g); player.p.g.position.copy(player.pos); player.p.g.rotation.set(0, Math.PI + player.yaw, 0); mode = 'interior';
 }
 function hallGo(r){ if (r && ROOMS[r] && hallDoors.some(d => d.k === r && d.shut)) return toast(`「${player.b.name}」的${ROOMS[r].n}還在準備中，先到多媒體區看動畫與影片`); enterHall(player.b, r); }
 const hallBack = () => player.b.unit && player.room ? hallGo('') : leaveInterior();
@@ -7587,7 +7600,7 @@ function updateHowto(dt){                                 // 畫面真的看得�
   if (HOW.t > 0 && HOW.t < 1e8 && (HOW.t -= dt) <= 0) HOW.el.classList.remove('on');
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'93796395c0', at:0};
+const VER = {id:'865862c1db', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
