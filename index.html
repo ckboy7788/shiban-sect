@@ -5733,11 +5733,11 @@ function loadTower(){
   return TW.loading;
 }
 // 題目是 HTML（圖片都內嵌）。只留排版需要的標籤，連結與程式一律拿掉
-const Q_TAGS = new Set('P BR B I U SUB SUP SPAN DIV IMG TABLE TBODY THEAD TR TD TH MATH MROW MI MO MN MTEXT MFRAC MOVER MUNDER MUNDEROVER MSUP MSUB MSUBSUP MSQRT MROOT MSPACE MSTYLE MTABLE MTR MTD'.split(' '));
+const Q_TAGS = new Set('P BR B I U SUB SUP SPAN DIV IMG TABLE TBODY THEAD TR TD TH MATH MROW MI MO MN MTEXT MFRAC MOVER MUNDER MUNDEROVER MSUP MSUB MSUBSUP MSQRT MROOT MSPACE MSTYLE MTABLE MTR MTD MMULTISCRIPTS MPRESCRIPTS NONE MPADDED MPHANTOM MENCLOSE'.split(' '));
 function qHtml(html){
   const d = new DOMParser().parseFromString('<body>' + (html || ''), 'text/html');
   for (const el of [...d.body.querySelectorAll('*')]){
-    if (!Q_TAGS.has(el.tagName.toUpperCase())){ el.remove(); continue; }
+    if (!Q_TAGS.has(el.tagName.toUpperCase())){ if (/^(script|style|iframe|object|embed|link|meta|svg|form|template)$/i.test(el.tagName)) el.remove(); else el.replaceWith(...el.childNodes); continue; }      // 沒見過的排版標籤：拿掉標籤、留住文字
     for (const a of [...el.attributes]) if (!/^(class|style|alt|colspan|rowspan|stretchy|accent|mathvariant|displaystyle|display|xmlns|linethickness)$/.test(a.name) && !(a.name === 'src' && /^data:image\//.test(a.value)) || a.name === 'style' && /url\(|position/i.test(a.value)) el.removeAttribute(a.name);
   }
   return d.body.innerHTML;
