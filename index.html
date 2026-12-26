@@ -434,7 +434,9 @@ body.fps #ckHome{top:190px}body:has(#gate.on) #ckHome{top:16px;z-index:51}body.d
   <p>WASD 移動・滑鼠轉視角・滾輪拉近拉遠・Shift 快跑・空白鍵跳躍<br>E 進入樓閣／翻閱・T 與弟子交談<br>F 御劍飛行（空白鍵上升、Shift 下降）<br>1～4 選招式 → 左鍵施放（沒選招時左鍵＝普攻）・右鍵取消<br>M 背景音樂・Esc 暫停</p>
   <p class="rulehint">師長：操控中按 G 打開門規，可傳喚弟子到面前；或按右上角「📜 門規」</p>
   <button class="btn gold" id="presume">點此開始操控</button>
+  <button class="btn" id="viewBtn">畫面：自動</button>
   <button class="btn" id="pexit">離開第三人稱</button>
+  <p id="viewTip" style="display:none">這個瀏覽器沒有使用顯示卡，所以比較慢。請到瀏覽器「設定 → 系統」開啟「圖形加速」，再重新開啟瀏覽器。</p>
 </div></div>
 <aside id="wish" class="card">
   <header>
@@ -578,7 +580,13 @@ const fileUrl = rel => `/api/file?p=${encodeURIComponent(rel)}&t=${API_TOKEN}`;
 
 // ---------- 場景 ----------
 const canvas = $('c');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+const SOFT_GL = (() => {            // 瀏覽器沒用到顯示卡、改由 CPU 畫圖
+  try { const g = document.createElement('canvas').getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(n); } catch (e) { return false; }
+})();
+const renderer = (() => {
+  try { return new THREE.WebGLRenderer({canvas, antialias:!SOFT_GL, powerPreference:'high-performance'}); }
+  catch (e) { GW.noGL = true; const m = $('bootMsg'); if (m){ m.style.display = 'flex'; m.textContent = '這個瀏覽器目前不能顯示 3D 畫面。請到瀏覽器「設定 → 系統」開啟「圖形加速」，重新開啟瀏覽器後再進來；也可以改用手機。'; } throw e; }
+})();
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -910,8 +918,8 @@ function buildPagoda(isl, x, z, b){
     ward.position.y = (y + 4)/2; g.add(ward); b.ward = ward;
     const sign = labelSprite([['禁　地', 60, '#ff8a80', 60]], 512, 120, 5, 1.2); sign.position.set(0, 4.6, S/2 + 3.2); g.add(sign);
   }
-  const sp = labelSprite([[b.name, 44, '#f2cf73', 54],[b.sub || `${b.files} 項教材`, 30, '#e8dcc0', 116]], 512, 160, 9, 2.8);
-  sp.position.set(0, y+2.2, 0); g.add(sp);
+  if (!b.unit){ const sp = labelSprite([[b.name, 44, '#f2cf73', 54],[b.sub || `${b.files} 項教材`, 30, '#e8dcc0', 116]], 512, 160, 9, 2.8);
+  sp.position.set(0, y+2.2, 0); g.add(sp); }
   const hit = new THREE.Mesh(box(S+3, y, S+3), invisible);
   hit.position.y = y/2; hit.userData.b = b; g.add(hit); picks.push(hit);
   const ring = new THREE.Mesh(new THREE.RingGeometry(7.2, 8, 40), new THREE.MeshBasicMaterial({color:'#ffd56a', transparent:true, opacity:0.9, side:THREE.DoubleSide}));
@@ -6845,7 +6853,7 @@ function hallDrawer(b){                                  // 全景點樓閣：�
 const at = (g, x, z) => g.localToWorld(new THREE.Vector3(x, 0, z));
 const PLACES = [['山門廣場', '主峰', () => at(center.g, 0, 14)], ['文昌殿', '上香、拜文昌', () => at(wenIsl.g, 0, 11), wenIsl.g], ['武學閣', '演武峰', () => at(skillB.isl.g, skillB.lx, skillB.lz + 8.2), skillB.isl.g], ['考驗塔', '師生登入後練習', () => at(towerB.isl.g, towerB.lx, towerB.lz + 8.2), towerB.isl.g],
   ['天湖碼頭', '坐船、釣魚、海洋生物', () => new THREE.Vector3(30, GY, 34)], ['科學城', '27 位科學家', () => at(CITY.g, 0, 6)], ['大學區', '傅科擺、特斯拉線圈', () => at(UNI.g, 0, 12)],
-  ['物理研究院', '模擬與競賽', () => at(INST.isl.g, 0, 19)], ['探界晶圓一廠', '晶片怎麼做', () => at(FAB.g, FAB.entry.x, FAB.entry.z)], ['諾貝爾獎殿堂', '得主與貢獻', () => at(NOBEL.g, 0, NOBEL.D/2 - 4)]];
+  ['物理研究院', '模擬與競賽', () => at(INST.isl.g, 0, 19)], ['探界晶圓一廠', '晶片怎麼做', () => at(FAB.g, FAB.entry.x, FAB.entry.z)], ['諾貝爾獎殿堂', '得主與貢獻', () => at(NOBEL.g, 0, NOBEL.D/2 - 4), NOBEL.g]];
 function travel(to, inside, yaw){                             // to：樓閣，或世界座標
   if (!meP) return openGate();
   closeAtlas(true); closeDrawer(); if (talkNPC) closeDialog();
@@ -6880,6 +6888,8 @@ function renderAtlas(){
 }
 $('atlasBtn').onclick = () => openAtlas(); $('aclose').onclick = closeAtlas; $('aq').oninput = renderAtlas;
 // ----- 各分區的標誌：大路旁一眼認得出來 -----
+// 傳送門放在分區中間那座樓閣的正前方（gx），標誌擺在旁邊，兩側的分區左右對稱
+const areaSpot = isl => { const side = isl.g.rotation.y > 0 ? -1 : 1, mid = isl.buildings.map(b => Math.round(b.lx*10)/10).sort((a, b) => Math.abs(a) - Math.abs(b) || (b - a)*side)[0]; return {gx:mid, fx:mid - side*(isl.w < 50 ? 9 : 11)}; };
 const AREA_FX = [];
 {
   const ball = (r, c, em) => new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshPhongMaterial({color:c, emissive:em || '#000000', shininess:80}));
@@ -6901,44 +6911,62 @@ const AREA_FX = [];
       return t => { p.rotation.y = t*0.5; m.position.set(Math.cos(t*0.7)*4, 4 + Math.sin(t*0.7)*1.2, Math.sin(t*0.7)*1.6); }; }
   };
   depts.forEach(d => {
-    const isl = islands.find(i => i.name === d.dept), g = new THREE.Group(); g.position.set(0, 0, 10.5); isl.g.add(g);
-    cube(isl.w < 24 ? 8 : 12, 0.5, 5.2, M.stoneLight, 0, 0.25, 0, g); solidBox(isl.g, 0, 10.5, isl.w < 24 ? 8 : 12, 5, 7);
+    const isl = islands.find(i => i.name === d.dept), g = new THREE.Group(), fx = areaSpot(isl).fx; g.position.set(fx, 0, 10.5); isl.g.add(g);
+    cube(isl.w < 24 ? 8 : 12, 0.5, 5.2, M.stoneLight, 0, 0.25, 0, g); solidBox(isl.g, fx, 10.5, isl.w < 24 ? 8 : 12, 5, 7);
     AREA_FX.push(make[d.dept](g));
-    const sp = labelSprite([[d.dept, 70, '#ffe3a0', 58]], 512, 116, 11, 2.5); sp.position.set(0, 8.6, 0); g.add(sp);
   });
 }
 function updateAreas(t){
   if (meP) meP.g.children.forEach(o => { if (o.isSprite && o.center.y === 0) o.visible = mode !== 'interior'; });   // 樓閣裡不顯示自己的名牌，才不會擋住教材
-  AREA_FX.forEach(f => f(t)); updateGates(t); }
+  AREA_FX.forEach(f => f(t)); updateGates(t); updateSigns(); }
+// ----- 樓閣招牌：立在一樓屋簷上，走近才出現，會微微轉向來人；再靠近才看得到有幾項教材 -----
+const SIGNS = [];
+allBuildings.filter(b => b.unit).forEach(b => {
+  const p = new THREE.Group(); p.position.set(b.lx, 4.95, b.lz + 5.5); b.isl.g.add(p);
+  const face = (lines, w, h, sx, sy, y, back) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), new THREE.MeshBasicMaterial({map:textCanvas(lines, w, h, '#3a2216', '#c9962f')})); m.position.y = y; p.add(m); if (back) cube(sx, sy, 0.12, M.darkWood, 0, y, -0.07, p, false); return m; };
+  face([[b.name, 76, '#f2cf73', 66]], 512, 128, 5.6, 1.4, 0, true);
+  SIGNS.push({p, sub:face([[b.files + ' 項教材', 46, '#e8dcc0', 41]], 320, 80, 2.2, 0.55, -1.35), ry:b.isl.g.rotation.y, w:null});
+});
+function updateSigns(){
+  if (mode === 'interior') return;
+  const c = camera.position;
+  for (const s of SIGNS){
+    if (!s.w) s.w = s.p.getWorldPosition(new THREE.Vector3());
+    const dx = c.x - s.w.x, dz = c.z - s.w.z, d = Math.hypot(dx, dz, c.y - s.w.y); s.p.visible = d < 60; if (!s.p.visible) continue;
+    s.sub.visible = d < 24; let a = Math.atan2(dx, dz) - s.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); s.p.rotation.y = Math.max(-0.7, Math.min(0.7, a));
+  }
+}
 // ----- 傳送門：主要建築前各一座，走進去選目的地 -----
 const GATES = [], GATE = {armed:true, on:null};
 {
   scene.updateMatrixWorld(true);
-  const spots = depts.map(d => { const isl = islands.find(i => i.name === d.dept); return {name:d.dept, note:'大路旁的分區廣場', color:d.color, w:at(isl.g, 0, 15.5), yaw:isl.g.rotation.y, go(){ travel(this.w, false, this.yaw); }}; })
-    .concat(PLACES.map(([name, note, f, face]) => ({name, note, color:'#9fd4ff', w:f(), face, go(){ travel(f(), false, face && face.rotation.y); }})));
+  const spots = depts.map(d => { const isl = islands.find(i => i.name === d.dept); return {name:d.dept, note:'大路旁的分區廣場', color:d.color, area:true, ax:isl.g.rotation.y, at:at(isl.g, areaSpot(isl).gx, 12.6), w:at(isl.g, areaSpot(isl).gx, 5.5), yaw:isl.g.rotation.y, go(){ travel(this.w, false, this.yaw); }}; })
+    .concat(PLACES.map(([name, note, f, face]) => ({name, note, color:'#9fd4ff', w:f(), face, ax:face ? face.rotation.y : 0, go(){ travel(f(), false, face && face.rotation.y); }})));
   // 在建築前的空地找位置：地要平、沒有牆、走得過去、不擋住別的門口
   const free = (x, z, y) => { const g = groundAt(x, z, y + 0.5); return g !== null && Math.abs(g - y) < 0.06 && !COLL.some(c => insideBox(c, x, y, z)) && !ZONES.some(zn => { const l = zn.isl.g.worldToLocal(tmpV2.set(x, zn.isl.g.position.y, z)); return l.x > zn.x0 - 1 && l.x < zn.x1 + 1 && l.z > zn.z0 - 1 && l.z < zn.z1 + 1; }); };
   const doors = allBuildings.map(doorWorld).concat(spots.map(s => s.w));
   const folk = people.map(q => q.g.getWorldPosition(new THREE.Vector3()));
   for (const s of spots){
     const g0 = groundAt(s.w.x, s.w.z, s.w.y + 1); if (g0 !== null) s.w.y = g0;
-    const y = s.w.y; let best = null;
-    for (const r of s.name === '文昌殿' ? [10, 9, 11, 12, 13] : [6, 7, 8, 9, 5, 11, 13]) for (let k = 0; k < 24 && !best; k++){
-      const a = Math.PI/2 * (k % 2 ? -1 : 1) + Math.ceil(k/4) * 0.26 * (k % 4 < 2 ? 1 : -1), x = s.w.x + Math.sin(a)*r, z = s.w.z + Math.cos(a)*r;
-      if (s.face){ const l = s.face.worldToLocal(new THREE.Vector3(x, y, z)), o = s.face.worldToLocal(s.w.clone()); if (s.name === '文昌殿' ? l.z < 7 || l.z > 9.8 || Math.abs(l.x) < 9 : l.z < o.z) continue; }      // 不放在建築正面和人物之間
+    const y = s.w.y; let best = s.at || null;
+    // 門面一律和建築的正面平行：在落點左右兩側找空地，盡量靠近、不擋在建築門口
+    const c = Math.cos(s.ax), n = Math.sin(s.ax), hall = s.name === '文昌殿';
+    for (const dz of hall ? [-2, -3, -1.4] : s.name === '物理研究院' ? [5, 6, 7, 4, 8] : s.face && s.name !== '諾貝爾獎殿堂' ? [3.5, 4.5, 2.5, 5.5, 1.5, 0] : [0, 1.5, 3, 4.5, -1.5, 6, 8, -3]) for (const r of hall ? [9.5, 10.5, 11.5] : [5.5, 6.5, 7.5, 9, 11]) for (const q of [1, -1]){
+      if (best) break;
+      const x = s.w.x + q*r*c + dz*n, z = s.w.z - q*r*n + dz*c;
       let ok = doors.every(d => Math.abs(d.y - y) > 3 || Math.hypot(d.x - x, d.z - z) > 4.6) && folk.every(d => Math.hypot(d.x - x, d.z - z) > 3.4 || Math.abs(d.y - y) > 3) && GATES.every(q => q.p.distanceTo(tmpV.set(x, y, z)) > 9);
-      for (let i = 0; ok && i < 12; i++) ok = free(x + Math.sin(i*Math.PI/6)*2.1, z + Math.cos(i*Math.PI/6)*2.1, y);
+      for (let i = 0; ok && i < 12; i++) ok = free(x + Math.sin(i*Math.PI/6)*2.3, z + Math.cos(i*Math.PI/6)*2.3, y);
       for (let t = 0; ok && t <= 1; t += 0.1) ok = free(s.w.x + (x - s.w.x)*t, s.w.z + (z - s.w.z)*t, y);
       if (ok) best = new THREE.Vector3(x, y, z);
     }
     if (!best){ console.warn('傳送門找不到位置：' + s.name); continue; }
-    const g = new THREE.Group(); g.position.copy(best); g.rotation.y = Math.atan2(s.w.x - best.x, s.w.z - best.z); scene.add(g);
+    const g = new THREE.Group(); g.position.copy(best); g.rotation.y = s.ax; if (s.area) g.scale.setScalar(1.3); scene.add(g);
     cube(4.2, 0.12, 2.2, M.stoneLight, 0, 0.06, 0, g, false);
     for (const sx of [-1, 1]){ cube(0.55, 3.9, 0.7, M.stone, sx*1.75, 2.05, 0, g); cube(0.75, 0.3, 0.9, M.gold, sx*1.75, 4.05, 0, g); }
     cube(4.6, 0.5, 0.8, M.gold, 0, 4.4, 0, g);
     const film = new THREE.Mesh(new THREE.PlaneGeometry(2.95, 3.95), new THREE.MeshBasicMaterial({color:'#5fc8ff', transparent:true, opacity:0.5, side:THREE.DoubleSide, depthWrite:false})); film.position.y = 2.1; g.add(film);
     const rings = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 6, 32), new THREE.MeshBasicMaterial({color:'#eafaff', transparent:true, depthWrite:false})); m.position.y = 2.1; g.add(m); return m; });
-    const sp = labelSprite([['傳送門', 58, '#9fe4ff', 44], [s.name, 38, '#ffe3a0', 100]], 512, 136, 5.6, 1.5); sp.position.y = 5.7; g.add(sp);
+    const sp = s.area ? labelSprite([[s.name, 70, '#ffe3a0', 60]], 560, 120, 7.4, 1.59) : labelSprite([['傳送門', 58, '#9fe4ff', 44], [s.name, 38, '#ffe3a0', 100]], 512, 136, 5.6, 1.5); sp.position.y = s.area ? 5.5 : 5.45; g.add(sp);   // 招牌坐在門楣正上方
     s.p = best; s.film = film; s.rings = rings; s.sp = sp; s.g = g; GATES.push(s);
   }
   COLL.forEach(c => { c.inv = null; });
@@ -6947,7 +6975,7 @@ function updateGates(t){
   const walk = mode === 'fps' && !player.flying && !player.boat; let near = null, nd = 1e9;
   for (const s of GATES){
     const d = mode === 'overview' ? 1e9 : s.p.distanceTo(player.pos); if (d < nd){ nd = d; near = s; }
-    s.sp.visible = d < 46;
+    s.sp.visible = s.area || d < 46;
     if (d < 90){ s.film.material.opacity = 0.42 + Math.sin(t*2.4)*0.12; s.rings.forEach((m, i) => { const k = (t*0.45 + i/3) % 1; m.scale.setScalar(0.15 + k*1.2); m.material.opacity = (1 - k)*0.9; }); }
   }
   if (nd > 2.8) GATE.armed = true;
@@ -7074,6 +7102,103 @@ function updateFest(dt, t){
     for (let i = 0; i < f.NP; i++){ const k = (n*f.NP + i)*3, tw = fade*(u > 0.55 && (i + (t*12 | 0))%3 === 0 ? 0.3 : 1); f.pos[k] = e.o.x + e.dir[i*3]*ex; f.pos[k + 1] = e.o.y + e.dir[i*3 + 1]*ex - 14*u*u; f.pos[k + 2] = e.o.z + e.dir[i*3 + 2]*ex; f.col[k] = e.c.r*tw; f.col[k + 1] = e.c.g*tw; f.col[k + 2] = e.c.b*tw; } });
   f.g.attributes.position.needsUpdate = f.g.attributes.color.needsUpdate = true;
 }
+// ===== 順暢：靜止的方塊合併繪製、依裝置快慢自動調整畫質 =====
+// 世界有上萬個方塊，一個一個畫會拖垮電腦。站著不動的方塊依材質和位置合併成大塊；原本的方塊留著（移到相機看不到的圖層），
+// 之後只要有誰移動、換材質、隱藏或被拿掉，就把它從大塊裡抽出來改回自己畫，所以遊戲程式不用知道這件事。
+const BATCH = {src:[], i:0, snap:null, t:0, done:false, out:0};
+const batchKey = m => m.material.uuid + (m.castShadow ? 's' : '') + (m.receiveShadow ? 'r' : '');
+function shown(o){ for (; o; o = o.parent){ if (!o.visible) return false; if (o === scene) return true; } return false; }
+function sameAs(s){                                        // 這個方塊和合併時一模一樣嗎
+  const m = s.m, a = m.matrixWorld.elements, b = s.w, p = m.position, q = m.quaternion, c = m.scale, l = s.l;
+  if (m.material !== s.mat || p.x !== l[0] || p.y !== l[1] || p.z !== l[2] || q.x !== l[3] || q.y !== l[4] || q.z !== l[5] || q.w !== l[6] || c.x !== l[7] || c.y !== l[8] || c.z !== l[9]) return false;
+  for (let i = 0; i < 16; i++) if (Math.abs(a[i] - b[i]) > 1e-4) return false;
+  return shown(m);
+}
+const local = m => [m.position.x, m.position.y, m.position.z, m.quaternion.x, m.quaternion.y, m.quaternion.z, m.quaternion.w, m.scale.x, m.scale.y, m.scale.z];
+function batchList(){
+  const own = new Set(people.map(p => p.g)), list = [];
+  (function walk(o){
+    if (!o.visible || own.has(o)) return;
+    const g = o.geometry, m = o.material;
+    if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !o.children.length && !Array.isArray(m) && !m.transparent && m.visible && !o.renderOrder && o.frustumCulled
+      && !o.customDepthMaterial && o.layers.mask === 1 && g.attributes.position && g.attributes.normal && g.attributes.uv && !g.attributes.color && !g.morphAttributes.position && g.attributes.position.count < 3000 && o.matrixWorld.determinant() > 1e-9) list.push(o);
+    o.children.forEach(walk);
+  })(scene);
+  return list;
+}
+function batchBuild(){
+  const groups = new Map(), before = new Map(BATCH.snap.map(s => [s.m, s]));
+  for (const m of batchList()){
+    const s = before.get(m); if (!s || !sameAs(s)) continue;                       // 這一下子有動過的不合併
+    const e = m.matrixWorld.elements, k = batchKey(m) + '|' + Math.floor(e[12]/140) + '|' + Math.floor(e[14]/140);
+    (groups.get(k) || groups.set(k, []).get(k)).push(m);
+  }
+  const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+  for (const list of groups.values()){
+    if (list.length < 2) continue;
+    let nv = 0, ni = 0; for (const m of list){ const g = m.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+    const P = new Float32Array(nv*3), N = new Float32Array(nv*3), U = new Float32Array(nv*2), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), geo = new THREE.BufferGeometry(); let vo = 0, io = 0;
+    const big = new THREE.Mesh(geo, list[0].material); big.castShadow = list[0].castShadow; big.receiveShadow = list[0].receiveShadow; big.matrixAutoUpdate = false;
+    for (const m of list){
+      const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, c = p.count; nm.getNormalMatrix(m.matrixWorld);
+      for (let i = 0; i < c; i++){
+        v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).toArray(P, (vo + i)*3); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize().toArray(N, (vo + i)*3); U[(vo + i)*2] = u.getX(i); U[(vo + i)*2 + 1] = u.getY(i);
+      }
+      const cnt = g.index ? g.index.count : c; for (let i = 0; i < cnt; i++) I[io + i] = vo + (g.index ? g.index.getX(i) : i);
+      BATCH.src.push({m, mat:m.material, w:Float32Array.from(m.matrixWorld.elements), l:local(m), big, at:io, n:cnt});
+      m.layers.mask = 2; m.matrixAutoUpdate = false; vo += c; io += cnt;
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(U, 2)); geo.setIndex(new THREE.BufferAttribute(I, 1)); geo.computeBoundingSphere();
+    scene.add(big);
+  }
+  BATCH.snap = null; BATCH.done = true;
+}
+function batchOut(s){                                      // 抽出來：大塊裡的那一段縮成一點，原本的方塊恢復自己畫
+  const ix = s.big.geometry.index; for (let i = 0; i < s.n; i++) ix.array[s.at + i] = ix.array[s.at]; ix.needsUpdate = true;
+  s.m.layers.mask = 1; s.m.matrixAutoUpdate = true; s.m.updateMatrix(); BATCH.out++;
+}
+function batchWatch(n){
+  const L = BATCH.src;
+  for (; n > 0 && L.length; n--){
+    if (BATCH.i >= L.length) BATCH.i = 0;
+    const s = L[BATCH.i];
+    if (!sameAs(s)){ batchOut(s); L[BATCH.i] = L[L.length - 1]; L.pop(); } else BATCH.i++;
+  }
+}
+// ----- 畫質：自動／流暢／精緻 -----
+const VIEW = {mode:'auto', lv:0, ms:[], good:0, hold:0, frame:0};
+const VIEW_LV = [{px:2, map:4096, every:2, far:1500}, {px:1.25, map:2048, every:3, far:1500}, {px:0.85, map:0, every:0, far:420}, {px:0.6, map:0, every:0, far:230}];
+const viewKeep = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
+const FOG0 = [scene.fog.near, scene.fog.far];
+function setView(lv){
+  const q = VIEW_LV[lv]; VIEW.lv = lv; VIEW.ms.length = 0; VIEW.good = 0; VIEW.hold = 2;
+  renderer.setPixelRatio(Math.min(devicePixelRatio * Math.min(1, q.px), q.px)); resize();
+  sun.castShadow = !!q.map; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  if (q.map && sun.shadow.mapSize.x !== q.map){ sun.shadow.mapSize.set(q.map, q.map); if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  if (VIEW.mode === 'auto') viewKeep('gewu-lv', lv);
+}
+function viewMode(m){
+  VIEW.mode = m; viewKeep('gewu-view', m); setView(m === 'fast' ? 3 : m === 'fine' ? 0 : Math.min(3, Math.max(SOFT_GL ? 3 : 0, +viewKeep('gewu-lv') || 0)));
+  $('viewBtn').textContent = '畫面：' + {auto:'自動', fast:'流暢', fine:'精緻'}[m];
+}
+function updateView(raw){
+  VIEW.frame++; const q = VIEW_LV[VIEW.lv];
+  if (q.map && VIEW.frame % q.every === 0) renderer.shadowMap.needsUpdate = true;
+  const far = mode === 'fps' ? q.far : 1500;                 // 走路時遠處隱入霧中，全景照常
+  if (camera.far !== far){ camera.far = far; camera.updateProjectionMatrix(); const s = far < 1500; scene.fog.near = s ? far*0.45 : FOG0[0]; scene.fog.far = s ? far*0.97 : FOG0[1]; }
+  if (!BATCH.done){ BATCH.t += raw; if (!BATCH.snap && BATCH.t > 0.3) BATCH.snap = batchList().map(m => ({m, mat:m.material, w:Float32Array.from(m.matrixWorld.elements), l:local(m)})); else if (BATCH.snap && BATCH.t > 1.2) batchBuild(); return; }
+  batchWatch(Math.ceil(BATCH.src.length * Math.min(1, raw*2.5)));
+  if (VIEW.mode !== 'auto' || document.hidden) return;
+  if (VIEW.hold > 0){ VIEW.hold -= raw; return; }            // 剛切換或剛載入的那兩秒不算
+  VIEW.ms.push(raw*1000); if (VIEW.ms.length < 45 && VIEW.ms.reduce((a, b) => a + b, 0) < 2500) return;
+  const mid = VIEW.ms.sort((a, b) => a - b)[VIEW.ms.length >> 1]; VIEW.ms.length = 0;
+  if (mid > 36 && VIEW.lv < 3){ VIEW.fell = true; setView(mid > 90 ? 3 : VIEW.lv + 1); }
+  else if (mid < 19 && VIEW.lv > 0 && !VIEW.fell && !SOFT_GL){ if (++VIEW.good > 5) setView(VIEW.lv - 1); } else VIEW.good = 0;
+}
+$('viewBtn').onclick = () => viewMode({auto:'fast', fast:'fine', fine:'auto'}[VIEW.mode]);
+VIEW.hold = 2; viewMode(['fast', 'fine'].includes(viewKeep('gewu-view')) ? viewKeep('gewu-view') : 'auto');
+$('viewTip').style.display = SOFT_GL ? 'block' : 'none';
+if (SOFT_GL){ setTimeout(() => toast('這個瀏覽器沒有使用顯示卡，已改用流暢畫面。到瀏覽器「設定 → 系統」開啟「圖形加速」再重新開啟瀏覽器，會更順。', 14000), 7000); }
 
 addEventListener('resize', resize); resize();
 if (API){ pollActivity(); loadSkills(); } else if (WEB) loadSkills();
@@ -7109,6 +7234,7 @@ renderer.setAnimationLoop(() => {
     updateFollow(dt);
     controls.update();
   } else { updateFPS(dt); updateRitual(dt); }
+  updateView(raw);
   renderer.render(mode === 'interior' ? inScene : scene, camera);
 });
 </script>
@@ -7121,7 +7247,7 @@ window.GW = {live: location.hostname === 'ckboy7788.github.io', fb:null, booted:
   const FB = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-', KEEP = 'gewu-member';
   const store = v => { try { v === null ? localStorage.removeItem(KEEP) : v === undefined || localStorage.setItem(KEEP, v); return localStorage.getItem(KEEP); } catch (e) { return null; } };
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  const boot = () => { if (GW.booted) return; GW.booted = true; const s = document.createElement('script'); s.textContent = document.getElementById('worldSrc').textContent; document.body.append(s); document.getElementById('bootMsg').remove(); };
+  const boot = () => { if (GW.booted) return; GW.booted = true; const s = document.createElement('script'); s.textContent = document.getElementById('worldSrc').textContent; document.body.append(s); if (!GW.noGL) document.getElementById('bootMsg').remove(); };
   const load = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error('連不到登入服務，請檢查網路')); document.head.append(s); });
   const late = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('登入服務太久沒有回應，請再試一次')), ms))]);
   GW.ready = !GW.live ? Promise.resolve(null) : (async () => { await load(FB + 'app-compat.js'); await Promise.all([load(FB + 'auth-compat.js'), load(FB + 'firestore-compat.js')]);
