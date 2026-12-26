@@ -6904,23 +6904,23 @@ const ckNorm = t => t.toLowerCase().replace(/\s/g, '').replace(/都普勒|dopple
 function renderAtlas(){
   const q = ckNorm($('aq').value.trim()), box = $('alist'); box.replaceChildren();
   const sec = (title, color, rows) => { if (!rows.length) return; const h = document.createElement('h4'), i = document.createElement('i'); i.style.background = color; h.append(i, title); const d = document.createElement('div'); d.className = 'ag';
-    rows.forEach(([n, s, fn]) => { const e = document.createElement('button'), m = document.createElement('small'); m.textContent = s; e.append(n, m); e.onclick = fn; d.append(e); }); box.append(h, d); };
+    rows.forEach(([n, s, fn, col]) => { const e = document.createElement('button'), m = document.createElement('small'); m.textContent = s; e.append(n, m); if (col) e.style.borderLeft = '7px solid ' + lighten(col, 0.25); e.onclick = fn; d.append(e); }); box.append(h, d); };
   const hit = t => !q || ckNorm(t).includes(q);
   if (GATE.on && !q){                                      // 從傳送門打開：先列主要建築，其他樓閣用搜尋
-    const rows = l => l.filter(s => s !== GATE.on).map(s => [s.name, s.note, () => s.go()]);
-    sec('主要建築', '#9fd4ff', rows(GATES.filter(s => s.color === '#9fd4ff'))); sec('物理分區', '#e2b552', rows(GATES.filter(s => s.color !== '#9fd4ff')));
+    const rows = l => l.filter(s => s !== GATE.on).map(s => [s.name, s.note, () => s.go(), s.color]);
+    sec('主要建築', '#9fd4ff', rows(GATES.filter(s => !s.area))); sec('物理分區', '#e2b552', rows(GATES.filter(s => s.area)));
     const m = document.createElement('p'); m.textContent = '要直接到某一座樓閣，在上面輸入單元名稱。'; box.append(m); return;
   }
   depts.forEach(d => sec(d.dept, d.color, allBuildings.filter(b => b.dept === d.dept && b.unit && hit(b.name + (q ? d.dept : ''))).map(b => [b.name, b.files + ' 項教材', () => travel(b, false)])));
   if (q) sec('教材', '#e2b552', [...CKU.values()].filter(u => hit(u.name)).flatMap(u => Object.keys(LESSON).filter(k => lessonHas(k, u.id)).map(k => [u.name + '・' + LESSON[k].n, `共 ${lessonHas(k, u.id)} ${LESSON[k].u}`, () => openLesson(k, u.id)])));
   if (q) sec('動畫與影片', '#e2b552', [...CKI.values()].filter(o => hit(o.name + o.topic)).slice(0, 40).map(o => [o.name, o.unit + '・' + CK_ICON[o.kind], () => openCk(o.id)]));
-  sec('其他去處', '#9fd4ff', PLACES.filter(p => hit(p[0] + p[1])).map(([n, s, f, face]) => [n, s, () => travel(f(), false, face && face.rotation.y)]));
+  sec('其他去處', '#9fd4ff', PLACES.filter(p => hit(p[0] + p[1])).map(([n, s, f, face]) => [n, s, () => travel(f(), false, face && face.rotation.y), GATE_COLOR[n]]));
   if (!box.children.length){ const m = document.createElement('p'); m.textContent = '沒有找到，換個詞試試。'; box.append(m); }
 }
 $('atlasBtn').onclick = () => openAtlas(); $('aclose').onclick = closeAtlas; $('aq').oninput = renderAtlas;
 // ----- 各分區的標誌：大路旁一眼認得出來 -----
-// 傳送門放在分區中間那座樓閣的正前方（gx），標誌擺在旁邊，兩側的分區左右對稱
-const areaSpot = isl => { const side = isl.g.rotation.y > 0 ? -1 : 1, mid = isl.buildings.map(b => Math.round(b.lx*10)/10).sort((a, b) => Math.abs(a) - Math.abs(b) || (b - a)*side)[0]; return {gx:mid, fx:mid - side*(isl.w < 50 ? 9 : 11)}; };
+// 傳送門在廣場靠山門那一端的角落、臨路的邊上，正對第一座樓閣的大門；標誌留在廣場中間
+const areaSpot = isl => ({gx:(isl.g.rotation.y > 0 ? 1 : -1)*(isl.w/2 - 9.6)});
 const AREA_FX = [];
 {
   const ball = (r, c, em) => new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshPhongMaterial({color:c, emissive:em || '#000000', shininess:80}));
@@ -6942,21 +6942,21 @@ const AREA_FX = [];
       return t => { p.rotation.y = t*0.5; m.position.set(Math.cos(t*0.7)*4, 4 + Math.sin(t*0.7)*1.2, Math.sin(t*0.7)*1.6); }; }
   };
   depts.forEach(d => {
-    const isl = islands.find(i => i.name === d.dept), g = new THREE.Group(), fx = areaSpot(isl).fx; g.position.set(fx, 0, 10.5); isl.g.add(g);
-    cube(isl.w < 24 ? 8 : 12, 0.5, 5.2, M.stoneLight, 0, 0.25, 0, g); solidBox(isl.g, fx, 10.5, isl.w < 24 ? 8 : 12, 5, 7);
+    const isl = islands.find(i => i.name === d.dept), g = new THREE.Group(); g.position.set(0, 0, 10.5); isl.g.add(g);
+    cube(isl.w < 24 ? 8 : 12, 0.5, 5.2, M.stoneLight, 0, 0.25, 0, g); solidBox(isl.g, 0, 10.5, isl.w < 24 ? 8 : 12, 5, 7);
     AREA_FX.push(make[d.dept](g));
   });
 }
 function updateAreas(t){
   if (meP) meP.g.children.forEach(o => { if (o.isSprite && o.center.y === 0) o.visible = mode !== 'interior'; });   // 樓閣裡不顯示自己的名牌，才不會擋住教材
   AREA_FX.forEach(f => f(t)); updateGates(t); updateSigns(); }
-// ----- 樓閣招牌：立在一樓屋簷上，走近才出現，會微微轉向來人；再靠近才看得到有幾項教材 -----
+// ----- 樓閣招牌：固定在大門正上方的屋簷，正對街道；走近才出現，再靠近才看得到有幾項教材 -----
 const SIGNS = [];
 allBuildings.filter(b => b.unit).forEach(b => {
-  const p = new THREE.Group(); p.position.set(b.lx, 4.95, b.lz + 5.5); b.isl.g.add(p);
+  const p = new THREE.Group(); p.position.set(b.lx, 5.2, b.lz + 5.5); b.isl.g.add(p);
   const face = (lines, w, h, sx, sy, y, back) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), new THREE.MeshBasicMaterial({map:textCanvas(lines, w, h, '#3a2216', '#c9962f')})); m.position.y = y; p.add(m); if (back) cube(sx, sy, 0.12, M.darkWood, 0, y, -0.07, p, false); return m; };
-  face([[b.name, 76, '#f2cf73', 66]], 512, 128, 5.6, 1.4, 0, true);
-  SIGNS.push({p, sub:face([[b.files + ' 項教材', 46, '#e8dcc0', 41]], 320, 80, 2.2, 0.55, -1.35), ry:b.isl.g.rotation.y, w:null});
+  face([[b.name, 104, '#ffe08a', 82]], 640, 160, 7.6, 1.9, 0, true);
+  SIGNS.push({p, sub:face([[b.files + ' 項教材', 46, '#e8dcc0', 41]], 320, 80, 2.2, 0.55, -1.6), w:null});
 });
 function updateSigns(){
   if (mode === 'interior') return;
@@ -6964,15 +6964,22 @@ function updateSigns(){
   for (const s of SIGNS){
     if (!s.w) s.w = s.p.getWorldPosition(new THREE.Vector3());
     const dx = c.x - s.w.x, dz = c.z - s.w.z, d = Math.hypot(dx, dz, c.y - s.w.y); s.p.visible = d < 60; if (!s.p.visible) continue;
-    s.sub.visible = d < 24; let a = Math.atan2(dx, dz) - s.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); s.p.rotation.y = Math.max(-0.7, Math.min(0.7, a));
+    s.sub.visible = d < 24;
   }
 }
 // ----- 傳送門：主要建築前各一座，走進去選目的地 -----
 const GATES = [], GATE = {armed:true, on:null};
+const GATE_COLOR = {山門廣場:'#a8322d', 文昌殿:'#c2477f', 武學閣:'#3f6fb5', 考驗塔:'#6d4bb0', 天湖碼頭:'#1f8a9c', 科學城:'#2b7a5a', 大學區:'#a5562a', 物理研究院:'#3b56a8', 探界晶圓一廠:'#5b6b7a', 諾貝爾獎殿堂:'#a07a1c'};
+function gateSign(name, color, area){                  // 告示牌：底色跟著地點走，白字加深色描邊
+  const c = document.createElement('canvas'), W = c.width = area ? 720 : 560, H = c.height = area ? 150 : 140, g = c.getContext('2d'); g.fillStyle = darken(color, 0.12); g.fillRect(0, 0, W, H); g.strokeStyle = '#ffe08a'; g.lineWidth = 9; g.strokeRect(8, 8, W - 16, H - 16);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; let s = area ? 94 : 78; do g.font = `bold ${s}px ${KAI}`; while (g.measureText(name).width > W - 56 && --s > 20);
+  g.lineWidth = 10; g.strokeStyle = 'rgba(20,12,8,.75)'; g.strokeText(name, W/2, H/2 + 4); g.fillStyle = '#ffffff'; g.fillText(name, W/2, H/2 + 4);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t})), w = area ? 7.6 : 5.6; sp.scale.set(w, w*H/W, 1); return sp;
+}
 {
   scene.updateMatrixWorld(true);
-  const spots = depts.map(d => { const isl = islands.find(i => i.name === d.dept); return {name:d.dept, note:'大路旁的分區廣場', color:d.color, area:true, ax:isl.g.rotation.y, at:at(isl.g, areaSpot(isl).gx, 12.6), w:at(isl.g, areaSpot(isl).gx, 5.5), yaw:isl.g.rotation.y, go(){ travel(this.w, false, this.yaw); }}; })
-    .concat(PLACES.map(([name, note, f, face]) => ({name, note, color:'#9fd4ff', w:f(), face, ax:face ? face.rotation.y : 0, go(){ travel(f(), false, face && face.rotation.y); }})));
+  const spots = depts.map(d => { const isl = islands.find(i => i.name === d.dept); return {name:d.dept, note:'大路旁的分區廣場', color:d.color, area:true, ax:isl.g.rotation.y, at:at(isl.g, areaSpot(isl).gx, 14.4), w:at(isl.g, areaSpot(isl).gx, 5.5), yaw:isl.g.rotation.y, go(){ travel(this.w, false, this.yaw); }}; })
+    .concat(PLACES.map(([name, note, f, face]) => ({name, note, color:GATE_COLOR[name], w:f(), face, ax:face ? face.rotation.y : 0, go(){ travel(f(), false, face && face.rotation.y); }})));
   // 在建築前的空地找位置：地要平、沒有牆、走得過去、不擋住別的門口
   const free = (x, z, y) => { const g = groundAt(x, z, y + 0.5); return g !== null && Math.abs(g - y) < 0.06 && !COLL.some(c => insideBox(c, x, y, z)) && !ZONES.some(zn => { const l = zn.isl.g.worldToLocal(tmpV2.set(x, zn.isl.g.position.y, z)); return l.x > zn.x0 - 1 && l.x < zn.x1 + 1 && l.z > zn.z0 - 1 && l.z < zn.z1 + 1; }); };
   const doors = allBuildings.map(doorWorld).concat(spots.map(s => s.w));
@@ -6995,9 +7002,9 @@ const GATES = [], GATE = {armed:true, on:null};
     cube(4.2, 0.12, 2.2, M.stoneLight, 0, 0.06, 0, g, false);
     for (const sx of [-1, 1]){ cube(0.55, 3.9, 0.7, M.stone, sx*1.75, 2.05, 0, g); cube(0.75, 0.3, 0.9, M.gold, sx*1.75, 4.05, 0, g); }
     cube(4.6, 0.5, 0.8, M.gold, 0, 4.4, 0, g);
-    const film = new THREE.Mesh(new THREE.PlaneGeometry(2.95, 3.95), new THREE.MeshBasicMaterial({color:'#5fc8ff', transparent:true, opacity:0.5, side:THREE.DoubleSide, depthWrite:false})); film.position.y = 2.1; g.add(film);
+    const film = new THREE.Mesh(new THREE.PlaneGeometry(2.95, 3.95), new THREE.MeshBasicMaterial({color:lighten(s.color, 0.45), transparent:true, opacity:0.5, side:THREE.DoubleSide, depthWrite:false})); film.position.y = 2.1; g.add(film);
     const rings = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 6, 32), new THREE.MeshBasicMaterial({color:'#eafaff', transparent:true, depthWrite:false})); m.position.y = 2.1; g.add(m); return m; });
-    const sp = s.area ? labelSprite([[s.name, 70, '#ffe3a0', 60]], 560, 120, 7.4, 1.59) : labelSprite([['傳送門', 58, '#9fe4ff', 44], [s.name, 38, '#ffe3a0', 100]], 512, 136, 5.6, 1.5); sp.position.y = s.area ? 5.5 : 5.45; g.add(sp);   // 招牌坐在門楣正上方
+    const sp = gateSign(s.name, s.color, s.area); sp.position.y = 4.85 + sp.scale.y/2; g.add(sp);   // 招牌坐在門楣正上方
     s.p = best; s.film = film; s.rings = rings; s.sp = sp; s.g = g; GATES.push(s);
   }
   COLL.forEach(c => { c.inv = null; });
