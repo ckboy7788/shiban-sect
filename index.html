@@ -394,7 +394,7 @@ body:has(#atlas.on) #toast{display:none!important}
 .pin.lb{cursor:default;pointer-events:none}.pin.lb span{top:-13px!important;font:26px/1 "GewuStele","PMingLiU",serif;color:#24505a;text-shadow:0 0 4px #e8f0dc,0 0 8px #e8f0dc;letter-spacing:6px}
 @media(max-width:519px){.pin.gt span{font-size:16px}}
 /* ===== 手機操作（body.touch）：左下移動、右下互動，其餘收起來，中間和上方留給畫面；電腦版不受影響 ===== */
-body.touch.fps #fpsTarget,body.touch.fps #tzoomIn,body.touch.fps #tzoomOut,body.touch.fps #tpause,body.touch.fps:not(.tinfo) #fpsInfo{display:none!important}
+body.touch.fps #fpsTarget,body.touch.fps #tpause,body.touch.fps:not(.tinfo) #fpsInfo{display:none!important}
 body.touch.fps #fpsInfo{left:12px;top:12px;transform:none;max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#ffe3a0}
 body.touch #tlook{left:0;width:100%}body.touch #tjoyZone{width:46%;height:42%}
 body.touch{--jl:82px}body.touch #tjoy{left:var(--jl);width:112px;height:112px;margin:-56px 0 0 -56px;background:rgba(20,16,12,.26);border-color:rgba(255,227,160,.5)}body.touch #tknob{width:50px;height:50px;margin:-25px 0 0 -25px}
@@ -404,6 +404,8 @@ body.touch.canuse #tuse{opacity:1;color:#2a1804;background:radial-gradient(circl
 #tuseT{position:absolute;right:16px;bottom:calc(118px + env(safe-area-inset-bottom,0px));max-width:min(calc(100vw - 180px),340px);padding:9px 13px;box-sizing:border-box;font-size:15px;line-height:1.35;text-align:right;color:#fff;background:rgba(34,26,20,.86);border:1.5px solid #e9ae3a;border-radius:12px;display:none;pointer-events:auto;z-index:2}
 body.touch.usetext:not(.tmenu) #tuseT{display:block}body.touch.flying #tuseT{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 body.touch .tact{width:54px;height:54px;border-radius:50%;font-size:20px}
+body.touch :is(#tzoomIn,#tzoomOut){left:calc(12px + env(safe-area-inset-left,0px));width:48px;height:48px;border-radius:14px;font-size:24px;font-weight:bold;z-index:3}body.touch #tzoomIn{top:calc(64px + env(safe-area-inset-top,0px))}body.touch #tzoomOut{top:calc(120px + env(safe-area-inset-top,0px))}
+body.tmenu :is(#tzoomIn,#tzoomOut),body:has(#howto.on) :is(#tzoomIn,#tzoomOut){display:none!important}
 body.touch #tjump,body.touch #tdn{right:114px;bottom:calc(18px + var(--b))}body.touch #tup{right:114px;bottom:calc(80px + var(--b))}body.touch.flying #tjump{display:none}
 body.touch #ttalk{display:none;right:176px;bottom:calc(18px + var(--b))}body.touch.cantalk #ttalk{display:flex}
 body.touch #tskT{right:16px;bottom:calc(204px + var(--b))}body.touch #tsword{right:78px;bottom:calc(204px + var(--b))}body.touch.flying #tsword{border-color:#8fd4ff;box-shadow:0 0 10px #8fd4ff}
@@ -422,7 +424,7 @@ body.touch.fps #atlasBtn{right:68px;top:calc(12px + env(safe-area-inset-top,0px)
 #tpanel>*{position:static!important;box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:6px!important;font-size:15px!important;border-radius:10px;text-align:center;background:rgba(255,255,255,.07);border:1px solid rgba(226,181,82,.45);color:#f3ead8}
 #tpanel #ckHome{display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.2;text-decoration:none;grid-column:1/-1}#tpanel #ckHome img{width:38px;height:38px}#tpanel #ckHome::after{content:"CK師總入口"}
 body.touch.fps:not(.tmenu) :is(#homeBtn,#photoBtn,#ruleBtn,#ckHome){display:none!important}
-body.touch.fps:has(#gate:not(.on)) #toast{z-index:13}body.touch.fps #toast{top:72px;max-width:calc(100vw - 40px);width:max-content}
+body.touch.fps:has(#gate:not(.on)) #toast{z-index:13}body.touch.fps #toast{top:72px;box-sizing:border-box;max-width:calc(100vw - 140px);width:max-content}
 @media(max-width:359px){body.touch.tskill:not(.interior) :is(#tatk,.tsk){width:48px;height:48px}body.touch.tskill #tsk1{right:68px}body.touch.tskill #tsk2{right:120px}body.touch.tskill #tsk3{right:172px}body.touch.tskill #tsk4{right:224px}body.touch #ttalk{right:114px;bottom:calc(80px + var(--b))}body.touch.usetext.cantalk #tuseT{bottom:calc(142px + env(safe-area-inset-bottom,0px))}body.touch #tuseT{font-size:14px;padding:7px 10px;max-width:158px}body.touch .tact#tskT,body.touch .tact#tsword{bottom:calc(226px + var(--b))}body.touch.tskill:not(.interior) :is(#tatk,.tsk){bottom:calc(288px + var(--b))}body.touch #thp{bottom:352px}body.touch #tmana{bottom:340px}}
 /* 橫拿：高度少，招式排在底邊，字牌放在互動鈕上方 */
 @media(orientation:landscape) and (max-height:520px){
@@ -443,11 +445,13 @@ body.joying #tjoy::after{opacity:.9}body.running #tjoy{border:4px solid #ffd24d;
 #howto{position:fixed;left:50%;top:112px;transform:translateX(-50%);z-index:14;box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);padding:14px 18px;display:none;color:#f3ead8;font-size:16px;line-height:1.5}
 #howto.on{display:block}body:has(:is(#gate,#atlas,#web,#pause,#dialog,#tower).on) #howto,body.tmenu #howto{display:none}
 #howto h4{margin:0 0 8px;font-size:18px;color:#ffe3a0}#howto dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0;align-items:center}#howto dt{justify-self:start;padding:3px 10px;border:1px solid #c9962f;border-radius:7px;background:rgba(255,255,255,.08);color:#ffe3a0;font-weight:bold}#howto dd{margin:0}
-#howto button{margin-top:12px;width:100%;min-height:44px;font-size:16px}#howto small{display:block;margin-top:10px;text-align:center;color:#cbb994;font-size:13px}
+#howto button{margin-top:12px;width:100%;min-height:44px;font-size:16px}#howto small{display:block;margin-top:10px;text-align:center;color:#cbb994;font-size:13px}#howto small b{color:#ffe3a0;font-size:15px}
 @media(orientation:landscape) and (max-height:520px){#howto{top:12px;padding:10px 14px;font-size:14px;max-width:calc(100vw - 270px)}#howto dl{gap:5px 12px}#howto button{margin-top:8px}}
 body.touch #howto{top:76px}@media(orientation:landscape) and (max-height:520px){body.touch #howto{top:12px}}
 #newver{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;min-height:48px;padding:10px 20px;font-size:16px;font-weight:bold;white-space:nowrap;color:#2a1804;background:linear-gradient(#ffe9a8,#e9ae3a);border:2px solid #fff3cf;border-radius:24px;box-shadow:0 4px 16px rgba(0,0,0,.5);cursor:pointer}
 body.touch.fps #newver{top:calc(72px + env(safe-area-inset-top,0px))}
+/* 小手機：＋ － 並排，不碰到搖桿和招式 */
+@media(max-width:359px),(orientation:landscape) and (max-height:380px){body.touch #tzoomOut{left:calc(68px + env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px))}}
 #tourBtn{position:fixed;right:12px;top:144px;padding:8px 12px;font-size:13px;color:var(--text);cursor:pointer;display:none;z-index:16}
 body.fps #tourBtn{display:block}body.fps #homeBtn{top:188px}body.fps #ckHome{top:234px}body.touch.fps:not(.tmenu) #tourBtn{display:none}
 #tour{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:29;display:none;flex-direction:column;box-sizing:border-box;width:min(1000px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);color:var(--text);background:#211811;overflow:hidden}
@@ -477,6 +481,7 @@ body:has(#tour.on) :is(#howto,#toast,#pause){display:none!important}
 #tour footer{flex-wrap:wrap;padding:8px 12px;gap:8px}#tour footer span{flex:1 0 100%;font-size:13px}#tour footer .btn{flex:1}
 #tour .ttop{flex-direction:column;align-items:stretch;gap:10px}#tour li>div{grid-template-columns:1fr;gap:0}}
 @media(orientation:landscape) and (max-height:520px){#tour section img{display:none}#tour header{padding:4px 12px}#tour h3{font-size:19px}#tour .tb0{padding:8px 12px}#tour .tlead{margin-bottom:6px;font-size:14px}#tour .tgrid{grid-template-columns:repeat(3,1fr);gap:8px}#tour .tw{display:flex}#tour .tw h4{display:block}#tour section{display:flex;border-left:1px solid var(--line);border-top:5px solid var(--tc)}#tour .tw{padding:8px 10px}#tour .tw h4{font-size:18px}#tour .tw p{font-size:14px;line-height:1.45}#tour .tr .btn{font-size:14px;padding:4px}#tour footer{flex-wrap:nowrap;padding:4px 12px}#tour footer span{flex:1;font-size:13px}#tour footer .btn{flex:none}}
+#pause h4{margin:12px 0 0;font-size:16px;color:#ffe3a0}#pause .card .btn{margin:4px}
 #star{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:29;display:none;flex-direction:column;gap:10px;box-sizing:border-box;width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;padding:14px 16px;color:var(--text);background:#211811}
 #star.on{display:flex}#star header{display:flex;align-items:center;gap:10px}#star h3{margin:0;font-size:22px;color:#ffe3a0}#star small{flex:1;font-size:14px;color:#f2cf73}
 #star p{margin:0;min-height:3.2em;font-size:17px;line-height:1.6}#star .sr{display:flex;flex-wrap:wrap;gap:8px}#star .btn{min-height:44px;padding:6px 14px;font-size:16px}
@@ -7577,7 +7582,7 @@ function checkName(raw){
   if (BAD_NAME.test(n.replace(/[・ ]/g, ''))) return [null, '這個名字不能用，請換一個'];
   return [n, ''];
 }
-const HELP = touchMode ? '左下搖桿移動，推到底快跑・滑動畫面轉視角・兩指開合拉近拉遠<br>「互動」亮起時點一下，就能進樓閣、看教材・🗺 開全境圖' : 'WASD 移動・滑鼠轉視角・滾輪拉近拉遠・Shift 快跑・空白鍵跳躍<br>E 進樓閣、看教材・T 交談・N 開地圖・J 新手導覽・H 回主頁';
+const HELP = touchMode ? '左下搖桿移動，推到底快跑・滑動畫面轉視角・＋ － 或兩指開合拉近拉遠<br>「互動」亮起時點一下，就能進樓閣、看教材・🗺 開全境圖' : 'WASD 移動・滑鼠轉視角・滾輪拉近拉遠・Shift 快跑・空白鍵跳躍<br>E 進樓閣、看教材・T 交談・N 開地圖・J 新手導覽・H 回主頁';
 function fromHash(){ const m = location.hash.match(/^#m-(\w+)$/), mb = m && allBuildings.find(b => b.math && mathCh(b.unit).id === m[1]); if (mb) return travel(mb, true); const h = location.hash.match(/^#u-(\w+)$/), u = h && CKU.get({cm:'pd', sh:'pd', fr:'tq', pr:'he', ey:'b5', un:'b4'}[h[1]] || h[1]); if (u) travel(u.b, true); }      // 從 ckphy 的單元連過來
 function join(role, rec){
   if (mode !== 'overview') exitFPS();
@@ -8162,9 +8167,9 @@ const TUI = {on:false, html:null, act:false};
   TUI.start = () => {
     TUI.on = true; const P = $('tpanel'), btn = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = f; P.append(b); return b; };
     for (const [id, t] of [['homeBtn', '🏠 回主頁'], ['photoBtn', '📸 留影'], ['ruleBtn', '📜 門規']]){ $(id).textContent = t; P.append($(id)); }
-    $('tourBtn').textContent = '📖 新手導覽'; P.prepend($('tourBtn')); btn('❔ 操作說明', () => howto(true)); btn('⏸ 暫停設定', () => $('pause').classList.add('on')); btn('🔍 拉近', () => { camDist = Math.max(2.5, camDist - 1.5); }).dataset.keep = 1; btn('🔭 拉遠', () => { camDist = Math.min(14, camDist + 1.5); }).dataset.keep = 1; P.append($('ckHome'));
+    $('tourBtn').textContent = '📖 新手導覽'; P.prepend($('tourBtn')); btn('❔ 操作說明', () => howto(true)); btn('⏸ 暫停設定', () => $('pause').classList.add('on')); P.append($('ckHome'));
     $('atlasBtn').textContent = '🗺'; $('atlasBtn').setAttribute('aria-label', '開啟全境圖');
-    P.addEventListener('click', e => { if (!e.target.closest('[data-keep]')) cls('tmenu', false); }); $('tlook').addEventListener('touchstart', () => cls('tmenu', false), {passive:true});
+    P.addEventListener('click', () => cls('tmenu', false)); $('tlook').addEventListener('touchstart', () => cls('tmenu', false), {passive:true});
     camDist = Math.max(camDist, 7.5);
   };
   // 兩指開合：拉近拉遠
@@ -8195,25 +8200,28 @@ function updateTUI(){
 // 直拿時畫面窄，把鏡頭視角放大
 function fitView(){ camera.fov = touchMode && innerWidth < innerHeight ? 64 : 50; camera.updateProjectionMatrix(); }
 addEventListener('resize', fitView); addEventListener('orientationchange', () => setTimeout(() => { resize(); fitView(); }, 250)); fitView();
-// 操作提示：這台裝置第一次進場時出現一次；手機可從選單再叫出來
-const HOW = {el:null, t:0, seen:false}; try { HOW.seen = !!localStorage.getItem('gewu-howto'); } catch (e) {}
-const TOUCH_HELP = [['左下搖桿', '輕推慢走，推到底快跑'], ['滑動畫面', '轉視角；兩指開合拉近拉遠'], ['互動', '亮起時點一下：進樓閣、看教材'], ['🗺', '全境圖，可以傳送']];
+// 操作提示：這台裝置第一次進場時出現一次，倒數 5 秒自動收起；之後可從選單（手機）或暫停畫面（電腦）再打開，再打開的不倒數
+const HOW = {el:null, t:0, at:0, c:null, seen:false}; try { HOW.seen = !!localStorage.getItem('gewu-howto'); } catch (e) {}
+const TOUCH_HELP = [['左下搖桿', '輕推慢走，推到底快跑'], ['滑動畫面', '轉視角'], ['＋ －', '視野拉近、拉遠，兩指開合也可以'], ['互動', '亮起時點一下：進樓閣、看教材'], ['🗺', '全境圖，可以傳送']];
 function howto(again){
   if (!again && HOW.seen) return; HOW.seen = true; try { localStorage.setItem('gewu-howto', '1'); } catch (e) {}
   if (!HOW.el){ HOW.el = document.createElement('div'); HOW.el.id = 'howto'; HOW.el.className = 'card'; document.body.append(HOW.el); }
-  const L = touchMode ? TOUCH_HELP : [['W A S D', '移動'], ['Shift', '按住快跑'], ['滑鼠', '轉視角'], ['E', '進樓閣、看教材'], ['N', '全境圖，可以傳送']], h = document.createElement('h4'), dl = document.createElement('dl'); h.textContent = '怎麼走';
+  const L = touchMode ? TOUCH_HELP : [['W A S D', '移動'], ['Shift', '按住快跑'], ['滑鼠', '轉視角，滾輪拉近拉遠'], ['E', '進樓閣、看教材'], ['N', '全境圖，可以傳送']], h = document.createElement('h4'), dl = document.createElement('dl'); h.textContent = '怎麼走';
   for (const [a, b] of L){ const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; dl.append(t, d); }
   HOW.el.replaceChildren(h, dl);
+  const n = document.createElement('small'); n.textContent = again ? '' : touchMode ? '想再看：右上 ☰ 裡的「操作說明」' : '想再看：按 Esc 打開暫停畫面'; if (!again){ const c = document.createElement('b'); n.prepend(c, document.createElement('br')); HOW.c = c; }
   if (touchMode){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn gold'; b.textContent = '知道了'; b.onclick = () => HOW.el.classList.remove('on'); HOW.el.append(b); }
-  else { const n = document.createElement('small'); n.textContent = '走一走就會自動收起，按 Esc 可以再看完整說明'; HOW.el.append(n); }
-  HOW.el.classList.add('on'); HOW.t = touchMode ? 1e9 : 14; HOW.walk = 0;
+  if (!again) HOW.el.append(n);
+  HOW.el.classList.add('on'); HOW.t = again ? 0 : 5; HOW.at = 0; howCount();
 }
-function updateHowto(dt){                                 // 畫面真的看得到的時候才算時間
-  if (mode === 'overview' || !TOUR.seen && mode === 'fps' || tourOn() || ['gate', 'pause', 'atlas'].some(k => $(k).classList.contains('on'))) return; if (!HOW.seen) howto();
-  if (HOW.t > 0 && HOW.t < 1e8 && (HOW.t -= dt) <= 0) HOW.el.classList.remove('on');
+function howCount(){ if (HOW.t > 0){ const s = Math.ceil(HOW.t) + ' 秒後自動關閉'; if (HOW.c.textContent !== s) HOW.c.textContent = s; } }
+function updateHowto(){                                   // 看真正的時鐘，畫面慢的裝置也是 5 秒；被別的視窗蓋住時先停
+  if (mode === 'overview' || !TOUR.seen && mode === 'fps' || tourOn() || ['gate', 'pause', 'atlas'].some(k => $(k).classList.contains('on')) || document.body.classList.contains('tmenu')){ HOW.at = 0; return; } if (!HOW.seen) howto();
+  if (!(HOW.t > 0)) return; const now = performance.now(); if (HOW.at) HOW.t -= Math.min(1, (now - HOW.at)/1000); HOW.at = now;
+  if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'4187eeaa19', at:0};
+const VER = {id:'f2e27ccdcf', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
@@ -8289,6 +8297,7 @@ const tourOn = () => (!!TOUR.el && TOUR.el.classList.contains('on')) || starOn()
   TOUR.kid = m; INFO.push({p:g.localToWorld(new THREE.Vector3(0, 0, 0)), r:3.2, title:'新手導覽', hint:'找引路童子，看新手導覽', act:() => openTour()});
   const cw = CITY.g.localToWorld(new THREE.Vector3()); for (const k in UNI_INFO){ const o = INFO.find(i => i.title === UNI_INFO[k][0]); if (o && k === 'dish'){ const c = new THREE.Vector3(); (UNI.dish.isObject3D ? UNI.dish : UNI.west).getWorldPosition(c); UNI_SEE[o.title] = c; } }
   const b = document.createElement('button'); b.id = 'tourBtn'; b.className = 'card'; b.type = 'button'; b.textContent = '📖 導覽（J）'; b.onclick = () => openTour(); $('atlasBtn').after(b);
+  const h = document.createElement('h4'), q = document.createElement('button'); h.textContent = '操作說明'; $('pause').querySelector('p').before(h); q.id = 'ptour'; q.className = 'btn'; q.type = 'button'; q.textContent = '📖 再看新手導覽'; q.onclick = () => openTour(); $('presume').after(q);
 }
 addEventListener('keydown', e => {
   if (!tourOn() || starOn()) return; if (e.code === 'Escape' || e.code === 'KeyJ'){ e.preventDefault(); closeTour(); }
