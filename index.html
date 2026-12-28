@@ -869,12 +869,12 @@ function buildGround(){                             // 地面：大圓盤草地�
     const a = rand(0, Math.PI*2), r = rand(40, GROUND_R - 10), x = Math.sin(a)*r, z = Math.cos(a)*r;
     if (Math.abs(x) < ROAD.w/2 + 25 && z > ROAD.z0 - 4) continue;
     if (inDist(x, z) || (Math.abs(x) < 30 && Math.abs(z) < 30)) continue;
-    if (x > 20 && x < 190 && z > 70 && z < 150) continue;                                   // 晶圓廠與紀念碑的空地
-    if (x > 44 && x < 190 && z > 150 && z < 232) continue;                                  // 物理研究院與步道
+    if (x < -44 && x > -192 && z > 224 && z < 322) continue;                                   // 晶圓廠與紀念碑的空地
+    if (x > 20 && x < 150 && z > 66 && z < 152) continue;                                  // 物理研究院與步道
     if (x > -264 && x < -20 && z > 98 && z < 238) continue;                                 // 科學城（含大學區、電波望遠鏡）與聯外步道
     if (inLake(x, z, -16)) continue;                                                        // 天湖與湖岸
     if (Math.abs(Math.abs(x) - 30) < 7 && z > 20 && z < 112) continue;                      // 碼頭步道
-    if ((x > 26 && x < 266 && z > 52 && z < 72) || (x > 186 && x < 268 && z > 20 && z < 104)) continue;   // 諾貝爾獎殿堂與步道
+    if (x > -258 && x < -172 && z > 18 && z < 116) continue;   // 諾貝爾獎殿堂與步道
     if (x > -264 && x < -212 && z > 138 && z < 202) continue;                               // 電波望遠鏡
     if (Math.random() < 0.7) pine(g, x, z, rand(0.9, 1.6)); else cherry(g, x, z, rand(0.9, 1.3));
   }
@@ -1313,7 +1313,7 @@ const TB = {board:null, canvas:null, tex:null};        // 考驗峰的金榜看�
 const ring = depts.concat([{dept:'演武峰', color:'#3b6fb5', rooms:[], skill:true}, {dept:'考驗峰', color:'#7a4bb0', rooms:[], tower:true}, {dept:'文昌殿', color:'#b8322a', rooms:[], wenchang:true}, {dept:'思過崖', color:'#5d6470', rooms:[], cliff:true}]);
 const widths = ring.map(d => d.skill ? 46 : d.tower ? 34 : d.wenchang ? 66 : d.cliff ? 34 : d.rooms.length*13.2 + 6);
 // 地面：雲端硬碟的檔案分院都放在地上，從主峰山門的長樓梯走下來，沿著一條大路兩側排開（大路一直通到地面邊緣，留給聯外道路）
-const DD = 34, GY = -40, STAIR_RUN = 80, GROUND_R = 330;
+const DD = 34, GY = -40, STAIR_RUN = 80, GROUND_R = 346;
 const LAND = {x0:-CW/2, x1:CW/2, z0:-CW/2, z1:CW/2, cx:0, cz:0};   // 主峰（宗門大殿）
 const ROAD = {z0:CW/2 + STAIR_RUN, w:14, z1:0};
 // ===== 天湖：主峰與後山底下的大湖（瀑布都流進來）；湖裡有小島、海洋生物，岸邊碼頭可以坐船、釣魚 =====
@@ -2378,14 +2378,14 @@ const FAB_HISTORY = [
   ['2025', '2 奈米製程進入量產，電晶體改用全新的奈米片（GAA）結構。'],
   ['今天', '台灣的晶圓代工產值約占全球六成以上，最先進的晶片大多在台灣製造，晶圓代工產業被稱為台灣的「護國神山」。']
 ];
-const FAB = {g:null, L:120, D:50, H:13, at:new THREE.Vector3(120, GY, 116), spin:[], pulse:[], wafers:[], pods:[], stepX:i => -51 + (i - 1)*6, monument:null};
+const FAB = {g:null, L:120, D:50, H:13, at:new THREE.Vector3(-118, GY, 258), spin:[], pulse:[], wafers:[], pods:[], stepX:i => -51 + (i - 1)*6, monument:null};
 function cyl(r, h, m, x, y, z, parent, seg = 20){ const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.position.set(x, y, z); o.castShadow = true; parent.add(o); return o; }
 function fabBoard(parent, x, y, z, rows, w, h, rotY = 0, bg = '#0f2a44', border = '#4fc3f7'){
   const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:textCanvas(rows, 512, Math.round(512*h/w), bg, border)}));
   p.position.set(x, y, z); p.rotation.y = rotY; parent.add(p); return p;
 }
 function buildFab(){
-  const g = new THREE.Group(); g.position.copy(FAB.at); scene.add(g); FAB.g = g;
+  const g = new THREE.Group(); g.position.copy(FAB.at); g.rotation.y = Math.PI; scene.add(g); FAB.g = g;
   const {L, D, H} = FAB, panel = mat('#e9eef3', noiseTex), stripe = mat('#1f6fb2'), steel = mat('#8c98a4');
   const glass = mat('#bfe6ff', null, {transparent:true, opacity:0.22, depthWrite:false});
   cube(L, 0.08, D, mat('#dfe6ea'), 0, 0.04, 0, g, false);                                   // 環氧樹脂地板
@@ -2576,7 +2576,7 @@ function historyCanvas(items, title){
   return new THREE.CanvasTexture(c);
 }
 function buildMonument(){
-  const g = new THREE.Group(), at = new THREE.Vector3(46, 0, 84); g.position.copy(at); g.rotation.y = Math.atan2(0 - at.x, 116 - at.z); LAND.g.add(g); FAB.monument = g;
+  const g = new THREE.Group(), at = new THREE.Vector3(-64, 0, 301); g.position.copy(at); g.rotation.y = Math.PI/2; LAND.g.add(g); FAB.monument = g;
   cube(12, 0.6, 9, M.stoneLight, 0, 0.3, 0, g); cube(9, 0.8, 6, M.stoneLight, 0, 1.0, 0, g); cube(6, 3.2, 2.4, mat('#2f3a46', stoneTex), 0, 3.0, 0, g);
   solidBox(g, 0, 0, 9, 6, 4.6);
   const w = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 0.5, 64), [mat('#c9d1d9'), new THREE.MeshLambertMaterial({map:waferTex(), emissive:'#221a44'}), new THREE.MeshLambertMaterial({map:waferTex()})]);
@@ -2590,9 +2590,9 @@ function buildMonument(){
     b.position.set(sx, 4.6, 1.5); g.add(b);
     cube(6, 8.3, 0.3, mat('#2b3a48'), sx, 4.6, 1.2, g); cube(0.4, 0.6, 0.4, M.stoneLight, sx, 0.3, 1.2, g);
   });
-  cube(38, 0.1, 6, M.tile, 41, 0.012, 120, LAND.g, false);                                   // 廣場 → 晶圓廠大門的步道
-  cube(5, 0.1, 22, M.tile, 44, 0.01, 106, LAND.g, false);                                    // 步道 → 紀念碑
-  for (let x = 26; x < 58; x += 8) for (const sz of [-1, 1]) lantern(LAND.g, x, 120 + sz*4);
+  cube(5, 0.1, 86, M.tile, -49, 0.012, 269, LAND.g, false);                                   // 廣場 → 晶圓廠大門的步道
+  cube(8, 0.1, 8, M.tile, -55, 0.01, 254, LAND.g, false); cube(8, 0.1, 6, M.tile, -55, 0.01, 301, LAND.g, false);                                    // 步道 → 紀念碑
+  for (const z of [236, 247, 280, 292, 310]) lantern(LAND.g, -45.6, z);
 }
 function updateFab(dt, t){
   if (!FAB.g) return;
@@ -2702,13 +2702,13 @@ function instTower(g, x, z, w, d, floors, color, name, sub, hash, fh = 1.7){
 }
 function skyBridge(g, a, b, y){ const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz); const m = cube(L, 1.2, 2, mat('#bfe6ff', null, {transparent:true, opacity:0.6}), (a.x + b.x)/2, y, (a.z + b.z)/2, g, false); m.rotation.y = -Math.atan2(dz, dx); }
 function buildInstitute(){                            // 地面上、晶圓廠南邊；大門朝北（朝晶圓廠），背後靠著一排山
-  const W = 60, D = 44, g = new THREE.Group(); g.position.set(120, GY, 196); g.rotation.y = Math.PI; scene.add(g);
+  const W = 60, D = 44, g = new THREE.Group(); g.position.set(100, GY, 110); g.rotation.y = -Math.PI/2; scene.add(g);
   INST.isl = {g, w:W, d:D, name:'物理研究院'};
   cube(W - 4, 0.06, D - 4, mat('#d9dee3', tileTex), 0, 0.03, 0, g, false);
   for (const [x, z, s] of [[-26, -18, 6], [26, -18, 7], [-27, 0, 4], [27, 2, 5]]){ cube(s, s*0.9, s, M.mountain, x, s*0.45, z, g); cube(s*0.6, s*0.6, s*0.6, M.mountain, x + 0.5, s*0.9 + s*0.3, z, g); }   // 山石
   for (const [x, s] of [[-24, 14], [-8, 20], [10, 17], [26, 13]]) for (let k = 0; k < 3; k++) cube(s*(1 - k*0.28), s*0.4, s*0.7*(1 - k*0.28), M.mountain, x, s*0.2 + k*s*0.4, -D/2 - 6 + k*0.8, g);   // 院區背後的山
-  cube(6, 0.1, 46, M.tile, 54, 0.012, 146, LAND.g, false); cube(72, 0.1, 6, M.tile, 87, 0.012, 169, LAND.g, false); cube(6, 0.1, 8, M.tile, 120, 0.012, 173, LAND.g, false);   // 晶圓廠步道 → 研究院大門
-  for (let z = 132; z < 166; z += 12) for (const sx of [-1, 1]) lantern(LAND.g, 54 + sx*4, z);
+  cube(58, 0.1, 6, M.tile, 50, 0.012, 110, LAND.g, false);   // 晶圓廠步道 → 研究院大門
+  for (const x of [40, 52, 64]) for (const sz of [-1, 1]) lantern(LAND.g, x, 110 + sz*4);
   instTower(g, 0, -3, 9, 9, 13, '#2f6fb0', '競賽大樓 A 棟', '物奧概念・13 層', 't1');
   instTower(g, 4, -15, 9, 7, 15, '#3b5f8a', '競賽大樓 B 棟', '學科能力競賽・15 層', 'k1');
   instTower(g, -15, -13, 8, 8, 14, '#6a4b8a', '數學大樓', '數學物理方法・14 層', 'm1');
@@ -3434,7 +3434,7 @@ const NOBEL_INTRO = `<p class="fabs">諾貝爾獎由瑞典化學家阿佛烈・�
 <div class="fabh"><b>2012 文學</b><span>莫言</span></div>
 <div class="fabh"><b>2015 醫學</b><span>屠呦呦：青蒿素</span></div>
 <p style="color:var(--muted);font-size:12px">展廳一樓分成六區，走到每一區的導覽台前按 E 看該獎項的精選得主與影響（資料到 2025 年）。</p>`;
-const NOBEL = {at:new THREE.Vector3(228, GY, 62), W:60, D:56, H:10, g:null, medal:null, list:[]};
+const NOBEL = {at:new THREE.Vector3(-215, GY, 62), W:60, D:56, H:10, g:null, medal:null, list:[]};
 function medalTex(){
   const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
   const gr = x.createRadialGradient(220, 200, 40, 256, 256, 256); gr.addColorStop(0, '#fff1b0'); gr.addColorStop(0.6, '#e2b23f'); gr.addColorStop(1, '#9a6a12');
@@ -3458,7 +3458,7 @@ function nobelBoard(fi, entries, w, h){                // 牆上的得主看板�
   return p;
 }
 function buildNobel(){
-  const {W, D, H} = NOBEL, g = new THREE.Group(); g.position.copy(NOBEL.at); g.rotation.y = -Math.PI/2; scene.add(g); NOBEL.g = g;   // 大門（+z）朝西，對著樓梯下的廣場
+  const {W, D, H} = NOBEL, g = new THREE.Group(); g.position.copy(NOBEL.at); scene.add(g); NOBEL.g = g;   // 大門（+z）朝西，對著樓梯下的廣場
   const marble = mat('#f1ede4', noiseTex), gold = M.gold, roofM = mat('#1f3f6a', noiseTex), red = mat('#a8322d', noiseTex), lit = mat('#ffe9a8', null, {emissive:'#a07a20'});
   cube(W + 10, 0.14, D + 12, mat('#d8d2c4', tileTex), 0, 0.07, 1, g, false);
   cube(W - 1.2, 0.06, D - 1.2, mat('#efe6d0', tileTex), 0, 0.17, 0, g, false);
@@ -3530,8 +3530,8 @@ function buildNobel(){
     NOBEL.list.push(info); INFO.push(info);
   }
   // 從碼頭步道一路通到殿堂大門的步道
-  cube(166, 0.1, 6, M.tile, 115, 0.012, 62, LAND.g, false);
-  for (let x = 44; x < 196; x += 16) for (const sz of [-1, 1]) lantern(LAND.g, x, 62 + sz*4);
+  cube(58, 0.1, 6, M.tile, -189, 0.012, 110, LAND.g, false); cube(10, 0.1, 12, M.tile, -215, 0.01, 102, LAND.g, false);
+  for (const x of [-228, -200, -186, -172]) lantern(LAND.g, x, 114);
 }
 // ===== 科學城・大學區：城東邊的校園（鐘樓本館、草坪日晷、傅科擺塔、特斯拉線圈、范德格拉夫起電機、粒子加速器），城西邊的電波望遠鏡，城中央的原子模型 =====
 const UNI = {g:null, west:null, hands:[], bolts:[], parts:[], flash:[], pend:null, dish:null, atom:null, sparks:[]};
@@ -3714,7 +3714,7 @@ function buildUni(){
   }
   uniSign(cg, 3.5, 28.5, 'atom');
   // 外圍一圈松樹當邊界（東北角留給從廣場過來的步道）
-  for (const [x0, z0, x1, z1] of [[-258, 103, -44.5, 103], [-258, 232, -44.5, 232], [-258, 103, -258, 232], [-44.5, 118, -44.5, 232]]){
+  for (const [x0, z0, x1, z1] of [[-256, 103, -228, 103], [-172, 103, -44.5, 103], [-258, 232, -190, 232], [-258, 103, -258, 232], [-44.5, 118, -44.5, 218]]){
     const n = Math.round(Math.hypot(x1 - x0, z1 - z0)/6);
     for (let i = 0; i <= n; i++){ const x = x0 + (x1 - x0)*i/n, z = z0 + (z1 - z0)*i/n; if (x*x + z*z > (GROUND_R - 6)*(GROUND_R - 6)) continue; pine(LAND.g, x + rand(-0.5, 0.5), z + rand(-0.5, 0.5), rand(0.8, 1.1)); }
   }
@@ -7090,9 +7090,9 @@ const PLACES = [
   {name:'天湖碼頭', note:'坐船、釣魚、海洋生物', gate:W3(38, 36.5), ax:0, land:W3(33.6, 41.5), see:W3(30, 28)},
   {name:'科學城', note:'27 位科學家', gate:W3(-181, 161.6), ax:0, land:W3(-180, 168), see:W3(-160, 168)},
   {name:'大學區', note:'傅科擺、特斯拉線圈', gate:W3(-66.8, 183), ax:0, land:W3(-72, 189), see:W3(-74, 206)},
-  {name:'物理研究院', note:'模擬與競賽', gate:W3(129, 170), ax:0, land:W3(121, 167), see:W3(120, 180)},
-  {name:'探界晶圓一廠', note:'晶片怎麼做', gate:W3(53.4, 109.5), ax:Math.PI/2, land:W3(50, 120.5), see:W3(64, 120.5)},
-  {name:'諾貝爾獎殿堂', note:'得主與貢獻', gate:W3(183, 71.5), ax:Math.PI/2, land:W3(180, 62), see:W3(200, 62)}
+  {name:'物理研究院', note:'模擬與競賽', gate:at(INST.isl.g, 9, 26), ax:INST.isl.g.rotation.y, land:at(INST.isl.g, 0, 29), see:at(INST.isl.g, 0, 16)},
+  {name:'探界晶圓一廠', note:'晶片怎麼做', gate:at(FAB.g, -62.6, -9), ax:Math.PI/2, land:at(FAB.g, -68, 4), see:at(FAB.g, -56, 4)},
+  {name:'諾貝爾獎殿堂', note:'得主與貢獻', gate:at(NOBEL.g, 11, 40.5), ax:0, land:at(NOBEL.g, 0, 47), see:at(NOBEL.g, 0, 28)}
 ];
 PLACES.forEach(p => { p.yaw = Math.atan2(p.land.x - p.see.x, p.land.z - p.see.z); p.go = () => travel(p.land, false, p.yaw); });
 function travel(to, inside, yaw){                             // to：樓閣，或世界座標
@@ -7137,7 +7137,7 @@ function mapPins(){
   const box = $('mpins'); MAP.pins = [];
   const pin = (kind, name, w, o) => { const e = document.createElement('button'), t = document.createElement('span'); e.type = 'button'; e.className = 'pin ' + kind + ' ' + (o.side || 'b'); e.setAttribute('aria-label', name); t.textContent = name; e.append(document.createElement('i'), t); box.append(e);
     const p = {kind, name, x:w.x, z:w.z, e, t, side:o.side || 'b', ...o}; e.onclick = () => { if (!MAP.moved) mapPick(p); }; MAP.pins.push(p); return p; };
-  const SIDE = {山門廣場:'t', 文昌殿:'l', 武學閣:'r', 考驗塔:'r', 天湖碼頭:'b', 科學城:'b', 大學區:'l', 物理研究院:'r', 探界晶圓一廠:'r', 諾貝爾獎殿堂:'r'};
+  const SIDE = {山門廣場:'t', 文昌殿:'l', 武學閣:'r', 考驗塔:'r', 天湖碼頭:'b', 科學城:'b', 大學區:'l', 物理研究院:'r', 探界晶圓一廠:'l', 諾貝爾獎殿堂:'t'};
   GATES.forEach(s => pin('gt', s.name, s.p, {gate:s, side:s.area ? (s.p.x < 0 ? 'l' : 'r') : SIDE[s.name]}));
   allBuildings.filter(b => b.unit).forEach(b => pin('hl', b.name, at(b.isl.g, b.lx, b.lz), {b, side:b.isl.g.position.x < 0 ? 'l' : 'r'}));
   const lake = pin('lb', '天湖', {x:-60, z:-150}, {side:'b'}); lake.e.disabled = true;
@@ -7630,7 +7630,7 @@ function updateHowto(dt){                                 // 畫面真的看得�
   if (HOW.t > 0 && HOW.t < 1e8 && (HOW.t -= dt) <= 0) HOW.el.classList.remove('on');
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'00b39d9d75', at:0};
+const VER = {id:'fd8f565064', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
