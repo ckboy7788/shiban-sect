@@ -6079,28 +6079,31 @@ function boardOf(u, m = monNow()){                  // 題數多的在前，同�
 }
 // ---------- 過塔公告：答對六成以上算過塔，自動出現在廣場的公告區。登入的師生看得到名字；訪客讀 towernews，裡面只有塔名、題數和時間，不含編號與姓名 ----------
 const passN = () => Math.ceil(trCfg().n*0.6 - 1e-6), PASS = {pub:null};
+// 公開版只寫哪一峰（老師 2026-12-29）：名冊編號 1～99 十方躍龍、101～199 三才天機；其他身分人數太少，寫了等於指名，仍寫「一位門人」
+const PEAK = ['', '十方躍龍', '三才天機'], peakNo = no => no > 0 && no < 100 ? 1 : no > 100 && no < 200 ? 2 : 0, peakWho = g => PEAK[g] ? PEAK[g] + '峰門人' : '一位門人';
 const passDay = ms => { const d = tpe(ms); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
 function passList(){                                // 最近 30 天過塔的消息，新的在前
   const now = Date.now(), L = [];
   if (AUTH && AUTH.no != null && TR.st === 'ok'){ for (const m of [monNow(), monPrev(monNow())]) for (const [k, v] of Object.entries(TR.boards[m] || {})){ const [u, no] = k.split('_'); if (+no && v.r >= passN()) L.push({u, r:v.r, at:v.e.toMillis(), who:wishWho(+no).name}); } }
-  else for (const x of PASS.pub || []) L.push({...x, who:'一位門人'});
+  else for (const x of PASS.pub || []) L.push({...x, who:peakWho(x.g)});
   return L.filter(x => now - x.at < 30*864e5 && TOWN.units.includes(x.u)).sort((a, b) => b.at - a.at);
 }
 const passText = x => `${x.who}通過「${unitName(x.u)}」塔${x.r >= trCfg().n ? '，全對！' : ''}`;
 function passHtml(){
   const L = passList().slice(0, 20), guest = !AUTH || AUTH.no == null;
-  return `<h3>過塔公告</h3>` + (L.map(x => `<article><small>${passDay(x.at)}</small><h4>${esc(passText(x))}</h4><p>答對 ${x.r} 題，塔亮 ${glowLv(x.r)} 層</p></article>`).join('') || `<p>${guest ? PASS.ok ? '最近 30 天還沒有人過塔。' : '門人登入後，可以在這裡看到誰過塔。' : TR.st === 'ok' ? '最近 30 天還沒有人過塔。' : '限時挑戰還在準備中。'}</p>`) + `<p><small>物理挑戰塔一次答對六成（${trCfg().n} 題中 ${passN()} 題）以上就算過塔，會自動公告。${guest ? '名字要門人登入後才看得到。' : '同一座塔每個月只公告個人最好的一次。'}</small></p>`;
+  return `<h3>過塔公告</h3>` + (L.map(x => `<article><small>${passDay(x.at)}</small><h4>${esc(passText(x))}</h4><p>答對 ${x.r} 題，塔亮 ${glowLv(x.r)} 層</p></article>`).join('') || `<p>${guest ? PASS.ok ? '最近 30 天還沒有人過塔。' : '門人登入後，可以在這裡看到誰過塔。' : TR.st === 'ok' ? '最近 30 天還沒有人過塔。' : '限時挑戰還在準備中。'}</p>`) + `<p><small>物理挑戰塔一次答對六成（${trCfg().n} 題中 ${passN()} 題）以上就算過塔，會自動公告。${guest ? '這裡只寫哪一峰，名字要門人登入後才看得到。' : '同一座塔每個月只公告個人最好的一次。'}</small></p>`;
 }
 async function loadPass(){                          // 訪客用：這個月和上個月，不用登入
   const first = !PASS.pub;
   const get = m => fetch(BOARD_URL.replace('board/public', 'towernews/' + m)).then(r => (PASS.ok = PASS.ok || r.ok || r.status === 404, r.ok ? r.json() : {})).catch(() => ({}));
   const D = await Promise.all([monNow(), monPrev(monNow())].map(get));
-  PASS.pub = D.flatMap(d => { const b = d.fields && d.fields.b && d.fields.b.mapValue.fields || {}; return Object.entries(b).map(([u, v]) => { const f = v.mapValue.fields; return {u, r:+f.r.integerValue, at:Date.parse(f.e.timestampValue)}; }); }); drawBoards(); topPaint();
-  for (const x of PASS.pub){ const k = x.u + x.at; if (SHOW.seen.has(k)) continue; SHOW.seen.add(k); if (!first && Date.now() - x.at < 6e5) cheer({who:'一位門人', u:x.u, r:x.r}); }
+  PASS.pub = D.flatMap(d => { const b = d.fields && d.fields.b && d.fields.b.mapValue.fields || {}; return Object.entries(b).map(([u, v]) => { const f = v.mapValue.fields; return {u, r:+f.r.integerValue, at:Date.parse(f.e.timestampValue), g:f.g ? +f.g.integerValue : 0}; }); }); drawBoards(); topPaint();
+  for (const x of PASS.pub){ const k = x.u + x.at; if (SHOW.seen.has(k)) continue; SHOW.seen.add(k); if (!first && Date.now() - x.at < 6e5) cheer({who:peakWho(x.g), u:x.u, r:x.r}); }
 }
-async function postPass(u, m, val){                 // 給訪客看的版本：不寫編號
+async function postPass(u, m, val){                 // 給訪客看的版本：只寫哪一峰，不寫編號
   if (val.r < passN()) return; const ref = AUTH.db.collection('towernews').doc(String(m)), v = {r:val.r, e:val.e}, s = await ref.get({source:'server'});
-  s.exists ? await ref.update({['b.' + u]:v, u}) : await ref.set({b:{[u]:v}, u});
+  const put = v => s.exists ? ref.update({['b.' + u]:v, u}) : ref.set({b:{[u]:v}, u});
+  await put({...v, g:peakNo(AUTH.no)}).catch(e => { if (e.code !== 'permission-denied') throw e; return put(v); });      // 舊版規則還不收峰名，就先不寫
 }
 function passNew(old, b){                           // 在線上時有人剛過塔：跳一句通知
   if (!old || TR.run) return; for (const [k, v] of Object.entries(b)){ const [u, no] = k.split('_'), o = old[k]; if (!+no || +no === AUTH.no || v.r < passN() || o && o.e.toMillis() === v.e.toMillis() || Date.now() - v.e.toMillis() > 6e5) continue; cheer({who:wishWho(+no).name, u, r:v.r}); }
@@ -9041,11 +9044,11 @@ function updateShow(dt, t){
   });
   S.g.attributes.position.needsUpdate = S.g.attributes.color.needsUpdate = true;
 }
-// ---------- 塔頂的道名：本月過塔的人輪流出現，榜首排第一、帶封號；訪客只看到「一位門人」 ----------
+// ---------- 塔頂的道名：本月過塔的人輪流出現，榜首排第一、帶封號；訪客只看到哪一峰的門人 ----------
 const TOP = {s:{}, sig:'', list:{}, k:-1};
 function topList(){
   const o = {}; if (AUTH && AUTH.no != null){ if (TR.st === 'ok') for (const u of TOWN.units){ const L = boardOf(u).filter(x => x.r >= passN()); if (L.length) o[u] = L.map((x, i) => [i ? `過塔・${x.r} 題` : honor(u), wishWho(x.no).name, i]); } }
-  else for (const x of PASS.pub || []) if (Math.floor(dayOf(x.at)/100) === monNow() && TOWN.t[x.u]) o[x.u] = [['本月過塔', '一位門人', 1]];
+  else for (const x of PASS.pub || []) if (Math.floor(dayOf(x.at)/100) === monNow() && TOWN.t[x.u]) o[x.u] = [['本月過塔', peakWho(x.g), 1]];
   return o;
 }
 function topPaint(){ TOP.list = topList(); TOP.k = -1; for (const u of TOWN.units) if (TOP.s[u] && !TOP.list[u]) TOP.s[u].visible = false; }
@@ -9226,7 +9229,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'78fcea5a77', at:0};
+const VER = {id:'a6bf0baf9c', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
