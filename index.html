@@ -6074,7 +6074,12 @@ const monNow = () => Math.floor(dayOf()/100), monPrev = m => m % 100 === 1 ? m -
 const mss = ms => { const s = Math.max(0, Math.round(ms/1000)); return Math.floor(s/60) + ' 分 ' + String(s % 60).padStart(2, '0') + ' 秒'; };
 const trCfg = () => ({...TR_DEF, ...(TR.cfg || {})}), store = {get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
 const trKey = k => 'gewu-trial-' + AUTH.no + '-' + k;
-function boardOf(u, m = monNow()){                  // 題數多的在前，同題數比時間
+// 金榜結算後再展示整整一個月（老師 2026-12-29）：1 月展示 12 月的結果，2/1 才換成 1 月的。封號、塔光、塔頂道名都跟著展示中的這一張。
+// 上個月完全沒有人登榜（例如剛開始的第一個月），就先展示本月進行中的。
+const monAny = m => Object.keys(TR.boards[m] || {}).some(k => !k.endsWith('_0'));
+const monShow = () => { const m = monNow(), p = monPrev(m); return !TR.boards[p] || monAny(p) ? p : m; };
+const monNext = m => m % 100 === 12 ? m + 89 : m + 1;
+function boardOf(u, m = monShow()){                  // 題數多的在前，同題數比時間
   return Object.entries(TR.boards[m] || {}).filter(([k]) => k.startsWith(u + '_') && !k.endsWith('_0')).map(([k, v]) => ({no:+k.split('_')[1], r:v.r, t:v.e.toMillis() - v.s.toMillis()})).sort((a, b) => b.r - a.r || a.t - b.t);
 }
 // ---------- 過塔公告：答對六成以上算過塔，自動出現在廣場的公告區。登入的師生看得到名字；訪客讀 towernews，裡面只有塔名、題數和時間，不含編號與姓名 ----------
@@ -6110,10 +6115,9 @@ function passNew(old, b){                           // 在線上時有人剛過�
 }
 const trOpen = () => TR.st === 'ok';
 function watchBoards(){
-  const m = monNow(); if (TR.mon === m) return; TR.mon = m; if (TR.unsub) TR.unsub();
+  const m = monNow(); if (TR.mon === m) return; TR.mon = m; if (TR.unsub) TR.unsub.forEach(f => f());
   const db = AUTH.db.collection('towerboards');
-  TR.unsub = db.doc(String(m)).onSnapshot(s => { const o = TR.boards[m]; TR.boards[m] = s.exists ? s.data().b : {}; passNew(o, TR.boards[m]); trPaint(); }, e => { console.warn('towerboards:', e.code); TR.mon = 0; });
-  db.doc(String(monPrev(m))).get().then(s => { TR.boards[monPrev(m)] = s.exists ? s.data().b : {}; trPaint(); }, () => {});
+  TR.unsub = [m, monPrev(m)].map(n => db.doc(String(n)).onSnapshot(s => { const o = TR.boards[n]; TR.boards[n] = s.exists ? s.data().b : {}; passNew(o, TR.boards[n]); trPaint(); }, e => { console.warn('towerboards:', e.code); TR.mon = 0; }));
 }
 function trPaint(){ paintTown(); drawBoards(); topPaint(); champTags(); if ($('tower').classList.contains('on') && !TR.run && (TW.view === 'home' || TW.view === 'rank')) renderTower(); }
 function champTags(){                               // 現任榜首：頭上的稱號換成塔的封號
@@ -6235,6 +6239,7 @@ async function postRun(id){                         // 把這一次寫上金榜�
     if (o && (o.r > r || o.r === r && ot <= t)){ store.set(trKey('post'), null); return `你這個月的最佳成績仍是 ${o.r} 題、${mss(ot)}。`; }
     try { s.exists ? await ref.update({['b.' + cell]:val, run:id}) : await ref.set({b:{[cell]:val}, run:id}); } catch (e){ if (n) throw e; continue; }
     store.set(trKey('post'), null); TR.boards[m] = {...(TR.boards[m] || {}), [cell]:val}; trPaint(); if (r >= passN()) cheer({who:wishWho(AUTH.no).name, u:v.u, r}); postPass(v.u, m, val).catch(e => console.warn('towernews:', e.code || e.message)); const ps = r >= passN() ? '恭喜過塔，廣場公告區已經公告！' : `答對 ${passN()} 題以上就算過塔。`; const k = boardOf(v.u, m).findIndex(x => x.no === AUTH.no) + 1;
+    if (monShow() !== m) return `${k === 1 ? '🏆 你暫時是' : `目前是第 ${k} 名，`}${monText(m)}${k === 1 ? '的第一名！' : '還在進行。'}${monText(monNext(m))} 1 日換榜，榜首的稱號「${honor(v.u)}」會展示一整個月。${ps}`;
     return k === 1 ? `🏆 你是 ${monText(m)}的榜首，獲得稱號「${honor(v.u)}」！${ps}` : `登上 ${monText(m)}金榜第 ${k} 名！${ps}`;
   }
 }
@@ -6246,17 +6251,17 @@ function renderResult(){
   B.scrollTop = 0; $('tback').onclick = towerHome; $('thall').onclick = () => { const u = R.u; towerHome(); toHall(u); }; if ($('tagain')) $('tagain').onclick = () => { TW.view = 'home'; trialGo(R.u); };
   if (R.a) lazyRows(B, qs, true);
 }
-const rankRow = (x, i, n) => { const w = wishWho(x.no); return `<div class="rank${x.no === AUTH.no ? ' me' : ''}"><span class="rn">${i + 1}</span><span>${esc(w.name)} <small style="color:var(--muted)">${i ? esc(w.title) : '「' + n + '」'}</small></span><span class="rp">${x.r} 題<small>${mss(x.t)}</small></span></div>`; };
+const rankRow = (x, i, n) => { const w = wishWho(x.no); return `<div class="rank${x.no === AUTH.no ? ' me' : ''}"><span class="rn">${i + 1}</span><span>${esc(w.name)} <small style="color:var(--muted)">${i || !n ? esc(w.title) : '「' + n + '」'}</small></span><span class="rp">${x.r} 題<small>${mss(x.t)}</small></span></div>`; };
 function renderUnit(u){                             // 一座塔：限時挑戰＋本月金榜＋不限時練習
-  const B = $('tbody'), C = trCfg(), boss = towerBoss(), qs = floorQs(u), n = Math.min(C.n, qs.filter(q => q.open !== false).length), used = usedToday(u), left = Math.max(0, C.daily - used), L = boardOf(u), P = boardOf(u, monPrev(monNow()))[0], me = L.findIndex(x => x.no === AUTH.no);
+  const B = $('tbody'), C = trCfg(), boss = towerBoss(), qs = floorQs(u), n = Math.min(C.n, qs.filter(q => q.open !== false).length), used = usedToday(u), left = Math.max(0, C.daily - used), S = monShow(), now = monNow(), L = boardOf(u), P = S === now ? [] : boardOf(u, now), pm = P.findIndex(x => x.no === AUTH.no), me = L.findIndex(x => x.no === AUTH.no);
   const done = qs.filter(q => TW.att.has(q.id)).length, right = qs.filter(q => TW.ok.has(q.id)).length;
   $('ttitle').textContent = '物理挑戰塔・' + unitName(u);
   let h = '<div class="tbox"><b>限時挑戰</b>';
-  if (trOpen()) h += `<p>隨機 ${n} 題，限時 ${C.min} 分鐘，每人每天 ${C.daily} 次。答對題數多的在前，題數相同比時間；取本月最好的一次。</p><div class="tbtns">` +
+  if (trOpen()) h += `<p>隨機 ${n} 題，限時 ${C.min} 分鐘，每人每天 ${C.daily} 次。答對題數多的在前，題數相同比時間；取當月最好的一次。</p><div class="tbtns">` +
     (boss || left ? `<button class="btn gold" id="tgo"${TR.busy ? ' disabled' : ''}>${TR.busy ? '出題中…' : boss ? '試做一回（不列入金榜）' : `開始挑戰（今天還有 ${left} 次）`}</button>` : '<button class="btn" disabled>今天的次數用完了，明天再來</button>') + '</div>';
   else h += `<p>${trWait()}</p>`;
   h += '</div>';
-  if (trOpen()) h += `<div class="tarea">${monText(monNow())}金榜<small>每月 1 日重新開始・榜首稱號「${honor(u)}」</small></div>` + (L.length ? L.slice(0, 10).map((x, i) => rankRow(x, i, honor(u))).join('') + (me > 9 ? rankRow(L[me], me, '') : '') : '<div class="msg" style="padding:12px 8px">這個月還沒有人登榜，第一個挑戰的就是榜首。</div>') + glowRow(L[0]) + (P ? `<div class="tme" style="margin-top:8px">${monText(monPrev(monNow()))}榜首：<b>${esc(wishWho(P.no).name)}</b>，${P.r} 題、${mss(P.t)}</div>` : '');
+  if (trOpen()) h += `<div class="tarea">${monText(S)}金榜<small>${S === now ? `進行中・月底結算後再展示整個 ${monText(monNext(now))}` : `展示到 ${monText(now)}底，${monText(monNext(now))} 1 日換榜`}・榜首稱號「${honor(u)}」</small></div>` + (L.length ? L.slice(0, 10).map((x, i) => rankRow(x, i, honor(u))).join('') + (me > 9 ? rankRow(L[me], me, '') : '') : '<div class="msg" style="padding:12px 8px">' + (S === now ? '這個月還沒有人登榜，第一個挑戰的就是榜首。' : `${monText(S)}這座塔沒有人登榜，榜首從缺。`) + '</div>') + glowRow(L[0]) + (S === now ? '' : `<div class="tarea">${monText(now)}進行中<small>${monText(monNext(now))} 1 日結算上榜</small></div>` + (P.length ? P.slice(0, 5).map((x, i) => rankRow(x, i, '')).join('') + (pm > 4 ? rankRow(P[pm], pm, '') : '') : '<div class="msg" style="padding:12px 8px">這個月還沒有人挑戰。</div>'));
   h += '<div class="tarea">不限時練習<small>每題只能答一次，答完就看得到詳解</small></div><div class="floor"><div class="fm">' + (boss ? `題庫 ${qs.length} 題<br><small>學生可練 ${qs.filter(q => q.open).length} 題</small>` : `答對 ${right}・作答 ${done}／共 ${qs.length} 題<div class="bar"><i style="width:${qs.length ? right/qs.length*100 : 0}%"></i></div>`) + '</div>' +
     (boss ? '<button class="btn gold" id="tbr">看題目</button>' : (done < qs.length ? '<button class="btn" id="tpr">練習</button>' : '') + (done ? '<button class="btn" id="trv">複習</button>' : '')) + '</div>';
   B.innerHTML = h; const on = (k, f) => { if ($(k)) $(k).onclick = f; };
@@ -6421,13 +6426,13 @@ function renderTower(){
   if (TW.unit) return renderUnit(TW.unit);
   const boss = towerBoss(), n = TW.qs.length, open = TW.qs.filter(q => q.open).length;
   let h = boss ? bossBar() + trBossBar() + `<div class="tme">題庫共 <b>${n}</b> 題，學生練得到 <b>${open}</b> 題（自製與改編）。出版社原題只有您看得到。</div>`
-    : n ? `<div class="tme">一個單元一座塔。${trOpen() ? `限時挑戰：隨機 ${trCfg().n} 題、${trCfg().min} 分鐘，每座塔每天 ${trCfg().daily} 次，每月重新排名。` : ''}題庫目前開放 ${n} 題。</div>` : '<div class="msg">題庫還在整理，很快就會開放。</div>';
+    : n ? `<div class="tme">一個單元一座塔。${trOpen() ? `限時挑戰：隨機 ${trCfg().n} 題、${trCfg().min} 分鐘，每座塔每天 ${trCfg().daily} 次，每月排名一次，金榜展示整個下個月。` : ''}題庫目前開放 ${n} 題。</div>` : '<div class="msg">題庫還在整理，很快就會開放。</div>';
   for (const [area] of CK.areas){
     const us = [...CKU.values()].filter(u => u.area === area && floorQs(u.id).length); if (!us.length) continue;
     h += `<div class="tarea">${esc(area)}</div>`;
     for (const u of us){
       const c = boardOf(u.id)[0];
-      h += `<div class="floor"><div class="fm">${esc(u.name)}<br><small>${c ? `榜首 ${esc(wishWho(c.no).name)}・${c.r} 題` : trOpen() ? '虛位以待' : floorQs(u.id).length + ' 題'}</small></div>${TOWN.pt[u.id] ? `<button class="btn" data-go="${u.id}">走到塔前</button>` : ''}<button class="btn gold" data-un="${u.id}">進塔</button></div>`;
+      h += `<div class="floor"><div class="fm">${esc(u.name)}<br><small>${c ? `榜首 ${esc(wishWho(c.no).name)}・${c.r} 題` : trOpen() ? monShow() === monNow() ? '虛位以待' : '榜首從缺' : floorQs(u.id).length + ' 題'}</small></div>${TOWN.pt[u.id] ? `<button class="btn" data-go="${u.id}">走到塔前</button>` : ''}<button class="btn gold" data-un="${u.id}">進塔</button></div>`;
     }
   }
   B.innerHTML = h; wireBoss();
@@ -6515,7 +6520,7 @@ function renderReview(){
 }
 function renderRank(){
   const B = $('tbody');
-  let h = `<div class="tarea">${monText(monNow())}各塔榜首</div>` + (trOpen() ? TOWN.units.map(u => { const c = boardOf(u)[0], w = c && wishWho(c.no); return `<div class="rank${c && c.no === AUTH.no ? ' me' : ''}"><span>${esc(unitName(u))}<br><small style="color:var(--muted)">「${honor(u)}」</small></span><span class="rp">${c ? `${esc(w.name)}・${c.r} 題<small>${mss(c.t)}</small>` : '<small>虛位以待</small>'}</span></div>`; }).join('') : `<div class="msg">${trWait()}</div>`);
+  let h = `<div class="tarea">${monText(monShow())}各塔榜首<small>${monShow() === monNow() ? '進行中' : `展示到 ${monText(monNow())}底`}</small></div>` + (trOpen() ? TOWN.units.map(u => { const c = boardOf(u)[0], w = c && wishWho(c.no); return `<div class="rank${c && c.no === AUTH.no ? ' me' : ''}"><span>${esc(unitName(u))}<br><small style="color:var(--muted)">「${honor(u)}」</small></span><span class="rp">${c ? `${esc(w.name)}・${c.r} 題<small>${mss(c.t)}</small>` : `<small>${monShow() === monNow() ? '虛位以待' : '從缺'}</small>`}${monShow() === monNow() ? '' : (p => p ? `<small style="display:block;text-align:right">${monText(monNow())}目前 ${esc(wishWho(p.no).name)} ${p.r} 題</small>` : '')(boardOf(u, monNow())[0])}</span></div>`; }).join('') : `<div class="msg">${trWait()}</div>`);
   B.innerHTML = h;
 }
 // ----- 掌門：看全部題目、更新題庫 -----
@@ -8653,17 +8658,17 @@ function updateGlow(t){
 }
 GLOW.c2 = new THREE.Color(); GLOW.gold = new THREE.Color('#ffc83c');
 function paintTown(){                                // 各塔門前的金榜和入口總榜
-  const m = monNow(), on = towerOn() && trOpen(), text = (g, s, x, y, max) => { let t = String(s); while (g.measureText(t).width > max && t.length > 1) t = t.slice(0, -1); g.fillText(t, x, y); };
+  const m = monShow(), now = monNow(), on = towerOn() && trOpen(), text = (g, s, x, y, max) => { let t = String(s); while (g.measureText(t).width > max && t.length > 1) t = t.slice(0, -1); g.fillText(t, x, y); };
   for (const u of TOWN.units){
-    const T = TOWN.t[u], c = T.b.c, g = c.getContext('2d'), L = on ? boardOf(u).slice(0, 3) : [], P = on && boardOf(u, monPrev(m))[0], sig = JSON.stringify([m, on, L.map(x => [x.no, x.r, x.t, wishWho(x.no).name]), P && P.no]); if (T.sig === sig && !paintTown.all) continue; T.sig = sig;
+    const T = TOWN.t[u], c = T.b.c, g = c.getContext('2d'), L = on ? boardOf(u).slice(0, 3) : [], P = on && m !== now && boardOf(u, now)[0], sig = JSON.stringify([m, now, on, L.map(x => [x.no, x.r, x.t, wishWho(x.no).name]), P && P.no]); if (T.sig === sig && !paintTown.all) continue; T.sig = sig;
     g.fillStyle = '#241a3a'; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#e2b552'; g.lineWidth = 6; g.strokeRect(3, 3, c.width - 6, c.height - 6); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#ffd56a'; g.font = `bold 32px ${KAI}`; text(g, `${m % 100} 月金榜`, c.width/2, 34, 340);
-    if (!L.length){ g.fillStyle = '#e0d4f4'; g.font = `24px ${KAI}`; g.fillText(!towerOn() ? '師生登入後挑戰' : on ? '還沒有人登榜' : '限時挑戰準備中', c.width/2, 112); }
+    if (!L.length){ g.fillStyle = '#e0d4f4'; g.font = `24px ${KAI}`; g.fillText(!towerOn() ? '師生登入後挑戰' : on ? m === now ? '還沒有人登榜' : '榜首從缺' : '限時挑戰準備中', c.width/2, 112); }
     else L.forEach((x, i) => { const y = 82 + i*40; g.textAlign = 'left'; g.fillStyle = i ? '#f3ead8' : '#ffd56a'; g.font = `bold 27px ${KAI}`; g.fillText(i + 1, 20, y); text(g, wishWho(x.no).name, 48, y, 130); g.textAlign = 'right'; g.fillText(x.r + ' 題', 268, y); g.font = `20px ${KAI}`; g.fillText(mss(x.t).replace(' 分 ', ':').replace(' 秒', ''), 366, y); });
-    g.textAlign = 'center'; g.fillStyle = '#ffb347'; g.font = `22px ${KAI}`; g.fillText(P ? `上月榜首 ${wishWho(P.no).name}` : `榜首稱號「${honor(u)}」`, c.width/2, 220); T.b.t.needsUpdate = true;
+    g.textAlign = 'center'; g.fillStyle = '#ffb347'; g.font = `22px ${KAI}`; g.fillText(P ? `${now % 100} 月目前第一 ${wishWho(P.no).name}` : `榜首稱號「${honor(u)}」`, c.width/2, 220); T.b.t.needsUpdate = true;
   }
   GLOW.lv = {}; if (on) for (const u of TOWN.units){ const w = boardOf(u)[0]; if (w && w.r) GLOW.lv[u] = glowLv(w.r); } GLOW.on = Object.keys(GLOW.lv).length > 0;
   const c = TOWN.big.c, g = c.getContext('2d'); g.fillStyle = '#2a1840'; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#e2b552'; g.lineWidth = 12; g.strokeRect(6, 6, c.width - 12, c.height - 12); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#ffd56a'; g.font = `bold 50px ${KAI}`; g.fillText(`${m % 100} 月各塔榜首`, c.width/2, 48);
-  TOWN.units.forEach((u, i) => { const x = i < 11 ? 36 : 530, y = 108 + (i % 11)*47, w = on && boardOf(u)[0]; g.textAlign = 'left'; g.fillStyle = lighten(TOWN.t[u].color, 0.55); g.font = `bold 28px ${KAI}`; text(g, unitName(u).replace('光波：', ''), x, y, 210); g.fillStyle = w ? '#ffd56a' : '#a99ac4'; text(g, w ? wishWho(w.no).name : '虛位以待', x + 224, y, 130); if (w){ g.textAlign = 'right'; g.fillText(w.r + ' 題', x + 450, y); } });
+  TOWN.units.forEach((u, i) => { const x = i < 11 ? 36 : 530, y = 108 + (i % 11)*47, w = on && boardOf(u)[0]; g.textAlign = 'left'; g.fillStyle = lighten(TOWN.t[u].color, 0.55); g.font = `bold 28px ${KAI}`; text(g, unitName(u).replace('光波：', ''), x, y, 210); g.fillStyle = w ? '#ffd56a' : '#a99ac4'; text(g, w ? wishWho(w.no).name : on && m !== now ? '從缺' : '虛位以待', x + 224, y, 130); if (w){ g.textAlign = 'right'; g.fillText(w.r + ' 題', x + 450, y); } });
   TOWN.big.t.needsUpdate = true;
 }
 paintTown();
@@ -9044,11 +9049,11 @@ function updateShow(dt, t){
   });
   S.g.attributes.position.needsUpdate = S.g.attributes.color.needsUpdate = true;
 }
-// ---------- 塔頂的道名：本月過塔的人輪流出現，榜首排第一、帶封號；訪客只看到哪一峰的門人 ----------
+// ---------- 塔頂的道名：展示中那個月過塔的人輪流出現，榜首排第一、帶封號；訪客只看到哪一峰的門人 ----------
 const TOP = {s:{}, sig:'', list:{}, k:-1};
 function topList(){
   const o = {}; if (AUTH && AUTH.no != null){ if (TR.st === 'ok') for (const u of TOWN.units){ const L = boardOf(u).filter(x => x.r >= passN()); if (L.length) o[u] = L.map((x, i) => [i ? `過塔・${x.r} 題` : honor(u), wishWho(x.no).name, i]); } }
-  else for (const x of PASS.pub || []) if (Math.floor(dayOf(x.at)/100) === monNow() && TOWN.t[x.u]) o[x.u] = [['本月過塔', peakWho(x.g), 1]];
+  else { const mo = x => Math.floor(dayOf(x.at)/100), A = PASS.pub || [], p = monPrev(monNow()), S = A.some(x => mo(x) === p) ? p : monNow(); for (const x of A) if (mo(x) === S && TOWN.t[x.u]) o[x.u] = [[monText(S) + '過塔', peakWho(x.g), 1]]; }
   return o;
 }
 function topPaint(){ TOP.list = topList(); TOP.k = -1; for (const u of TOWN.units) if (TOP.s[u] && !TOP.list[u]) TOP.s[u].visible = false; }
@@ -9063,6 +9068,8 @@ function topNames(t){
   }
 }
 topPaint();
+// 半夜換月：不用重新整理就換榜
+setInterval(() => { if (TR.st === 'ok' && !TR.run && TR.mon !== monNow()){ watchBoards(); trPaint(); } }, 6e4);
 // 訪客：每分鐘看一次有沒有新的過塔消息
 setInterval(() => { if (!document.hidden && (!AUTH || AUTH.no == null) && PASS.ok) loadPass(); }, 6e4);
 // ===== 順暢：靜止的方塊合併繪製、依裝置快慢自動調整畫質 =====
@@ -9229,7 +9236,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'8150193339', at:0};
+const VER = {id:'89b21497c7', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
@@ -9266,7 +9273,7 @@ function tourAreas(){                                      // 內容從場景和
         ['高中數學鎮', [['高中數學鎮', TOWN_ABOUT.m, goGate('高中數學鎮')], ...sect('m')]],
         ['資優物理鎮', [['資優物理鎮', TOWN_ABOUT.g, goGate('資優物理鎮')], ...sect('g')]],
         ['大學普物鎮', [['大學普物鎮', TOWN_ABOUT.v, goGate('大學普物鎮')], ...sect('v')]],
-        ['練習和模擬', [['模擬大樓', '在物理研究院裡，學長做的模擬，依基礎物理和選修物理分樓層。', goInst('模擬大樓')], ['物理挑戰塔', `浮在滄海上空，一個單元一座塔，共 ${TOWN.units.length} 座。沿著東大路往海邊走，有登天梯可以上去，也可以搭傳送門。隨機出題、限時作答，每月重新排名，榜首有稱號；也可以不限時練習。要用學校帳號登入。`, goGate('物理挑戰塔')], ['週測塔', '看二升三黃金週測的日期和科目，從這裡開始作答。', goGate('週測塔')]]]]},
+        ['練習和模擬', [['模擬大樓', '在物理研究院裡，學長做的模擬，依基礎物理和選修物理分樓層。', goInst('模擬大樓')], ['物理挑戰塔', `浮在滄海上空，一個單元一座塔，共 ${TOWN.units.length} 座。沿著東大路往海邊走，有登天梯可以上去，也可以搭傳送門。隨機出題、限時作答，每月排名一次，金榜和榜首稱號展示整個下個月；也可以不限時練習。要用學校帳號登入。`, goGate('物理挑戰塔')], ['週測塔', '看二升三黃金週測的日期和科目，從這裡開始作答。', goGate('週測塔')]]]]},
     {id:'sci', n:'科普知識', lv:'不用先學過物理', c:'#23708a', d:'和科學家聊天，參觀諾貝爾獎殿堂、晶圓廠和各種科學設備。', first:['從「科學城」開始', goGate('科學城')],
       how:'遇到科學家，' + talkKey() + '聊天；看到導覽牌，' + useKey() + '看說明。',
       secs:[['可以去的地方', [['科學城', `${SCI.length} 位科學家住在這裡，從亞里斯多德到霍金，家門口有個人介紹。他們也會沿著大路走到各個小鎮，路上遇到都可以聊天。`, goGate('科學城')],
