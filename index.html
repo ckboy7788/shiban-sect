@@ -6079,8 +6079,8 @@ function boardOf(u, m = monNow()){                  // 題數多的在前，同�
 }
 // ---------- 過塔公告：答對六成以上算過塔，自動出現在廣場的公告區。登入的師生看得到名字；訪客讀 towernews，裡面只有塔名、題數和時間，不含編號與姓名 ----------
 const passN = () => Math.ceil(trCfg().n*0.6 - 1e-6), PASS = {pub:null};
-// 公開版只寫哪一峰（老師 2026-12-29）：名冊編號 1～99 十方躍龍、101～199 三才天機；其他身分人數太少，寫了等於指名，仍寫「一位門人」
-const PEAK = ['', '十方躍龍', '三才天機'], peakNo = no => no > 0 && no < 100 ? 1 : no > 100 && no < 200 ? 2 : 0, peakWho = g => PEAK[g] ? PEAK[g] + '峰門人' : '一位門人';
+// 公開版只寫哪一峰（老師 2026-12-29）：名冊編號 1～99 十方躍龍、101～199 三才天機、201～207 傳功長老、208 掃地僧、209 研究院院長、301 起三八學長
+const PEAK = ['一位門人', '十方躍龍峰門人', '三才天機峰門人', '三八學長', '傳功長老', '掃地僧', '研究院院長'], peakNo = no => no > 0 && no < 100 ? 1 : no > 100 && no < 200 ? 2 : no > 300 && no < 400 ? 3 : no > 200 && no < 208 ? 4 : no === 208 ? 5 : no === 209 ? 6 : 0, peakWho = g => PEAK[g] || PEAK[0];
 const passDay = ms => { const d = tpe(ms); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
 function passList(){                                // 最近 30 天過塔的消息，新的在前
   const now = Date.now(), L = [];
@@ -6091,7 +6091,7 @@ function passList(){                                // 最近 30 天過塔的消
 const passText = x => `${x.who}通過「${unitName(x.u)}」塔${x.r >= trCfg().n ? '，全對！' : ''}`;
 function passHtml(){
   const L = passList().slice(0, 20), guest = !AUTH || AUTH.no == null;
-  return `<h3>過塔公告</h3>` + (L.map(x => `<article><small>${passDay(x.at)}</small><h4>${esc(passText(x))}</h4><p>答對 ${x.r} 題，塔亮 ${glowLv(x.r)} 層</p></article>`).join('') || `<p>${guest ? PASS.ok ? '最近 30 天還沒有人過塔。' : '門人登入後，可以在這裡看到誰過塔。' : TR.st === 'ok' ? '最近 30 天還沒有人過塔。' : '限時挑戰還在準備中。'}</p>`) + `<p><small>物理挑戰塔一次答對六成（${trCfg().n} 題中 ${passN()} 題）以上就算過塔，會自動公告。${guest ? '這裡只寫哪一峰，名字要門人登入後才看得到。' : '同一座塔每個月只公告個人最好的一次。'}</small></p>`;
+  return `<h3>過塔公告</h3>` + (L.map(x => `<article><small>${passDay(x.at)}</small><h4>${esc(passText(x))}</h4><p>答對 ${x.r} 題，塔亮 ${glowLv(x.r)} 層</p></article>`).join('') || `<p>${guest ? PASS.ok ? '最近 30 天還沒有人過塔。' : '門人登入後，可以在這裡看到誰過塔。' : TR.st === 'ok' ? '最近 30 天還沒有人過塔。' : '限時挑戰還在準備中。'}</p>`) + `<p><small>物理挑戰塔一次答對六成（${trCfg().n} 題中 ${passN()} 題）以上就算過塔，會自動公告。${guest ? '這裡只寫哪一峰或稱號，名字要門人登入後才看得到。' : '同一座塔每個月只公告個人最好的一次。'}</small></p>`;
 }
 async function loadPass(){                          // 訪客用：這個月和上個月，不用登入
   const first = !PASS.pub;
@@ -9229,7 +9229,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'a6bf0baf9c', at:0};
+const VER = {id:'8150193339', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
