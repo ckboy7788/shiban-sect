@@ -5975,7 +5975,7 @@ $('lreset').onclick = () => {
 // ===== 物理挑戰塔：一個單元一座塔，限時隨機出題；成績由 firestore.rules 對答案表核算 =====
 // towercfg/main 規則設定、towerkeys/{單元} 答案表（只有掌門讀得到）、towerruns 每一次挑戰、towernow 正在進行的一次、towerseen 交過卷的題目、towerboards/{年月} 每月金榜
 const TR = {cfg:null, st:'', boards:{}, unsub:null, mon:0, runs:[], seen:new Set(), run:null, res:null, off:0, loading:null, busy:false, keyMsg:'', sure:false};
-const TR_DEF = {daily:3, n:20, min:30}, TR_GRACE = 80;                 // 時間到後還能補送的秒數（規則是 90 秒）
+const TR_DEF = {daily:3, n:20, min:15, v:2}, TR_GRACE = 80;                 // 時間到後還能補送的秒數（規則是 90 秒）
 const HONOR = {me:'毫釐仙尊', x1:'疾行仙尊', x2:'飛星仙尊', tq:'不動仙尊', nt:'御力仙尊', pd:'迴環仙尊', gr:'攬月仙尊', mo:'旋身仙尊', en:'聚能仙尊', co:'破空仙尊', he:'炎陽仙尊', ro:'弦音仙尊', wa:'凌波仙尊', so:'天籟仙尊', op:'鏡花仙尊', in:'虹彩仙尊', el:'引雷仙尊', ma:'磁極仙尊', em:'感應仙尊', ci:'通脈仙尊', qu:'光子仙尊', at:'原初仙尊'};
 const honor = u => HONOR[u] || unitName(u) + '仙尊';
 const tpe = (ms = Date.now()) => new Date(ms + 8*3600e3), dayOf = ms => { const d = tpe(ms); return d.getUTCFullYear()*10000 + (d.getUTCMonth() + 1)*100 + d.getUTCDate(); };
@@ -6152,7 +6152,8 @@ async function syncKeys(){                          // 題庫有更新，就重�
   if (!towerBoss() || TR.keying) return; TR.keying = true; const db = AUTH.db;
   try {
     const [c, l] = await Promise.all([db.collection('towercfg').doc('main').get(), db.collection('banklist').doc('open').get()]); if (!l.exists) return;
-    const v = l.data().at ? l.data().at.toMillis() : 1, cfg = c.exists ? c.data() : {}; if (cfg.kv === v) return;
+    const v = l.data().at ? l.data().at.toMillis() : 1, cfg = c.exists ? c.data() : {}; if (c.exists && !cfg.v){ if (cfg.min === 30) cfg.min = 15; cfg.v = 2; await db.collection('towercfg').doc('main').set({min:cfg.min, v:2}, {merge:true}); TR.cfg = cfg; trPaint(); }      // 老師 2026-12-29：20 題改 15 分鐘
+    if (cfg.kv === v) return;
     TR.keyMsg = '正在整理各塔的答案表，請稍候…'; const rows = JSON.parse(l.data().j), K = {}; const A = await db.collection('answers').where('open', '==', true).get();
     A.forEach(d => { const r = rows[d.id]; if (r && r[1] !== 'other' && d.data().a) (K[r[0]] = K[r[0]] || {})[d.id] = d.data().a; });
     const b = db.batch(); for (const u of new Set([...TOWN.units, ...Object.keys(K)])) b.set(db.collection('towerkeys').doc(u), {k:K[u] || {}}); b.set(db.collection('towercfg').doc('main'), {...TR_DEF, ...cfg, kv:v}); await b.commit();
@@ -8560,7 +8561,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'ab0ad5b6f6', at:0};
+const VER = {id:'71862fdf99', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
