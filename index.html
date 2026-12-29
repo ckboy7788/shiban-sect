@@ -6092,16 +6092,18 @@ function passHtml(){
   return `<h3>過塔公告</h3>` + (L.map(x => `<article><small>${passDay(x.at)}</small><h4>${esc(passText(x))}</h4><p>答對 ${x.r} 題，塔亮 ${glowLv(x.r)} 層</p></article>`).join('') || `<p>${guest ? PASS.ok ? '最近 30 天還沒有人過塔。' : '門人登入後，可以在這裡看到誰過塔。' : TR.st === 'ok' ? '最近 30 天還沒有人過塔。' : '限時挑戰還在準備中。'}</p>`) + `<p><small>物理挑戰塔一次答對六成（${trCfg().n} 題中 ${passN()} 題）以上就算過塔，會自動公告。${guest ? '名字要門人登入後才看得到。' : '同一座塔每個月只公告個人最好的一次。'}</small></p>`;
 }
 async function loadPass(){                          // 訪客用：這個月和上個月，不用登入
+  const first = !PASS.pub;
   const get = m => fetch(BOARD_URL.replace('board/public', 'towernews/' + m)).then(r => (PASS.ok = PASS.ok || r.ok || r.status === 404, r.ok ? r.json() : {})).catch(() => ({}));
   const D = await Promise.all([monNow(), monPrev(monNow())].map(get));
-  PASS.pub = D.flatMap(d => { const b = d.fields && d.fields.b && d.fields.b.mapValue.fields || {}; return Object.entries(b).map(([u, v]) => { const f = v.mapValue.fields; return {u, r:+f.r.integerValue, at:Date.parse(f.e.timestampValue)}; }); }); drawBoards();
+  PASS.pub = D.flatMap(d => { const b = d.fields && d.fields.b && d.fields.b.mapValue.fields || {}; return Object.entries(b).map(([u, v]) => { const f = v.mapValue.fields; return {u, r:+f.r.integerValue, at:Date.parse(f.e.timestampValue)}; }); }); drawBoards(); topPaint();
+  for (const x of PASS.pub){ const k = x.u + x.at; if (SHOW.seen.has(k)) continue; SHOW.seen.add(k); if (!first && Date.now() - x.at < 6e5) cheer({who:'一位門人', u:x.u, r:x.r}); }
 }
 async function postPass(u, m, val){                 // 給訪客看的版本：不寫編號
   if (val.r < passN()) return; const ref = AUTH.db.collection('towernews').doc(String(m)), v = {r:val.r, e:val.e}, s = await ref.get({source:'server'});
   s.exists ? await ref.update({['b.' + u]:v, u}) : await ref.set({b:{[u]:v}, u});
 }
 function passNew(old, b){                           // 在線上時有人剛過塔：跳一句通知
-  if (!old || TR.run) return; for (const [k, v] of Object.entries(b)){ const [u, no] = k.split('_'), o = old[k]; if (!+no || +no === AUTH.no || v.r < passN() || o && o.e.toMillis() === v.e.toMillis() || Date.now() - v.e.toMillis() > 6e5) continue; toast(`過塔公告：${wishWho(+no).name}通過「${unitName(u)}」塔，答對 ${v.r} 題！`, 6000); }
+  if (!old || TR.run) return; for (const [k, v] of Object.entries(b)){ const [u, no] = k.split('_'), o = old[k]; if (!+no || +no === AUTH.no || v.r < passN() || o && o.e.toMillis() === v.e.toMillis() || Date.now() - v.e.toMillis() > 6e5) continue; cheer({who:wishWho(+no).name, u, r:v.r}); }
 }
 const trOpen = () => TR.st === 'ok';
 function watchBoards(){
@@ -6110,7 +6112,7 @@ function watchBoards(){
   TR.unsub = db.doc(String(m)).onSnapshot(s => { const o = TR.boards[m]; TR.boards[m] = s.exists ? s.data().b : {}; passNew(o, TR.boards[m]); trPaint(); }, e => { console.warn('towerboards:', e.code); TR.mon = 0; });
   db.doc(String(monPrev(m))).get().then(s => { TR.boards[monPrev(m)] = s.exists ? s.data().b : {}; trPaint(); }, () => {});
 }
-function trPaint(){ paintTown(); drawBoards(); champTags(); if ($('tower').classList.contains('on') && !TR.run && (TW.view === 'home' || TW.view === 'rank')) renderTower(); }
+function trPaint(){ paintTown(); drawBoards(); topPaint(); champTags(); if ($('tower').classList.contains('on') && !TR.run && (TW.view === 'home' || TW.view === 'rank')) renderTower(); }
 function champTags(){                               // 現任榜首：頭上的稱號換成塔的封號
   const mine = new Map(); for (const u of TOWN.units){ const c = boardOf(u)[0]; if (c) mine.set(c.no, [...(mine.get(c.no) || []), u]); }
   for (const p of people){
@@ -6229,7 +6231,7 @@ async function postRun(id){                         // 把這一次寫上金榜�
     const s = await ref.get({source:'server'}), o = s.exists && s.data().b[cell], ot = o && o.e.toMillis() - o.s.toMillis();
     if (o && (o.r > r || o.r === r && ot <= t)){ store.set(trKey('post'), null); return `你這個月的最佳成績仍是 ${o.r} 題、${mss(ot)}。`; }
     try { s.exists ? await ref.update({['b.' + cell]:val, run:id}) : await ref.set({b:{[cell]:val}, run:id}); } catch (e){ if (n) throw e; continue; }
-    store.set(trKey('post'), null); TR.boards[m] = {...(TR.boards[m] || {}), [cell]:val}; trPaint(); postPass(v.u, m, val).catch(e => console.warn('towernews:', e.code || e.message)); const ps = r >= passN() ? '恭喜過塔，廣場公告區已經公告！' : `答對 ${passN()} 題以上就算過塔。`; const k = boardOf(v.u, m).findIndex(x => x.no === AUTH.no) + 1;
+    store.set(trKey('post'), null); TR.boards[m] = {...(TR.boards[m] || {}), [cell]:val}; trPaint(); if (r >= passN()) cheer({who:wishWho(AUTH.no).name, u:v.u, r}); postPass(v.u, m, val).catch(e => console.warn('towernews:', e.code || e.message)); const ps = r >= passN() ? '恭喜過塔，廣場公告區已經公告！' : `答對 ${passN()} 題以上就算過塔。`; const k = boardOf(v.u, m).findIndex(x => x.no === AUTH.no) + 1;
     return k === 1 ? `🏆 你是 ${monText(m)}的榜首，獲得稱號「${honor(v.u)}」！${ps}` : `登上 ${monText(m)}金榜第 ${k} 名！${ps}`;
   }
 }
@@ -6262,9 +6264,9 @@ const trWait = () => TR.st === 'err' ? '挑戰賽暫時連不上，請檢查網�
 // ----- 掌門：規則設定、答案表 -----
 function trBossBar(){
   const C = trCfg(), sel = (k, a, t) => `<label>${t}<select data-cf="${k}">${a.map(v => `<option${v === C[k] ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`;
-  return `<div class="tbox"><b>限時挑戰設定</b><p>${trOpen() ? '改了馬上生效。' : trWait()}${TR.keyMsg && trOpen() ? ' ' + TR.keyMsg : ''}</p>` + (trOpen() ? `<div class="tset">${sel('daily', [1, 2, 3, 4, 5, 10], '每塔每天次數')}${sel('n', [5, 10, 15, 20, 25, 30], '一次題數')}${sel('min', [10, 15, 20, 25, 30, 40, 50, 60], '限時（分鐘）')}</div>` : '') + '</div>';
+  return `<div class="tbox"><b>限時挑戰設定</b><p>${trOpen() ? '改了馬上生效。' : trWait()}${TR.keyMsg && trOpen() ? ' ' + TR.keyMsg : ''}</p>` + (trOpen() ? `<div class="tset">${sel('daily', [1, 2, 3, 4, 5, 10], '每塔每天次數')}${sel('n', [5, 10, 15, 20, 25, 30], '一次題數')}${sel('min', [10, 15, 20, 25, 30, 40, 50, 60], '限時（分鐘）')}</div><p><button class="btn" id="tshow">試放過塔煙火</button>（只有你看得到）</p>` : '') + '</div>';
 }
-function wireTrBoss(){ document.querySelectorAll('#tbody [data-cf]').forEach(s => s.onchange = async () => { try { await AUTH.db.collection('towercfg').doc('main').set({[s.dataset.cf]:+s.value}, {merge:true}); TR.cfg = {...TR.cfg, [s.dataset.cf]:+s.value}; toast('設定已更新'); } catch (e){ toast('設定沒有存成：' + esc(e.code || e.message)); } renderTower(); }); }
+function wireTrBoss(){ if ($('tshow')) $('tshow').onclick = () => { $('tclose').click(); cheer({who:wishWho(AUTH.no).name, u:TOWN.units[0], r:trCfg().n}); }; document.querySelectorAll('#tbody [data-cf]').forEach(s => s.onchange = async () => { try { await AUTH.db.collection('towercfg').doc('main').set({[s.dataset.cf]:+s.value}, {merge:true}); TR.cfg = {...TR.cfg, [s.dataset.cf]:+s.value}; toast('設定已更新'); } catch (e){ toast('設定沒有存成：' + esc(e.code || e.message)); } renderTower(); }); }
 async function syncKeys(){                          // 題庫有更新，就重建各塔的答案表（規則靠它核對成績）
   if (!towerBoss() || TR.keying) return; TR.keying = true; const db = AUTH.db;
   try {
@@ -8999,6 +9001,67 @@ function updateFest(dt, t){
     for (let i = 0; i < f.NP; i++){ const k = (n*f.NP + i)*3, tw = fade*(u > 0.55 && (i + (t*12 | 0))%3 === 0 ? 0.3 : 1); f.pos[k] = e.o.x + e.dir[i*3]*ex; f.pos[k + 1] = e.o.y + e.dir[i*3 + 1]*ex - 14*u*u; f.pos[k + 2] = e.o.z + e.dir[i*3 + 2]*ex; f.col[k] = e.c.r*tw; f.col[k + 1] = e.c.g*tw; f.col[k + 2] = e.c.b*tw; } });
   f.g.attributes.position.needsUpdate = f.g.attributes.color.needsUpdate = true;
 }
+// ===== 有人過塔：全景煙火、天上的賀詞、塔頂的道名（老師 2026-12-29） =====
+// 煙火在每個人自己的四周放一圈，不管站在哪裡、往哪邊看都看得到。人在屋裡、正在看塔的面板時先等著，出來再放。
+const SHOW = {q:[], on:null, wait:0, phone:matchMedia('(pointer:coarse)').matches, still:matchMedia('(prefers-reduced-motion:reduce)').matches, seen:new Set()};
+{
+  const NB = SHOW.phone ? 15 : 28, NP = SHOW.phone ? 90 : 170, n = NB*NP, pos = new Float32Array(n*3).fill(-9999), col = new Float32Array(n*3), g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({map:glowTex, size:SHOW.phone ? 9 : 7.5, vertexColors:true, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, fog:false})); m.frustumCulled = false; m.visible = false; m.renderOrder = 4; scene.add(m);
+  Object.assign(SHOW, {NB, NP, pos, col, g, m, b:[...Array(NB)].map(() => ({t:-1, dir:new Float32Array(NP*3), o:new THREE.Vector3(), c:new THREE.Color(), c2:new THREE.Color()}))});
+  const s = document.createElement('style'); s.textContent = '#cheer{position:fixed;left:50%;top:max(70px,10%);width:max-content;transform:translate(-50%,-14px);z-index:6;pointer-events:none;text-align:center;opacity:0;transition:opacity .6s,transform .6s;max-width:92vw;padding:14px 30px;border-radius:14px;background:linear-gradient(90deg,transparent,rgba(30,12,8,.72) 14%,rgba(30,12,8,.72) 86%,transparent);color:#ffe39a;text-shadow:0 2px 8px #000}#cheer.on{opacity:1;transform:translate(-50%,0)}#cheer b{display:block;font-size:clamp(22px,4.4vw,46px);line-height:1.3;color:#ffd23c}#cheer span{font-size:clamp(15px,2vw,22px)}';
+  document.head.append(s); const d = document.createElement('div'); d.id = 'cheer'; d.setAttribute('role', 'status'); document.body.append(d);
+}
+const showBusy = () => mode === 'interior' || !!TR.run || $('tower').classList.contains('on') || $('pause').classList.contains('on') || $('gate').classList.contains('on');
+function cheer(x){                                  // x＝{who, u, r}；同時好幾個人過塔就排隊，最多三場
+  if (SHOW.q.length < 3) SHOW.q.push({...x, at:Date.now()});
+}
+function showBurst(b, i){                           // 方位平均分成一圈，遠近高低錯開
+  const S = SHOW, a = (i*0.382 + S.on.t*0.05 + rand(-0.03, 0.03))*Math.PI*2, R = rand(120, 215), C = camera.position; b.t = 0; b.life = rand(2.5, 3.4); b.up = 0.8;
+  b.o.set(C.x + Math.sin(a)*R, Math.max(C.y, GY + 8) + rand(20, 76), C.z + Math.cos(a)*R); const h = pick([0, 0.03, 0.12, 0.14, 0.33, 0.52, 0.6, 0.82, 0.9]); b.c.setHSL(h, 1, 0.62); b.c2.setHSL((h + pick([0, 0.08, 0.5])) % 1, 1, 0.72);
+  const kind = Math.random(), Q = rand(42, 74), f = rand(0, 6.28);
+  for (let k = 0; k < S.NP; k++){ const p = Math.random()*6.283, u = kind < 0.2 ? rand(-0.06, 0.06) : rand(-1, 1), s = Math.sqrt(1 - u*u), r = Q*(kind < 0.2 ? 1 : k%3 ? rand(0.9, 1) : rand(0.35, 0.55)), x = Math.cos(p)*s*r, y = Math.sin(p)*s*r, z = u*r; b.dir[k*3] = x*Math.cos(f) + z*Math.sin(f); b.dir[k*3 + 1] = y; b.dir[k*3 + 2] = z*Math.cos(f) - x*Math.sin(f); }
+}
+function updateShow(dt, t){
+  const S = SHOW; topNames(t);
+  if (!S.on){
+    while (S.q.length && Date.now() - S.q[0].at > 9e5) S.q.shift();
+    if (!S.q.length || showBusy()) return;
+    S.on = {...S.q.shift(), t:0, n:0}; const x = S.on; $('cheer').innerHTML = `<b>恭賀 ${esc(x.who)}</b><span>${esc(`通過「${unitName(x.u)}」塔，答對 ${x.r} 題`)}</span>`; $('cheer').classList.add('on'); S.m.visible = !S.still; S.b.forEach(b => { b.t = -1; }); S.pos.fill(-9999);
+  }
+  const x = S.on; x.t += dt; $('cheer').classList.toggle('on', x.t < 9 && !showBusy()); if (x.t > 21 || S.still && x.t > 9){ S.on = null; S.m.visible = false; $('cheer').classList.remove('on'); return; }
+  if (S.still) return; const gap = 17/(S.NB*4.6);
+  S.b.forEach((b, n) => {
+    if (b.t < 0 && x.t < 17 && x.t > x.n*gap) showBurst(b, x.n++);
+    if (b.t < 0) return; b.t += dt; const o = n*S.NP*3;
+    if (b.t < b.up){ const q = b.t/b.up, y = b.o.y - (1 - q)*(1 - q)*70; for (let k = 0; k < S.NP; k++){ const i = o + k*3, on = k < 9; S.pos[i] = b.o.x; S.pos[i + 1] = on ? y - k*2.1 : -9999; S.pos[i + 2] = b.o.z; const l = on ? 1 - k/9 : 0; S.col[i] = l; S.col[i + 1] = l*0.8; S.col[i + 2] = l*0.45; } return; }      // 升空的尾巴
+    const u = (b.t - b.up)/b.life; if (u >= 1){ b.t = -1; for (let k = 0; k < S.NP; k++) S.pos[o + k*3 + 1] = -9999; return; }
+    const ex = 1 - Math.pow(1 - Math.min(1, u*1.25), 3), fade = 1 - u*u;
+    for (let k = 0; k < S.NP; k++){ const i = o + k*3, tw = fade*(u > 0.5 && (k + (t*12 | 0))%3 === 0 ? 0.25 : 1), c = k%3 ? b.c : b.c2; S.pos[i] = b.o.x + b.dir[k*3]*ex; S.pos[i + 1] = b.o.y + b.dir[k*3 + 1]*ex - 16*u*u; S.pos[i + 2] = b.o.z + b.dir[k*3 + 2]*ex; S.col[i] = c.r*tw; S.col[i + 1] = c.g*tw; S.col[i + 2] = c.b*tw; }
+  });
+  S.g.attributes.position.needsUpdate = S.g.attributes.color.needsUpdate = true;
+}
+// ---------- 塔頂的道名：本月過塔的人輪流出現，榜首排第一、帶封號；訪客只看到「一位門人」 ----------
+const TOP = {s:{}, sig:'', list:{}, k:-1};
+function topList(){
+  const o = {}; if (AUTH && AUTH.no != null){ if (TR.st === 'ok') for (const u of TOWN.units){ const L = boardOf(u).filter(x => x.r >= passN()); if (L.length) o[u] = L.map((x, i) => [i ? `過塔・${x.r} 題` : honor(u), wishWho(x.no).name, i]); } }
+  else for (const x of PASS.pub || []) if (Math.floor(dayOf(x.at)/100) === monNow() && TOWN.t[x.u]) o[x.u] = [['本月過塔', '一位門人', 1]];
+  return o;
+}
+function topPaint(){ TOP.list = topList(); TOP.k = -1; for (const u of TOWN.units) if (TOP.s[u] && !TOP.list[u]) TOP.s[u].visible = false; }
+function topNames(t){
+  const k = Math.floor(t/4), far = Math.hypot(camera.position.x - TOWN.cx, camera.position.z - TOWN.cz) > 480 || mode === 'interior'; if (far !== TOP.far){ TOP.far = far; for (const u in TOP.s) TOP.s[u].visible = !far && !!TOP.list[u]; TOP.k = -1; } if (far || k === TOP.k) return; TOP.k = k;
+  for (const u in TOP.list){
+    const L = TOP.list[u], x = L[k % L.length], sig = x.join(); let s = TOP.s[u];
+    if (!s){ const c = document.createElement('canvas'); c.width = 512; c.height = 200; const tx = new THREE.CanvasTexture(c); s = TOP.s[u] = new THREE.Sprite(new THREE.SpriteMaterial({map:tx, transparent:true, depthWrite:false, fog:false})); s.c = c; s.position.copy(TOWN.t[u].p).setY(TOWN.y + 23.4); s.scale.set(13, 5.08, 1); s.renderOrder = 6; scene.add(s); }
+    s.visible = true; if (s.sig === sig) continue; s.sig = sig; const g = s.c.getContext('2d'); g.clearRect(0, 0, 512, 200); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(20,8,4,.92)';
+    const put = (v, px, y, c) => { do g.font = `bold ${px}px ${KAI}`; while (g.measureText(v).width > 480 && (px -= 4) > 20); g.lineWidth = px/5; g.strokeText(v, 256, y); g.fillStyle = c; g.fillText(v, 256, y); };
+    put(x[0], 46, 38, x[2] ? '#bfe8ff' : '#ffb347'); put(x[1], 104, 128, x[2] ? '#ffffff' : '#ffd23c'); s.material.map.needsUpdate = true;
+  }
+}
+topPaint();
+// 訪客：每分鐘看一次有沒有新的過塔消息
+setInterval(() => { if (!document.hidden && (!AUTH || AUTH.no == null) && PASS.ok) loadPass(); }, 6e4);
 // ===== 順暢：靜止的方塊合併繪製、依裝置快慢自動調整畫質 =====
 // 世界有上萬個方塊，一個一個畫會拖垮電腦。站著不動的方塊依材質和位置合併成大塊；原本的方塊留著（移到相機看不到的圖層），
 // 之後只要有誰移動、換材質、隱藏或被拿掉，就把它從大塊裡抽出來改回自己畫，所以遊戲程式不用知道這件事。
@@ -9163,7 +9226,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'3addd81522', at:0};
+const VER = {id:'78fcea5a77', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
@@ -9274,7 +9337,7 @@ if (API){ pollActivity(); loadSkills(); } else if (WEB) loadSkills();
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const raw = Math.min(clock.getDelta(), 0.3), dt = Math.min(raw, 0.05), t = clock.elapsedTime; player.raw = raw;
-  people.forEach(p => updatePerson(p, dt, t)); updateAreas(t); updateFest(dt, t); updateGlow(t);
+  people.forEach(p => updatePerson(p, dt, t)); updateAreas(t); updateFest(dt, t); updateGlow(t); updateShow(dt, t);
   clouds.forEach(c => { const u = c.userData; u.a += u.sp*dt; c.position.set(Math.sin(u.a)*u.r, u.y, Math.cos(u.a)*u.r); });
   cranes.forEach(c => {
     const u = c.userData; u.a += u.sp*dt*0.5;
