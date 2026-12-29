@@ -6077,14 +6077,40 @@ const trKey = k => 'gewu-trial-' + AUTH.no + '-' + k;
 function boardOf(u, m = monNow()){                  // 題數多的在前，同題數比時間
   return Object.entries(TR.boards[m] || {}).filter(([k]) => k.startsWith(u + '_') && !k.endsWith('_0')).map(([k, v]) => ({no:+k.split('_')[1], r:v.r, t:v.e.toMillis() - v.s.toMillis()})).sort((a, b) => b.r - a.r || a.t - b.t);
 }
+// ---------- 過塔公告：答對六成以上算過塔，自動出現在廣場的公告區。登入的師生看得到名字；訪客讀 towernews，裡面只有塔名、題數和時間，不含編號與姓名 ----------
+const passN = () => Math.ceil(trCfg().n*0.6 - 1e-6), PASS = {pub:null};
+const passDay = ms => { const d = tpe(ms); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+function passList(){                                // 最近 30 天過塔的消息，新的在前
+  const now = Date.now(), L = [];
+  if (AUTH && AUTH.no != null && TR.st === 'ok'){ for (const m of [monNow(), monPrev(monNow())]) for (const [k, v] of Object.entries(TR.boards[m] || {})){ const [u, no] = k.split('_'); if (+no && v.r >= passN()) L.push({u, r:v.r, at:v.e.toMillis(), who:wishWho(+no).name}); } }
+  else for (const x of PASS.pub || []) L.push({...x, who:'一位門人'});
+  return L.filter(x => now - x.at < 30*864e5 && TOWN.units.includes(x.u)).sort((a, b) => b.at - a.at);
+}
+const passText = x => `${x.who}通過「${unitName(x.u)}」塔${x.r >= trCfg().n ? '，全對！' : ''}`;
+function passHtml(){
+  const L = passList().slice(0, 20), guest = !AUTH || AUTH.no == null;
+  return `<h3>過塔公告</h3>` + (L.map(x => `<article><small>${passDay(x.at)}</small><h4>${esc(passText(x))}</h4><p>答對 ${x.r} 題，塔亮 ${glowLv(x.r)} 層</p></article>`).join('') || `<p>${guest ? PASS.ok ? '最近 30 天還沒有人過塔。' : '門人登入後，可以在這裡看到誰過塔。' : TR.st === 'ok' ? '最近 30 天還沒有人過塔。' : '限時挑戰還在準備中。'}</p>`) + `<p><small>物理挑戰塔一次答對六成（${trCfg().n} 題中 ${passN()} 題）以上就算過塔，會自動公告。${guest ? '名字要門人登入後才看得到。' : '同一座塔每個月只公告個人最好的一次。'}</small></p>`;
+}
+async function loadPass(){                          // 訪客用：這個月和上個月，不用登入
+  const get = m => fetch(BOARD_URL.replace('board/public', 'towernews/' + m)).then(r => (PASS.ok = PASS.ok || r.ok || r.status === 404, r.ok ? r.json() : {})).catch(() => ({}));
+  const D = await Promise.all([monNow(), monPrev(monNow())].map(get));
+  PASS.pub = D.flatMap(d => { const b = d.fields && d.fields.b && d.fields.b.mapValue.fields || {}; return Object.entries(b).map(([u, v]) => { const f = v.mapValue.fields; return {u, r:+f.r.integerValue, at:Date.parse(f.e.timestampValue)}; }); }); drawBoards();
+}
+async function postPass(u, m, val){                 // 給訪客看的版本：不寫編號
+  if (val.r < passN()) return; const ref = AUTH.db.collection('towernews').doc(String(m)), v = {r:val.r, e:val.e}, s = await ref.get({source:'server'});
+  s.exists ? await ref.update({['b.' + u]:v, u}) : await ref.set({b:{[u]:v}, u});
+}
+function passNew(old, b){                           // 在線上時有人剛過塔：跳一句通知
+  if (!old || TR.run) return; for (const [k, v] of Object.entries(b)){ const [u, no] = k.split('_'), o = old[k]; if (!+no || +no === AUTH.no || v.r < passN() || o && o.e.toMillis() === v.e.toMillis() || Date.now() - v.e.toMillis() > 6e5) continue; toast(`過塔公告：${wishWho(+no).name}通過「${unitName(u)}」塔，答對 ${v.r} 題！`, 6000); }
+}
 const trOpen = () => TR.st === 'ok';
 function watchBoards(){
   const m = monNow(); if (TR.mon === m) return; TR.mon = m; if (TR.unsub) TR.unsub();
   const db = AUTH.db.collection('towerboards');
-  TR.unsub = db.doc(String(m)).onSnapshot(s => { TR.boards[m] = s.exists ? s.data().b : {}; trPaint(); }, e => { console.warn('towerboards:', e.code); TR.mon = 0; });
+  TR.unsub = db.doc(String(m)).onSnapshot(s => { const o = TR.boards[m]; TR.boards[m] = s.exists ? s.data().b : {}; passNew(o, TR.boards[m]); trPaint(); }, e => { console.warn('towerboards:', e.code); TR.mon = 0; });
   db.doc(String(monPrev(m))).get().then(s => { TR.boards[monPrev(m)] = s.exists ? s.data().b : {}; trPaint(); }, () => {});
 }
-function trPaint(){ paintTown(); champTags(); if ($('tower').classList.contains('on') && !TR.run && (TW.view === 'home' || TW.view === 'rank')) renderTower(); }
+function trPaint(){ paintTown(); drawBoards(); champTags(); if ($('tower').classList.contains('on') && !TR.run && (TW.view === 'home' || TW.view === 'rank')) renderTower(); }
 function champTags(){                               // 現任榜首：頭上的稱號換成塔的封號
   const mine = new Map(); for (const u of TOWN.units){ const c = boardOf(u)[0]; if (c) mine.set(c.no, [...(mine.get(c.no) || []), u]); }
   for (const p of people){
@@ -6203,8 +6229,8 @@ async function postRun(id){                         // 把這一次寫上金榜�
     const s = await ref.get({source:'server'}), o = s.exists && s.data().b[cell], ot = o && o.e.toMillis() - o.s.toMillis();
     if (o && (o.r > r || o.r === r && ot <= t)){ store.set(trKey('post'), null); return `你這個月的最佳成績仍是 ${o.r} 題、${mss(ot)}。`; }
     try { s.exists ? await ref.update({['b.' + cell]:val, run:id}) : await ref.set({b:{[cell]:val}, run:id}); } catch (e){ if (n) throw e; continue; }
-    store.set(trKey('post'), null); TR.boards[m] = {...(TR.boards[m] || {}), [cell]:val}; trPaint(); const k = boardOf(v.u, m).findIndex(x => x.no === AUTH.no) + 1;
-    return k === 1 ? `🏆 你是 ${monText(m)}的榜首，獲得稱號「${honor(v.u)}」！` : `登上 ${monText(m)}金榜第 ${k} 名！`;
+    store.set(trKey('post'), null); TR.boards[m] = {...(TR.boards[m] || {}), [cell]:val}; trPaint(); postPass(v.u, m, val).catch(e => console.warn('towernews:', e.code || e.message)); const ps = r >= passN() ? '恭喜過塔，廣場公告區已經公告！' : `答對 ${passN()} 題以上就算過塔。`; const k = boardOf(v.u, m).findIndex(x => x.no === AUTH.no) + 1;
+    return k === 1 ? `🏆 你是 ${monText(m)}的榜首，獲得稱號「${honor(v.u)}」！${ps}` : `登上 ${monText(m)}金榜第 ${k} 名！${ps}`;
   }
 }
 function renderResult(){
@@ -8876,9 +8902,9 @@ const NEWS_KIND = [
   {k:'news', n:'新聞區', sub:'國內外大事', c:'#8c2f2a', x:-21.6, z:15.6, hint:'看新聞',
     rows:() => NEWS.d && [...NEWS.d.tw.slice(0, 3), ...NEWS.d.world.slice(0, 2)].map(i => i.t), foot:newsWeek,
     html:() => NEWS.d ? `<div class="nw"><p>${esc(newsWeek())}。每則都附來源，點進去可以看完整報導。</p><h3>國內</h3>${NEWS.d.tw.map(newsItem).join('')}<h3>國際</h3>${NEWS.d.world.map(newsItem).join('')}</div>` : NEWS.err ? newsFail : newsWait},
-  {k:'board', n:'CK師公告區', sub:'作業・考試・活動', c:'#1f5a4c', x:-21.6, z:-15.6, hint:'看 CK師公告',
-    rows:() => NEWS.board && (NEWS.board.length ? boardLive().slice(0, 5).map(x => (x.to && x.to !== '全部' ? x.to + '｜' : '') + x.title) : ['目前沒有公告']), foot:() => '和 CK師首頁的公告欄同步',
-    html:() => (NEWS.board ? `<div class="nw">${boardLive().map(x => `<article class="${x.past ? 'old' : ''}"><small>${esc(x.kind || '公告')}・${esc(x.to || '全部')}　${newsMD(x.day)} 公布${x.due ? (x.past ? '　已截止' : '　' + newsMD(x.due) + ' 截止') : ''}</small><h4>${esc(x.title)}</h4>${x.body ? `<p class="nb0">${esc(x.body)}</p>` : ''}${/^https:\/\//.test(x.url || '') ? `<p>${newsLink(x.url, x.go || '打開連結')}</p>` : ''}</article>`).join('') || '<p>目前沒有公告。</p>'}</div>` : NEWS.berr ? newsFail : newsWait) + (AUTH && AUTH.role === 'master' ? '<p><a href="https://ckboy7788.github.io/post/" target="_blank" rel="noopener">發公告（老師用）</a></p>' : '')},
+  {k:'board', n:'CK師公告區', sub:'作業・考試・過塔', c:'#1f5a4c', x:-21.6, z:-15.6, hint:'看 CK師公告',
+    rows:() => { const P = passList().filter(x => Date.now() - x.at < 7*864e5), B = boardLive().filter(x => !x.past || !P.length), n = Math.min(B.length, 5 - Math.min(2, P.length)); return NEWS.board || P.length ? (B.length + P.length ? [...B.slice(0, n).map(x => (x.to && x.to !== '全部' ? x.to + '｜' : '') + x.title), ...P.slice(0, 5 - n).map(x => '過塔｜' + passText(x))] : ['目前沒有公告']) : null; }, foot:() => '作業、考試和 CK師首頁同步',
+    html:() => (NEWS.board ? `<div class="nw">${boardLive().map(x => `<article class="${x.past ? 'old' : ''}"><small>${esc(x.kind || '公告')}・${esc(x.to || '全部')}　${newsMD(x.day)} 公布${x.due ? (x.past ? '　已截止' : '　' + newsMD(x.due) + ' 截止') : ''}</small><h4>${esc(x.title)}</h4>${x.body ? `<p class="nb0">${esc(x.body)}</p>` : ''}${/^https:\/\//.test(x.url || '') ? `<p>${newsLink(x.url, x.go || '打開連結')}</p>` : ''}</article>`).join('') || '<p>目前沒有公告。</p>'}</div>` : NEWS.berr ? newsFail : newsWait) + `<div class="nw">${passHtml()}</div>` + (AUTH && AUTH.role === 'master' ? '<p><a href="https://ckboy7788.github.io/post/" target="_blank" rel="noopener">發公告（老師用）</a></p>' : '')},
   {k:'sci', n:'科學新知區', sub:'最近的科學發現', c:'#24487e', x:21.6, z:15.6, hint:'看科學新知',
     rows:() => NEWS.d && NEWS.d.sci.slice(0, 5).map(i => i.t), foot:() => '每則都有課本連結',
     html:() => NEWS.d ? `<div class="nw"><p>${esc(newsWeek())}。</p>${NEWS.d.sci.map(newsItem).join('')}</div>` : NEWS.err ? newsFail : newsWait}
@@ -8910,6 +8936,7 @@ const newsOK = d => !!d && ['tw', 'world', 'sci'].every(k => Array.isArray(d[k])
 function setNews(d){ if (newsOK(d)){ NEWS.d = d; NEWS.err = false; } else NEWS.err = !NEWS.d; drawBoards(); }
 function setBoard(a){ NEWS.board = (Array.isArray(a) ? a : []).filter(x => x && x.title); NEWS.berr = false; drawBoards(); }
 async function loadBoards(){
+  if (!AUTH || AUTH.no == null) loadPass();
   await Promise.all([
     fetch('news.json?t=' + Math.floor(Date.now()/6e5)).then(r => r.ok ? r.json() : null).catch(() => null).then(setNews),
     fetch(BOARD_URL).then(r => r.ok ? r.json() : r.status === 404 ? {} : Promise.reject()).then(j => setBoard(JSON.parse(j.fields ? j.fields.items.stringValue : '[]'))).catch(() => { NEWS.berr = !NEWS.board; drawBoards(); })
@@ -9136,7 +9163,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'fa2ab110a3', at:0};
+const VER = {id:'3addd81522', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
