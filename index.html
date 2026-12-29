@@ -392,7 +392,13 @@ body.fps #ckHome{top:190px}body:has(#gate.on) #ckHome{top:16px;z-index:51}body.d
 @media(max-width:700px){#atlas{inset:0;left:0;top:0;border-radius:0}#atlas header{flex-wrap:wrap;gap:6px;padding:8px 10px}#atlas h3{font-size:25px;flex:1 1 auto}#aq{order:3;flex:1 1 100%;max-width:none}}
 body:has(#atlas.on) #toast{display:none!important}
 .pin.lb{cursor:default;pointer-events:none}.pin.lb span{top:-13px!important;font:26px/1 "GewuStele","PMingLiU",serif;color:#24505a;text-shadow:0 0 4px #e8f0dc,0 0 8px #e8f0dc;letter-spacing:6px}
-@media(max-width:519px){.pin.gt span{font-size:16px}}
+.pin.gt.zn span{font-size:15px;color:#fff3d0;background:linear-gradient(#6b4a2a,#4a3018);border-color:#c9962f}
+.pin u{position:absolute;left:0;top:-1px;height:2px;background:#e9b84a;box-shadow:0 0 0 1px rgba(60,35,10,.55);transform-origin:0 50%;text-decoration:none;pointer-events:none}
+#amap.tiny .pin.gt i{transform:scale(.6)}#amap.tiny .pin.me i,#amap.tiny .pin.me::before{transform:scale(.62)}#amap.tiny .pin.me span{bottom:15px;font-size:13px;padding:4px 7px}
+#amap.tiny .pin.gt.r span{left:9px}#amap.tiny .pin.gt.l span{right:9px}#amap.tiny .pin.gt.t span{bottom:9px}#amap.tiny .pin.gt.b span{top:9px}#amap.tiny .pin.gt span{padding:4px 6px}
+.pin.tw span{white-space:pre;line-height:18px;text-align:left}
+.lift{display:grid;gap:7px}.lift .btn{margin:0;min-height:44px;text-align:left;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}.lift small{opacity:.75;font-size:13px;white-space:nowrap}
+@media(max-width:519px){.pin.gt span{font-size:15px;padding:5px 7px}.pin.gt.zn span{font-size:14px}}
 
 #tbody .tbox{border:1px solid rgba(226,181,82,.45);border-radius:10px;padding:12px 14px;margin-bottom:12px;background:rgba(226,181,82,.07)}
 #tbody .tbox b{color:#ffd56a;font-size:16px}#tbody .tbox p{margin:4px 0 0;line-height:1.6}
@@ -667,7 +673,7 @@ const SNAPSHOT="",TARGET="";
 const DATA=[{"dept":"基礎物理","color":"#5f7a4a","rooms":[{"n":"科學的態度與方法","id":"b1","f":3,"m":0},{"n":"物體的運動","id":"b2","f":44,"m":0},{"n":"物質的組成與交互作用","id":"b3","f":13,"m":0},{"n":"電與磁的統一","id":"b4","f":66,"m":0},{"n":"能量","id":"b5","f":21,"m":0},{"n":"量子現象","id":"b6","f":7,"m":0}]},{"dept":"選修 I・力學一","color":"#4a78b8","rooms":[{"n":"測量與不確定度","id":"me","f":3,"m":0},{"n":"直線運動","id":"x1","f":22,"m":0},{"n":"平面運動","id":"x2","f":6,"m":0},{"n":"靜力平衡","id":"tq","f":18,"m":0},{"n":"牛頓運動定律","id":"nt","f":13,"m":0},{"n":"週期運動","id":"pd","f":15,"m":0}]},{"dept":"選修 II・力學二與熱學","color":"#c8553a","rooms":[{"n":"萬有引力","id":"gr","f":10,"m":0},{"n":"動量與角動量","id":"mo","f":6,"m":0},{"n":"功與能量","id":"en","f":5,"m":0},{"n":"碰撞","id":"co","f":3,"m":0},{"n":"熱學","id":"he","f":11,"m":0}]},{"dept":"選修 III・波動與光","color":"#2f9a94","rooms":[{"n":"繩波","id":"ro","f":20,"m":0},{"n":"水波","id":"wa","f":18,"m":0},{"n":"聲波","id":"so","f":16,"m":0},{"n":"光波：幾何光學","id":"op","f":20,"m":0},{"n":"光波：物理光學","id":"in","f":6,"m":0}]},{"dept":"選修 IV・電磁一","color":"#b8862b","rooms":[{"n":"靜電學","id":"el","f":4,"m":0},{"n":"電流的磁效應","id":"ma","f":14,"m":0},{"n":"電磁感應","id":"em","f":10,"m":0}]},{"dept":"選修 V・電磁二與量子","color":"#7a4fb0","rooms":[{"n":"電路學","id":"ci","f":4,"m":0},{"n":"量子現象","id":"qu","f":10,"m":0},{"n":"原子結構","id":"at","f":13,"m":0}]},{"dept":"補充與延伸","color":"#a05a7a","rooms":[{"n":"熱與物態變化","id":"th","f":6,"m":0},{"n":"宇宙的起源與演化","id":"cs","f":10,"m":0},{"n":"狹義相對論","id":"sr","f":2,"m":0}]}];
 // 高中數學鎮：六冊 21 章，樓閣全部先蓋好；寫好了哪些，進站時向 ckmath 問（world.js 的 setMath）
 CKM.books.forEach((b, i) => { const all = b.ch.map((c, slot) => ({n:c.n, id:'m' + i + slot, slot, f:(CKM.learn[c.id] || []).length || 9, m:0})); DATA.push({dept:b.n, color:b.c, math:i, site:'m', rooms:all}); CK.areas.push([b.n, all.map(r => [r.id, r.n, []])]); });
-// 物理資優鎮（ckgifted，g）、國中理化鎮（ckjunior，j）、大學物理鎮（ckuphy，v）：做法一樣；代碼是字母＋部分兩位數＋第幾個單元（36 進位）
+// 資優物理鎮（ckgifted，g）、國中理化鎮（ckjunior，j）、大學普物鎮（ckuphy，v）：做法一樣；代碼是字母＋部分兩位數＋第幾個單元（36 進位）
 [['g', CKG], ['j', CKJ], ['v', CKV]].reduce((n, [k, M]) => { M.books.forEach((b, i) => { const all = b.ch.map((c, slot) => ({n:c.n, id:k + String(i).padStart(2, '0') + slot.toString(36), slot, f:(M.learn[c.id] || []).length || 9, m:0})); DATA.push({dept:b.n, color:b.c, math:n + i, site:k, rooms:all}); CK.areas.push([b.n, all.map(r => [r.id, r.n, []])]); }); return n + M.books.length; }, CKM.books.length);
 // ===DATA-END===
 
@@ -1016,19 +1022,20 @@ function buildGround(){                             // 地面：大圓盤草地�
     disc.rotation.x = -Math.PI/2; disc.position.y = -8.03; disc.receiveShadow = true; g.add(disc);
   }
   cube(44, 0.14, 26, M.stoneLight, 0, 0.02, ROAD.z0 + 12, g, false);                  // 樓梯下的廣場
-  cube(ROAD.w, 0.1, GS + SO - ROAD.z0 - 24, M.tile, 0, 0.0, (ROAD.z0 + 24 + GS + SO)/2, g, false);   // 大路一路通到地面邊緣
-  for (let z = ROAD.z0 + 30; z < GS + SO - 8; z += 14) if ((z < PLZ.z0 || z > PLZ.z1) && Math.abs(z - 440) > 8 && Math.abs(z - UNI2.z) > 30) for (const sx of [-1, 1]) lantern(g, sx*(ROAD.w/2 + 0.8), z);
+  cube(ROAD.w, 0.1, 347 - ROAD.z0 - 24, M.tile, 0, 0.0, (ROAD.z0 + 24 + 347)/2, g, false); cube(ROAD.w, 0.1, GS + SO - 483, M.tile, 0, 0.0, (483 + GS + SO)/2, g, false);   // 大路一路通到地面邊緣
+  for (let z = ROAD.z0 + 30; z < GS + SO - 8; z += 14) if ((z < PLZ.z0 || z > PLZ.z1) && (z < 312 || z > 490) && Math.abs(z - 585) > 8) for (const sx of [-1, 1]) lantern(g, sx*(ROAD.w/2 + 0.8), z);
   const inDist = (x, z) => [...DIST.values()].some(o => Math.abs(x - o.pos.x) < DD/2 + 4 && Math.abs(z - o.pos.z) < 72);
+  const NOTREE = [[-400, -168, 96, 238], [-312, -156, 224, 324], [-358, -282, -48, 48], [-196, -128, -20, 24], [-140, 140, 98, 236], [-66, 66, 340, 490], [-26, 26, 224, 350], ...Object.entries(TS).map(([k, T]) => [T.cx - T.hx - 40, T.cx + T.hx + 40, T.cz - T.hz - 38, T.cz + T.hz + 38])];
   for (let i = 0; i < 640; i++){
-    const a = 0, r = 0, x = rand(-398, 398), z = rand(-120, LIMZ - 6); if (z < coastZ(x) + 6 || onRoad(x, z, 4) || (x > 58 && x < 124 && z > 250 && z < 296) || (x > 106 && x < MATH.x1 + 8 && Math.abs(z - MATH.z) < 48) || (x < -106 && x > JUN.x0 - 8 && Math.abs(z - JUN.z) < 48) || (x > UNI2.x0 - 8 && x < UNI2.x1 + 8 && Math.abs(z - UNI2.z) < 50) || (x > 132 && x < 200 && z > 204 && z < 250) || (x > GIFT.x - 8 && x < GIFT.x1 + 6 && z > GIFT.z[1] - 44 && z < GIFT.z[0] + 44)) continue;
-    if (Math.abs(x) < ROAD.w/2 + 38 && z > ROAD.z0 - 4) continue;
+    const a = 0, r = 0, x = rand(-398, 398), z = rand(-120, LIMZ - 6); if (z < coastZ(x) + 6 || onRoad(x, z, 4) || NOTREE.some(([a, b, c, d]) => x > a && x < b && z > c && z < d)) continue;
+    if (Math.abs(x) < ROAD.w/2 + 6 && z > ROAD.z0 - 4) continue;
     if (inDist(x, z) || (Math.abs(x) < 30 && Math.abs(z) < 30)) continue;
-    if (x < -44 && x > -192 && z > 224 && z < 322) continue;                                   // 晶圓廠與紀念碑的空地
-    if ((x > 20 && x < 150 && z > 66 && z < 152) || (x > 50 && x < 64 && z > 100 && z < 250)) continue;                                  // 物理研究院與步道
+                                   // 晶圓廠與紀念碑的空地
+                                  // 物理研究院與步道
     if (x > -264 && x < -20 && z > 98 && z < 238) continue;                                 // 科學城（含大學區、電波望遠鏡）與聯外步道
     if (inLake(x, z, -16)) continue;                                                        // 天湖與湖岸
     if ((x > -118 && x < 98 && z < 104) || inMt(x, z, 6)) continue;                      // 碼頭步道
-    if (x > -258 && x < -172 && z > 18 && z < 116) continue;   // 諾貝爾獎殿堂與步道
+   // 諾貝爾獎殿堂與步道
     if (x > -264 && x < -212 && z > 138 && z < 202) continue;                               // 電波望遠鏡
     if (Math.random() < 0.7) pine(g, x, z, rand(0.9, 1.6)); else cherry(g, x, z, rand(0.9, 1.3));
   }
@@ -1146,8 +1153,8 @@ function lantern(parent, x, z){
 const picks = [];
 function buildPagoda(isl, x, z, b){
   const g = new THREE.Group(); g.position.set(x, 0, z); isl.g.add(g);
-  const roofM = mat(darken(b.color, 0.45), noiseTex);
-  const S = 8, F = b.floors;
+  const hs = b.unit && !b.site, roofM = mat(hs ? '#4c6072' : darken(b.color, 0.45), noiseTex);      // 高中物理鎮統一用青灰瓦
+  const S = 8, F = hs ? Math.min(3, b.floors) : b.floors; if (hs) cube(S + 3.1, 0.3, S + 3.1, mat(b.color), 0, 0.62, 0, g, false);
   cube(S+3, 0.8, S+3, M.stoneLight, 0, 0.4, 0, g);
   cube(4, 0.4, 1.4, M.stoneLight, 0, 0.2, (S+3)/2+0.7, g);
   let y = 0.8, w = S;
@@ -1201,41 +1208,59 @@ function buildPagoda(isl, x, z, b){
   isl.buildings.push(b);
 }
 
-// ===== 各鎮的房子：高中物理鎮是原本的樓閣，其他四個鎮各有自己的樣子；台基、大門、招牌的位置都一樣，走路和進門的程式不用分 =====
+// ===== 各鎮的房子（老師 2026-12-29：同一鎮統一、各鎮不同，從國中到大學由普通茅屋越來越科技） =====
+// 國中理化＝茅草屋；高中物理＝青瓦樓閣（原本的樓閣，屋頂統一成青灰瓦）；高中數學＝白色幾何洋樓；資優物理＝玻璃帷幕大樓；大學普物＝未來科技塔。台基、大門、招牌的位置都一樣，走路和進門的程式不用分
+const HOUSE_GL = (c, e) => mat(c, null, {emissive:e});
 function townHouse(b, g, S, roofM){
-  const L = b.lv, F = Math.min(3, b.floors), c = b.color, y0 = 0.8, pane = '#bfe3f5', lit = FEST ? '#c98430' : '#1a3a55';
-  const win = (w, h, x, y, z, ry) => { const m = cube(w, h, 0.12, mat(pane, null, {emissive:lit}), x, y, z, g, false); if (ry) m.rotation.y = ry; return m; };
+  const F = Math.min(3, b.floors), c = b.color, y0 = 0.8, lit = FEST ? '#c98430' : '#1a3a55';
+  const win = (w, h, x, y, z, ry) => { const m = cube(w, h, 0.12, mat('#bfe3f5', null, {emissive:lit}), x, y, z, g, false); if (ry) m.rotation.y = ry; return m; };
   const door = m => cube(2.2, 2.3, 0.15, m, 0, y0 + 1.15, S/2 + 0.05, g, false); let y = y0; b.windows = [];
-  if (b.site === 'j'){                                    // 國中理化鎮：積木小屋，牆是淺色、斜屋頂、圓窗
-    const wall = mat(lighten(c, 0.72), noiseTex), trim = mat('#ffffff'), rf = mat(c, noiseTex), H = 3.2 + (F - 1)*2.2;
-    cube(S, H, S, wall, 0, y + H/2, 0, g); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cube(0.5, H, 0.5, trim, sx*S/2, y + H/2, sz*S/2, g); door(mat(darken(c, 0.35)));
-    for (const sx of [-1, 1]) for (let k = 0; k < F; k++) b.windows.push(win(1.5, 1.2, sx*2.7, y + 1.7 + k*2.2, S/2 + 0.05)); for (const sx of [-1, 1]) win(2.6, 1.3, sx*(S/2 + 0.05), y + 1.8, 0, Math.PI/2);
-    y += H; for (let k = 0; k < 5; k++) cube(S + 1.6 - k*1.9, 0.75, S + 1.6, k%2 ? mat(lighten(c, 0.16), noiseTex) : rf, 0, y + 0.37 + k*0.75, 0, g); cube(1, 2.4, 1, mat('#b86a4a', noiseTex), 2.4, y + 2.6, -2, g); y += 3.8;
+  if (b.site === 'j'){                                    // 國中理化鎮：土牆、木柱、厚厚的茅草頂；門楣一條分區的顏色
+    const clay = mat('#d9bd8c', noiseTex), wood = mat('#7a5634', plankTex), straw = ['#d8b45a', '#c9a24a', '#b98f3c'].map(k => mat(k, noiseTex)), H = 3.3, W = S - 0.4;
+    cube(W, H, W, clay, 0, y + H/2, 0, g); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cube(0.5, H, 0.5, wood, sx*W/2, y + H/2, sz*W/2, g); cube(W + 0.1, 0.3, W + 0.1, wood, 0, y + 0.15, 0, g, false); door(wood); cube(3.2, 0.34, 0.3, mat(c), 0, y + 2.6, S/2, g, false);
+    for (const sx of [-1, 1]){ b.windows.push(win(1.2, 1.1, sx*2.5, y + 1.7, W/2 + 0.05)); cube(1.5, 0.14, 0.14, wood, sx*2.5, y + 1.05, W/2 + 0.08, g, false); win(2, 1.1, sx*(W/2 + 0.05), y + 1.8, 0, Math.PI/2); }
+    y += H; for (let k = 0; k < 6; k++) cube(S + 2.6 - k*1.75, 0.62, S + 2.6 - k*1.25, straw[k%3], 0, y + 0.25 + k*0.6, 0, g); for (const sz of [-1, 1]) for (let x = -4; x <= 4; x += 1.6) cube(0.5, 0.5, 0.2, straw[1], x, y - 0.2, sz*(S/2 + 1.25), g, false); cube(2.6, 0.4, 3.6, straw[2], 0, y + 3.8, 0, g); for (const z of [-1.1, 1.1]) cube(3.2, 0.2, 0.2, wood, 0, y + 4.05, z, g, false);
+    const v = b.no%3; if (v === 0){ cube(1.5, 1.7, 1.5, straw[0], S/2 + 1, 0.85, -3, g); cube(0.8, 0.6, 0.8, straw[1], S/2 + 1, 2, -3, g, false); } else if (v === 1){ const p = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.45, 1.1, 10), mat('#8a4a30')); p.position.set(S/2 + 0.7, 1.35, 2.6); g.add(p); } else cube(0.7, 0.9, 2.6, wood, S/2 + 0.7, 1.2, -1, g);
+    y += 4.2;
   } else if (b.site === 'm'){                             // 高中數學鎮：白色方塊錯開堆疊，屋頂放一個幾何體
     const wall = mat('#eef1f5', noiseTex), band = mat(c), glass = mat('#7fc4e8', null, {emissive:lit}); let w = S;
     for (let k = 0; k < F; k++){ const h = k ? 2.6 : 3.2, ox = k ? (k%2 ? 0.7 : -0.7) : 0; cube(w, h, w, wall, ox, y + h/2, 0, g); cube(w + 0.3, 0.35, w + 0.3, band, ox, y + h, 0, g); if (k) b.windows.push(win(w*0.62, 1.2, ox, y + h*0.5, w/2 + 0.05)); for (const sx of [-1, 1]) cube(0.1, 1.3, w*0.6, glass, ox + sx*(w/2 + 0.04), y + h*0.55, 0, g, false); y += h + 0.18; w -= 1.5; }
     door(band); const top = mat(lighten(c, 0.2)), n = b.no%4, r = 1.35; const o = new THREE.Mesh(n === 0 ? new THREE.ConeGeometry(r*1.2, 2.5, 4) : n === 1 ? new THREE.SphereGeometry(r, 16, 12) : n === 2 ? box(1.9, 1.9, 1.9) : new THREE.CylinderGeometry(r*0.9, r*0.9, 2.1, 20), top); o.position.set(0, y + 1.25, 0); o.castShadow = true; g.add(o); y += 2.5;
-  } else if (b.site === 'g'){                             // 物理資優鎮：石造書院塔樓，垛口和長旗
-    const wall = mat('#b9b4a8', stoneTex), dk = mat('#8d887c', stoneTex), H = 4 + (F - 1)*2.4, w = S;
-    cube(w, H, w, wall, 0, y + H/2, 0, g); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cube(1.5, H + 1.2, 1.5, dk, sx*w/2, y + (H + 1.2)/2, sz*w/2, g); door(M.door); cube(2.9, 0.4, 0.2, dk, 0, y + 2.55, S/2, g);
-    for (const sx of [-1, 1]){ cube(1, H*0.62, 0.1, mat(c), sx*2.55, y + H*0.58, S/2 + 0.08, g, false); for (let k = 0; k < F; k++) win(0.9, 1.6, sx*(w/2 + 0.05), y + 1.9 + k*2.3, 0, Math.PI/2); } for (let k = 1; k < F; k++) b.windows.push(win(1, 1.5, 0, y + 1.9 + k*2.3, S/2 + 0.05));
-    y += H; cube(w + 0.5, 0.4, w + 0.5, dk, 0, y + 0.2, 0, g); for (let k = -1; k <= 1; k++) for (const s of [-1, 1]){ cube(1.1, 0.8, 0.5, dk, k*2.1, y + 0.8, s*w/2, g, false); cube(0.5, 0.8, 1.1, dk, s*w/2, y + 0.8, k*2.1, g, false); }
-    for (let k = 0; k < 4; k++) cube(4.8 - k*1.3, 0.8, 4.8 - k*1.3, roofM, 0, y + 0.8 + k*0.8, 0, g); y += 4.2; cube(0.2, 1.6, 0.2, M.gold, 0, y + 0.6, 0, g); y += 1;
-  } else {                                                // 大學物理鎮：紅磚系館，白柱、三角楣、爬牆虎
-    const brick = mat('#a4503c', stoneTex), white = mat('#f2ede2'), ivy = mat('#3f7a45', noiseTex), H = 3.6 + (F - 1)*2.5;
-    cube(S, H, S, brick, 0, y + H/2, 0, g); cube(S + 0.5, 0.4, S + 0.5, white, 0, y + H, 0, g); door(mat('#1f4a3a'));
-    for (const x of [-3.7, -2.25, 2.25, 3.7]) cube(0.5, 3.3, 0.5, white, x, y + 1.65, S/2 + 0.75, g); cube(S + 0.4, 0.45, 1.8, white, 0, y + 3.45, S/2 + 0.5, g);
-    for (let k = 1; k < F; k++) for (const x of [-2.5, 0, 2.5]) b.windows.push(win(1.3, 1.5, x, y + 2.7 + k*2.3, S/2 + 0.05)); for (const sx of [-1, 1]) for (let k = 0; k < F; k++) win(3.4, 1.3, sx*(S/2 + 0.05), y + 1.9 + k*2.4, 0, Math.PI/2);
-    cube(0.18, H*0.7, 2, ivy, -S/2 - 0.08, y + H*0.35, 2.6, g, false); cube(1.6, H*0.55, 0.18, ivy, -3.2, y + H*0.72, S/2 + 0.08, g, false);
-    y += H + 0.2; for (let k = 0; k < 4; k++) cube(S - k*2, 0.6, S - 0.4, roofM, 0, y + 0.3 + k*0.6, 0, g); y += 2.4; cube(1.5, 1.4, 1.5, white, 0, y + 0.5, 0, g); cube(1.9, 0.4, 1.9, roofM, 0, y + 1.4, 0, g); y += 1.6;
+  } else y = townTower(b, g, y0, lit);
+  return y;
+}
+// 大樓：底下是大廳，往上一層一個單元，外牆掛著單元名稱；最上面是各鎮統一的塔頂。b.names 是由下往上的單元
+function towerDims(b){ const uni = b.site === 'v'; return {h0:uni ? 5 : 4.4, h:uni ? 4.4 : 3.3, pad:Math.max(0, (uni ? 7 : 5) - b.nFloor)}; }
+function townTower(b, g, y0, lit){
+  const uni = b.site === 'v', c = b.color, {h0, h, pad} = towerDims(b), N = b.nFloor + pad, W = 10.4, glow1 = mat(lighten(c, 0.25), null, {emissive:darken(c, 0.15)}); let y = y0;
+  if (!uni){                                              // 資優物理鎮：鋼骨和玻璃帷幕
+    const glass = mat('#6fa9c8', null, {emissive:FEST ? '#4a3a20' : '#143042'}), steel = mat('#dfe5ea'), dark = mat('#4a5663');
+    cube(W, h0, W, dark, 0, y + h0/2, 0, g); cube(W + 0.2, h0 - 1.6, W - 3, glass, 0, y + h0/2, 0, g, false); cube(3.6, 3, 0.2, mat('#bfe6ff', null, {emissive:'#2a5a78'}), 0, y + 1.5, W/2 + 0.05, g, false); cube(0.12, 3, 0.26, steel, 0, y + 1.5, W/2 + 0.08, g, false); cube(6, 0.35, 2.4, steel, 0, y + 3.4, W/2 + 0.6, g); y += h0;
+    const H = N*h; cube(W - 0.6, H, W - 0.6, glass, 0, y + H/2, 0, g); for (let k = 0; k <= N; k++) cube(W, 0.4, W, k%2 ? steel : dark, 0, y + k*h, 0, g, false); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cube(0.7, H, 0.7, steel, sx*(W/2 - 0.2), y + H/2, sz*(W/2 - 0.2), g); for (const x of [-2.6, 0, 2.6]){ cube(0.16, H, 0.2, steel, x, y + H/2, -W/2 + 0.25, g, false); for (const s of [-1, 1]) cube(0.2, H, 0.16, steel, s*(W/2 - 0.25), y + H/2, x, g, false); }
+    cube(0.5, H + h0, 0.5, glow1, W/2 + 0.1, y + H/2 - h0/2, W/2 + 0.1, g, false); y += H;                          // 分區顏色的燈柱
+    cube(W - 2, 1.4, W - 2, dark, 0, y + 0.9, 0, g); for (const [x, z] of [[-2.6, -2], [2.6, -2]]) cube(2.4, 0.15, 3, mat('#1d3f6a'), x, y + 1.9, z, g, false).rotation.x = 0.35; cube(0.24, 5, 0.24, steel, 0, y + 4, 0, g); cube(0.5, 0.5, 0.5, glow1, 0, y + 6.6, 0, g, false); y += 6.8;
+  } else {                                                // 大學普物鎮：深色塔身、發光的稜線、懸浮光環和停機坪
+    const body = mat('#1e2a3c'), pane = mat('#27506e', null, {emissive:'#0c3a58'}), neon = mat('#7ff0ff', null, {emissive:'#22b8d8'}), hull = mat('#c9d6e2');
+    cube(W + 0.6, h0, W, hull, 0, y + h0/2, 0, g); cube(4.2, 3.4, 0.2, mat('#7ff0ff', null, {emissive:'#1a88a8'}), 0, y + 1.7, W/2 + 0.05, g, false); cube(4.8, 0.2, 0.3, neon, 0, y + 3.55, W/2 + 0.1, g, false); for (const s of [-1, 1]) cube(0.2, 3.6, 0.3, neon, s*2.3, y + 1.8, W/2 + 0.1, g, false); y += h0;
+    const H = N*h; cube(W - 1, H, W - 1, body, 0, y + H/2, 0, g); for (let k = 0; k < N; k++){ const Y = y + k*h; cube(W - 0.8, h*0.5, W - 3, pane, 0, Y + h*0.55, 0, g, false); cube(W - 3, h*0.5, W - 0.8, pane, 0, Y + h*0.55, 0, g, false); cube(W - 0.4, 0.22, W - 0.4, k%3 ? hull : glow1, 0, Y, 0, g, false); }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]){ cube(0.9, H + 3, 0.9, hull, sx*(W/2 - 0.5), y + H/2, sz*(W/2 - 0.5), g); cube(0.22, H + 3.4, 0.22, neon, sx*(W/2 + 0.02), y + H/2, sz*(W/2 + 0.02), g, false); }
+    // 兩側的翼樓，越遠越低，走不進去
+    for (const s of [-1, 1]){ const k = Math.max(2, N - 3), hh = h0 + k*h*0.62; cube(4.6, hh, 7, hull, s*(W/2 + 2.6), y0 + hh/2, -1.4, g); for (let q = 2; q < hh - 1; q += 2.6) cube(4.8, 0.9, 5.6, pane, s*(W/2 + 2.6), y0 + q, -1.4, g, false); cube(4.9, 0.3, 7.3, glow1, s*(W/2 + 2.6), y0 + hh, -1.4, g, false); solidBox(g, s*(W/2 + 2.6), -1.4, 4.6, 7, hh + 1); }
+    y += H; cube(W + 1, 0.6, W + 1, hull, 0, y + 0.3, 0, g); cube(W + 1.2, 0.18, W + 1.2, neon, 0, y + 0.1, 0, g, false); const pad2 = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.3, 28), glow1); pad2.position.set(0, y + 0.7, 0); g.add(pad2);
+    cube(0.6, 7, 0.6, hull, 0, y + 4, 0, g); cube(1, 1, 1, neon, 0, y + 8, 0, g, false).rotation.set(0.6, 0.6, 0);
+    const R = [[7.2, y - H*0.3, 0.35], [5, y + 4.4, -0.6]].map(([r, Y, v]) => { const o = new THREE.Mesh(new THREE.TorusGeometry(r + 1.2, 0.16, 6, 44), new THREE.MeshBasicMaterial({color:lighten(c, 0.5)})); o.position.set(0, Y, 0); o.rotation.x = Math.PI/2; g.add(o); return [o, Y, v]; }); TOWN_FX.push(t => R.forEach(([o, Y, v]) => { o.position.y = Y + Math.sin(t*0.8 + Y)*0.8; o.rotation.set(Math.PI/2 + Math.sin(t*v)*0.16, Math.cos(t*v)*0.16, 0); }));
+    y += 8.6;
   }
   return y;
 }
-function townTree(site, g, x, z, s){                       // 各鎮的樹：國中圓樹開花、數學修剪成球和錐、大學高大的闊葉樹、資優還是松樹
-  if (site === 'g') return pine(g, x, z, s);
-  cube(0.6*s, 2.4*s, 0.6*s, M.trunk, x, 1.2*s, z, g); const c = {j:['#f29ab0', '#f7c04a', '#8fc65a'], m:['#4f9a5a'], v:['#4c8a3e', '#5f9a48']}[site], m = mat(c[Math.abs(Math.round(x))%c.length], noiseTex);
+function townTree(site, g, x, z, s){                       // 各鎮的樹：國中果樹和竹叢、數學修剪成球和錐、資優整齊的柱形樹、大學發光的水晶樹
+  if (site === 'j' && Math.abs(Math.round(x))%3 === 0){ const bm = mat('#6f9a3c', noiseTex), lf = mat('#8fbf4a', noiseTex); for (let i = 0; i < 6; i++){ const a = i*1.05, h = (4 + (i%3))*s, X = x + Math.cos(a)*0.8, Z = z + Math.sin(a)*0.8; cube(0.2, h, 0.2, bm, X, h/2, Z, g, false); cube(1.3*s, 0.9*s, 1.3*s, lf, X, h, Z, g, false); } return; }
+  if (site === 'j0') return (Math.round(x)%2 ? cherry : pine)(g, x, z, s);
+  if (site === 'v'){ const hull = mat('#c9d6e2'), lf = mat(Math.round(x)%2 ? '#3fd0c0' : '#6a9aff', null, {emissive:Math.round(x)%2 ? '#0f6a60' : '#1f3f9a'}); cube(0.5*s, 2.6*s, 0.5*s, hull, x, 1.3*s, z, g); [2.6, 2, 1.3].forEach((w, i) => { cube(w*s, 0.9*s, w*s, lf, x, (3 + i*1.15)*s, z, g).rotation.y = i*0.5; }); return; }
+  cube(0.6*s, 2.4*s, 0.6*s, M.trunk, x, 1.2*s, z, g); const c = {j:['#f29ab0', '#f7c04a', '#8fc65a'], m:['#4f9a5a'], g:['#4c8a5e']}[site], m = mat(c[Math.abs(Math.round(x))%c.length], noiseTex);
+  if (site === 'g'){ cube(2*s, 4.6*s, 2*s, m, x, 4.2*s, z, g); cube(1.2*s, 0.8*s, 1.2*s, m, x, 6.9*s, z, g, false); return; }
   if (site === 'm'){ if (Math.round(x)%2){ for (let k = 0; k < 4; k++) cube((2.8 - k*0.7)*s, 1*s, (2.8 - k*0.7)*s, m, x, (2.2 + k)*s, z, g); } else { const o = new THREE.Mesh(new THREE.SphereGeometry(1.5*s, 10, 8), m); o.position.set(x, 3.3*s, z); o.castShadow = true; g.add(o); } return; }
-  const k = site === 'v' ? 1.35 : 1; cube(3.2*s*k, 2.2*s*k, 3.2*s*k, m, x, (2.4 + 1.1*k)*s, z, g); cube(2.1*s*k, 1.1*s*k, 2.1*s*k, m, x, (2.4 + 2.7*k)*s, z, g);
+  cube(3.2*s, 2.2*s, 3.2*s, m, x, 3.5*s, z, g); cube(2.1*s, 1.1*s, 2.1*s, m, x, 5.1*s, z, g);
 }
 function gate(parent, z, name, color){
   const roofM = mat(darken(color, 0.45), noiseTex);
@@ -1501,24 +1526,42 @@ function updateWenchang(dt, t){
 
 const TB = {board:null, canvas:null, tex:null};        // 週測峰的金榜看板
 const EXTRA = '補充與延伸';
-const ring = depts.concat([{dept:'演武峰', color:'#3b6fb5', rooms:[], skill:true}, {dept:'週測峰', color:'#7a4bb0', rooms:[], tower:true}, {dept:'文昌殿', color:'#b8322a', rooms:[], wenchang:true}, {dept:'思過崖', color:'#5d6470', rooms:[], cliff:true}]);
-const widths = ring.map(d => d.skill ? 46 : d.tower ? 34 : d.wenchang ? 66 : d.cliff ? 34 : Math.max(d.dept === EXTRA ? 6 : 1, d.rooms.length)*13.2 + 6);
+// ===== 各鎮的回字形配置（老師 2026-12-29 手繪圖）：中間是廣場，房子圍一圈，門都朝裡面；從鎮門進去往左手邊順時針走，就是學習順序 =====
+// plan：每一邊放幾座房子（資優、大學是幾棟大樓）；E+、E-、W+、W- 是鎮門兩旁的半邊
+const TS = {j:{dir:1, cx:216, cz:150, hx:50, hz:46, plan:[["N", 7], ["E", 6], ["S", 7]]}, p:{dir:1, cx:276, cz:372, hx:84, hz:56, plan:[["N", 12], ["E", 5], ["S", 11], ["W-", 3], ["W+", 3]]}, m:{dir:1, cx:224, cz:585, hx:58, hz:52, plan:[["N", 8], ["E", 7], ["S", 6]]}, g:{dir:-1, cx:-266, cz:413, hx:68, hz:50, tower:30, plan:[["E+", 1], ["S", 4], ["W", 3], ["N", 4], ["E-", 1]]}, v:{dir:-1, cx:-220, cz:585, hx:50, hz:46, tower:46, plan:[["S", 2], ["W", 1], ["N", 2]]}};
+const TNAME = {j:"國中理化鎮", p:"高中物理鎮", m:"高中數學鎮", g:"資優物理鎮", v:"大學普物鎮"};
+const SEGS = [], MATH = {art:[]};
+for (const k in TS){
+  const T = TS[k], D = depts.filter(d => (d.site || 'p') === k && d.rooms.length), Q = T.plan.map(([s, n]) => ({s, n, a:[]})); let q = 0;
+  for (const d of D){
+    if (T.tower){ while (Q[q].a.length >= Q[q].n) q++; const g = {...d, seg:0, high:true, side:Q[q].s, town:k, w:T.tower}; Q[q].a.push(g); SEGS.push(g); continue; }
+    for (let i = 0, j = 0; i < d.rooms.length; j++){ while (Q[q].n <= 0) q++; const n = Math.min(Q[q].n, d.rooms.length - i), g = {...d, rooms:d.rooms.slice(i, i + n), from:i, seg:j, side:Q[q].s, town:k, w:n*13.2 + 2}; Q[q].n -= n; Q[q].a.push(g); SEGS.push(g); i += n; }
+  }
+  for (const {s, a} of Q){
+    if (!a.length) continue; const half = s.length > 1, long = 'EW'.includes(s[0]) ? T.hz : T.hx, tot = a.reduce((t, g) => t + g.w + 3, -3), room = half ? long - 10 : long*2; if (tot > room + 0.5) throw new Error(TNAME[k] + s + ' 放不下 ' + tot + '>' + room);
+    let u = (half ? (s[1] === '+' ? 1 : -1)*(long + 10)/2 : 0) - tot/2;
+    for (const g of a){ const v = u + g.w/2; u += g.w + 3; g.at = {N:[T.cx + v, T.cz - T.hz - 17, 0], E:[T.cx + T.hx + 17, T.cz + v, -Math.PI/2], S:[T.cx - v, T.cz + T.hz + 17, Math.PI], W:[T.cx - T.hx - 17, T.cz - v, Math.PI/2]}[s[0]]; }
+  }
+}
+const ring = SEGS.concat([{dept:'演武峰', color:'#3b6fb5', rooms:[], skill:true}, {dept:'週測峰', color:'#7a4bb0', rooms:[], tower:true}, {dept:'文昌殿', color:'#b8322a', rooms:[], wenchang:true}, {dept:'思過崖', color:'#5d6470', rooms:[], cliff:true}]);
+const widths = ring.map(d => d.skill ? 46 : d.tower ? 34 : d.wenchang ? 66 : d.cliff ? 34 : d.w);
 // 地面：雲端硬碟的檔案分院都放在地上，從主峰山門的長樓梯走下來，沿著一條大路兩側排開（大路一直通到地面邊緣，留給聯外道路）
 const DD = 34, GY = -40, STAIR_RUN = 80, GROUND_R = 346, GS = 430, GK = 346/430, SO = 296;
-const landR = (x, z) => Math.max(Math.abs(x), z - SO)*GK, LIM = 404, LIMZ = LIM + SO, PLZ = {z0:0, z1:0, z:0, d:74}, MATH = {x0:150, x1:0, z:440, art:[]}, JUN = {x1:-150, x0:0, z:440}, UNI2 = {z:600, x0:0, x1:0}, GIFT = {x:126, xb:144, x0:152, x1:396, z:[163, 79]}, TOWN = {cx:222, cz:-150, y:GY + 30, r:17, w:40, gap:15, shore:{x:144, z:10}, areas:[["選修 I・力學一","me x1 x2 tq nt pd"],["選修 II・力學二與熱學","gr mo en co he"],["選修 III・波動與光","ro wa so op in"],["選修 IV・電磁一","el ma em"],["選修 V・電磁二與量子","ci qu at"]].map(([n, u]) => ({n, u:u.split(" ")})), t:{}, pt:{}}; TOWN.units = TOWN.areas.flatMap(a => a.u);      // TOWN：物理挑戰塔，一個單元一座（題庫裡有選擇題的單元），浮在滄海上空； GIFT：物理資優鎮，x 是從數學區過來的路，xb 是兩條街之間的路（避開研究院後面的山），z 是兩條街
-// JUN：國中理化鎮，MATH：高中數學鎮，都在 z＝440 的橫路上；UNI2：大學物理鎮，在大路最南邊；SO：陸地往南多出來的長度（老師 2026-12-29：依科別分成一個個小鎮）
-const OUT = [{x:0, z:1, w:14}, {x:1, z:0, at:253, w:7}, {x:-1, z:0, at:318, w:7}];      // 三條往外的大路：南（大路）、東（廣場往東）、西（晶圓廠南邊）
-const TNAME = {j:"國中理化鎮", p:"高中物理鎮", m:"高中數學鎮", g:"物理資優鎮", v:"大學物理鎮"}, TOWN_FX = [], TOWN_ABOUT = {j:"比課本難一點的國中理化。每一節都告訴你，現在學的東西到高中會變成什麼樣子。", p:"高中物理：基礎物理和選修 I 到選修 V，中間是格物廣場。樓閣裡有老師教學、講義和動畫。", m:"高中數學：六冊二十一章，奇數冊在北邊、偶數冊在南邊。", g:"給想多學一點物理的人：從高中內容出發，讀到物理奧林匹亞初選、複選程度。", v:"從高中選修物理接到大一普通物理，用微積分把每一條公式從定義推導一次。適合學測後準備上大學的人。"};
+const landR = (x, z) => Math.max(Math.abs(x), z - SO)*GK, LIM = 404, LIMZ = LIM + SO, PLZ = {z0:150, z1:224, z:187, d:74}, NBZ = 415, COL = {w:-150, e:144}, TOWN = {cx:222, cz:-150, y:GY + 30, r:17, w:40, gap:15, shore:{x:144, z:10}, areas:[["選修 I・力學一","me x1 x2 tq nt pd"],["選修 II・力學二與熱學","gr mo en co he"],["選修 III・波動與光","ro wa so op in"],["選修 IV・電磁一","el ma em"],["選修 V・電磁二與量子","ci qu at"]].map(([n, u]) => ({n, u:u.split(" ")})), t:{}, pt:{}}; TOWN.units = TOWN.areas.flatMap(a => a.u);      // TOWN：物理挑戰塔，一個單元一座（題庫裡有選擇題的單元），浮在滄海上空
+// 全境分布照老師 2026-12-29 的手繪圖：中軸是市區與格物廣場、諾貝爾獎殿堂；西邊由北到南是物理研究院、科學城、物理資優、大學物理；東邊是國中理化、高中物理、高中數學
+// TS：各鎮的中心、中庭的一半寬和一半深，dir 是鎮在大路的哪一邊；COL：西大路和東大路的 x；NBZ：諾貝爾獎殿堂
+const OUT = [{x:0, z:1, w:14}, {x:1, z:0, at:256, w:7}, {x:-1, z:0, at:318, w:7}];      // 三條往外的大路：南（大路）、東（廣場往東）、西（晶圓廠南邊）
+const TOWN_FX = [], TOWN_ABOUT = {j:"比課本難一點的國中理化。每一節都告訴你，現在學的東西到高中會變成什麼樣子。", p:"高中物理：基礎物理和選修 I 到選修 V。樓閣裡有老師教學、講義和動畫。", m:"高中數學：六冊二十一章，從數學一到選修數學甲。", g:"給想多學一點物理的人：從高中內容出發，讀到物理奧林匹亞初選、複選程度。一棟大樓是一個部分，一層樓一個單元。", v:"從高中選修物理接到大一普通物理，用微積分把每一條公式從定義推導一次。五棟大樓，一層樓一章。適合學測後準備上大學的人。"};
 const ROADS = [];                                      // 柏油路 [x0, z0, x1, z1, 寬, 沒有加人行道]，roads.js 照這份畫
-const roadList = () => { const S = LIMZ + 236, E = 640; return [[0, 123, 0, PLZ.z0 + 1, 9, 1], [0, PLZ.z1 - 1, 0, S, 9, 1], [22, 110, 79, 110, 6], [-21, 110, -321, 110, 6], [57, 113, 57, PLZ.z + 3.5, 6], [54, PLZ.z, E, PLZ.z, 7], [-49, PLZ.z0 + 10, -49, 321.5, 5], [-49, 318, -E, 318, 7], [67, 107, 67, 31, 5], [69.5, 33.5, 86.5, 33.5, 5], [-92, 107, -92, 20, 5], [GIFT.x, PLZ.z - 3, GIFT.x, GIFT.z[0] - 3, 6], [GIFT.x + 2.5, GIFT.z[0], GIFT.x1, GIFT.z[0], 6], [GIFT.xb, GIFT.z[0] - 2.5, GIFT.xb, GIFT.z[1] - 3, 6], [GIFT.xb + 2.5, GIFT.z[1], GIFT.x1, GIFT.z[1], 6], [GIFT.xb, GIFT.z[1] - 2.5, GIFT.xb, TOWN.shore.z + 1, 6], [-4, 440, -321, 440, 6], [4, 440, 348, 440, 6], [-318, 113, -318, 437, 6], [345, PLZ.z + 3, 345, 437, 6], [-4, 600, -178, 600, 6], [4, 600, 190, 600, 6]]; };
-const onRoad = (x, z, m) => { if (!ROADS.length) ROADS.push(...roadList()); return Math.abs(x) < 7 + m && z > 90 || Math.abs(x + 49) < 2.5 + m && z > 220 && z < 324 || ROADS.some(([a, b, c, d, w]) => x > Math.min(a, c) - w/2 - m && x < Math.max(a, c) + w/2 + m && z > Math.min(b, d) - w/2 - m && z < Math.max(b, d) + w/2 + m); };      // 陸地是方形（老師 2026-12-28）：東西南三邊都到 GS，北邊是海岸；LIM＝人最遠能到的地方，再過去是山；PLZ＝教學區中間的格物廣場
+const roadList = () => { const S = LIMZ + 236, E = 640, W = COL.w, X = COL.e, R = [[0, 123, 0, PLZ.z0 + 1, 9, 1], [0, PLZ.z1 - 1, 0, 347, 9, 1], [0, 483, 0, S, 9, 1], [W, 9, W, 588, 6], [X, TOWN.shore.z + 1, X, 588, 6], [-21, 110, W + 3, 110, 6], [22, 110, X - 3, 110, 6], [W - 3, 110, -324, 110, 6], [W - 3, 50, -323, 50, 6], [-320, 53, -320, 107, 6], [-46, PLZ.z, W + 3, PLZ.z, 6], [54, PLZ.z, X - 3, PLZ.z, 7], [-4, 318, W + 3, 318, 6], [4, 318, X - 3, 318, 6], [W - 3, 318, -E, 318, 7], [X + 3, 256, E, 256, 7], [-59, 350, 59, 350, 6], [-59, 480, 59, 480, 6], [-56, 353, -56, 477, 6], [56, 353, 56, 477, 6], [-4, 585, W + 3, 585, 6], [4, 585, X - 3, 585, 6]]; for (const k in TS){ const T = TS[k], a = T.hx - 5, b = T.hz - 5; R.push([(T.dir > 0 ? X : W) + T.dir*3, T.cz, T.cx - T.dir*(a - 2.5), T.cz, 6], [T.cx - a - 2.5, T.cz - b, T.cx + a + 2.5, T.cz - b, 5], [T.cx - a - 2.5, T.cz + b, T.cx + a + 2.5, T.cz + b, 5], [T.cx - a, T.cz - b + 2.5, T.cx - a, T.cz + b - 2.5, 5], [T.cx + a, T.cz - b + 2.5, T.cx + a, T.cz + b - 2.5, 5]); } return R; };
+const onRoad = (x, z, m) => { if (!ROADS.length) ROADS.push(...roadList()); return Math.abs(x) < 7 + m && z > 90 && (z < 350 || z > 480) || ROADS.some(([a, b, c, d, w]) => x > Math.min(a, c) - w/2 - m && x < Math.max(a, c) + w/2 + m && z > Math.min(b, d) - w/2 - m && z < Math.max(b, d) + w/2 + m); };      // 陸地是方形（老師 2026-12-28）：東西南三邊都到 GS，北邊是海岸；LIM＝人最遠能到的地方，再過去是山；PLZ＝教學區中間的格物廣場
 const LAND = {x0:-CW/2, x1:CW/2, z0:-CW/2, z1:CW/2, cx:0, cz:0};   // 主峰（宗門大殿）
 const ROAD = {z0:CW/2 + STAIR_RUN, w:14, z1:0};
 // ===== 天湖：主峰與後山底下的大湖（瀑布都流進來）；湖裡有小島、海洋生物，岸邊碼頭可以坐船、釣魚 =====
 const LAKE = {cx:0, cz:-95, rx:230, rz:125, y:GY - 0.3, bed:GY - 7, water:null,
   isles:[{x:-150, z:-120, r:11, kind:'ice', name:'企鵝冰島', sub:'皇帝企鵝的家'}, {x:140, z:-60, r:8, kind:'rock', name:'海獅岩', sub:'加州海獅曬太陽的地方'},
          {x:-135, z:-172, r:12, kind:'palm', name:'椰林沙洲', sub:'寄居蟹與海龜'}, {x:128, z:-165, r:10, kind:'reef', name:'珊瑚礁島', sub:'小丑魚、海馬、章魚'}],
-  docks:[{x:82, z:22}, {x:-92, z:20}], rocks:[{x:82, z:12, r:6}, {x:-92, z:10, r:6}]};
+  docks:[{x:-146, z:0}, {x:-174, z:0}], rocks:[{x:-146, z:-10, r:6}, {x:-174, z:-10, r:6}]};
 function coastZ(x){ const a = Math.abs(x), b = Math.min(a, GROUND_R); return 30 - 0.0011*b*b - Math.max(0, a - GROUND_R)*0.35 + Math.min(1, Math.max(0, (a - 112)/40))*(Math.sin(x*0.061)*4 + Math.sin(x*0.023 + 1)*5); }
 const seaReach = () => Math.max(430, 76 - MTN.z);      // 船和人最遠能到的地方
 function seaStrip(D, m, y, parent, col){               // D：離海岸往北的距離（負的是往南）；col：每一條邊的顏色
@@ -1536,20 +1579,7 @@ function inLake(x, z, m = 0){                         // m > 0：離岸邊至少
 const lakeRock = (x, z, m = 0) => LAKE.rocks.some(r => Math.hypot(x - r.x, z - r.z) < r.r + m);
 const DIST = new Map();
 {
-  const ds = ring.map((d, i) => ({d, w:widths[i]})).filter(x => !x.d.skill && !x.d.tower && !x.d.wenchang && !x.d.cliff && x.d.dept !== EXTRA && x.d.math == null).sort((a, b) => depts.indexOf(a.d) - depts.indexOf(b.d));
-  const left = [], right = [], sum = a => a.reduce((t, x) => t + x.w + 4, 0);
-  ds.forEach(x => (sum(left) <= sum(right) ? left : right).push(x));
-  const z0 = ROAD.z0 + 26;                          // 樓梯下方先留一片廣場
-  let z = z0; PLZ.z0 = z0 + left[0].w + 2; PLZ.z1 = PLZ.z0 + PLZ.d; PLZ.z = PLZ.z0 + PLZ.d/2;
-  left.forEach((o, i) => { if (i === 1) z = PLZ.z1 + 2; DIST.set(o.d, {pos:new THREE.Vector3(-(ROAD.w/2 + DD/2 + 1), GY, z + o.w/2), rot:Math.PI/2}); z += o.w + 4; });
-  let z2 = z0; right.forEach((o, i) => { if (i === 1) z2 = PLZ.z1 + 2; DIST.set(o.d, {pos:new THREE.Vector3(ROAD.w/2 + DD/2 + 1, GY, z2 + o.w/2), rot:-Math.PI/2}); z2 += o.w + 4; });
-  ROAD.z1 = Math.max(z, z2);
-  ring.forEach((d, i) => { if (d.dept === EXTRA) DIST.set(d, {pos:new THREE.Vector3(80, GY, 156 + widths[i]/2), rot:-Math.PI/2}); });
-  const site = k => ring.map((d, i) => ({d, w:widths[i]})).filter(o => o.d.site === k), put = (o, x, z, k) => DIST.set(o.d, {pos:new THREE.Vector3(x + o.w/2, GY, z + (k ? 23.6 : -23.6)), rot:k ? Math.PI : 0});
-  { const D = site('m'); let x = MATH.x0; for (let i = 0; i < D.length; i += 2){ const p = D.slice(i, i + 2); p.forEach((o, k) => put(o, x, MATH.z, k)); x += Math.max(...p.map(o => o.w)) + 5; } MATH.x1 = x - 5; }      // 數學：奇數冊在北、偶數冊在南，由西往東
-  { const D = site('j'); D.forEach((o, k) => put(o, JUN.x1 - o.w, JUN.z, k)); JUN.x0 = JUN.x1 - Math.max(...D.map(o => o.w)); }      // 國中：物理在北、化學在南
-  { const [a, b, c, d, e] = site('v'), G = 36, Z = UNI2.z; put(a, -G - a.w, Z, 0); put(b, -G - b.w, Z, 1); put(c, G, Z, 0); put(d, G, Z, 1); put(e, G + d.w + 5, Z, 1); UNI2.x0 = -G - a.w; UNI2.x1 = G + d.w + 5 + e.w; }      // 大學：力學、波動與熱在西，電磁學、光學、近代物理在東
-  { let side = 0, x = GIFT.x0; ring.forEach((d, i) => { if (d.site !== 'g') return; if (x + widths[i] > GIFT.x1){ side++; x = GIFT.x0; } if (side > 3) throw new Error('物理資優鎮放不下了'); DIST.set(d, {pos:new THREE.Vector3(x + widths[i]/2, GY, GIFT.z[side >> 1] + (side%2 ? 23.6 : -23.6)), rot:side%2 ? Math.PI : 0}); x += widths[i] + 5; }); }      // 資優區：兩條街四排，由西往東、由南往北依序排，滿了換下一排
+  ring.forEach(d => { if (d.at) DIST.set(d, {pos:new THREE.Vector3(d.at[0], GY, d.at[1]), rot:d.at[2]}); }); ROAD.z1 = 344;
 }
 function landEdge(dir){                               // 從主峰中心沿 dir 走到邊緣的距離
   const hx = (LAND.x1 - LAND.x0)/2, hz = (LAND.z1 - LAND.z0)/2;
@@ -1566,7 +1596,7 @@ ring.forEach((d, i) => {
   else {
     theta = (PEAK_ANG[d.skill ? 'skill' : d.tower ? 'tower' : d.wenchang ? 'wenchang' : 'cliff']) * Math.PI/180;
     dir = new THREE.Vector3(Math.sin(theta), 0, Math.cos(theta));
-    pos = d.skill ? new THREE.Vector3(30, MT1.y, 57) : d.wenchang ? new THREE.Vector3(-40, MT1.y, 57) : new THREE.Vector3(d.tower ? 42 : -42, MT2.y, -7); rot = 0;
+    pos = d.skill ? new THREE.Vector3(30, MT1.y, 57) : d.wenchang ? new THREE.Vector3(-40, MT1.y, 57) : new THREE.Vector3(d.high ? 42 : -42, MT2.y, -7); rot = 0;
   }
   const g = buildIsland(w, D, pos, rot, true);
   const isl = {g, w, d:D, name:d.dept, color:d.color, files:0, px:[-w/2+3, w/2-3], pz:[1.5, 12.5], buildings:[]};
@@ -1596,8 +1626,8 @@ ring.forEach((d, i) => {
   }
   cube(w-4, 0.12, 13, M.tile, 0, 0.06, 7, g, false);
   d.rooms.forEach((r, k) => {
-    const b = toB(r, d, r.n); b.unit = r.id; b.math = d.math != null; b.site = d.site; b.no = k; if (b.math && rot) k = d.rooms.length - 1 - k;      // 由西往東照章次排，不管樓閣朝哪一邊 isl.files += b.files;
-    buildPagoda(isl, -w/2 + 9.6 + k*13.2, -8, b); allBuildings.push(b);
+    const b = toB(r, d, r.n); b.unit = r.id; b.math = d.math != null; b.site = d.site; b.no = k + (d.from || 0); b.town = d.town; b.tower = !!d.high; b.floorNo = k + 1; if (d.high && k){ const m = isl.buildings[0]; Object.assign(b, {lift:m, group:m.group, ring:m.ring, beam:m.beam, busySp:m.busySp, windows:[], isl, lx:m.lx, lz:m.lz, busy:false, top:m.top}); allBuildings.push(b); return; } if (d.high){ b.lift = b; b.nFloor = d.rooms.length; b.names = d.rooms.map(r => r.n); } isl.files += b.files;
+    buildPagoda(isl, (d.high ? (d.town === "v" ? -7 : -6) : -w/2 + 7.6 + k*13.2), -8, b); allBuildings.push(b);
   });
   if (!onLand) gate(g, 15, d.dept, d.color);         // 地上的檔案分院不掛牌坊
   if (isl.buildings.length && isl.buildings.every(b => b.forbidden)){   // 整座山都是禁地：山門也封起來
@@ -1610,7 +1640,6 @@ ring.forEach((d, i) => {
     const sign = labelSprite([['禁　地', 60, '#ff8a80', 46], ['整座山峰不得擅入', 30, '#e8dcc0', 96]], 512, 130, 6, 1.5);
     sign.position.set(0, 9, 15); g.add(sign);
   }
-  if (d.dept === EXTRA) for (let k = d.rooms.length; k < 6; k++){ const x = -w/2 + 9.6 + k*13.2; cube(10, 0.3, 10, M.stoneLight, x, 0.15, -8, g, false); cube(7, 0.12, 7, M.grass, x, 0.34, -8, g, false); pine(g, x, -8, 0.7); }      // 預留的地基
   for (let k=0;k<Math.ceil(w/9);k++) (d.site ? townTree.bind(null, d.site) : pine)(g, -w/2+3+k*9+rand(-1,1), -D/2+2.5, rand(0.8,1.3));
   const tree = (x, z, s) => d.site ? townTree(d.site, g, x, z, s) : pine(g, x, z, s); tree(-w/2+2.5, 10, rand(0.8,1.1)); tree(w/2-2.5, 10, rand(0.8,1.1));
   islands.push(isl);
@@ -1666,9 +1695,7 @@ function buildLake(g){
     const sg = labelSprite([['觀海碼頭', 46, '#ffd56a', 50], ['走到船邊按 E 上船・看板按 E 看導覽', 24, '#ffffff', 104]], 512, 140, 4.6, 1.26); sg.position.set(d.x, 4.6, d.z + 1.5); g.add(sg);
     for (const [ox, oz, ry] of [[-3.2, -6, 0.1], [3.2, -11, -0.1], [-3.2, -15, Math.PI]]){ const b = makeBoat(); b.g.position.set(d.x + ox, LAKE.y - 0.08, d.z + oz); b.yaw = ry; b.g.rotation.y = ry; scene.add(b.g); BOATS.push(b); }
   }
-  cube(5, 0.1, 76, M.tile, 67, 0.012, 69, g, false); cube(17.5, 0.1, 5, M.tile, 78, 0.012, 33.5, g, false); cube(5, 0.1, 10, M.tile, 82, 0.014, 26, g, false);   // 大路 → 東碼頭
-  cube(5, 0.1, 87, M.tile, -92, 0.012, 63.5, g, false);                                // 大路 → 西碼頭
-  for (let z = 40; z < 104; z += 12){ lantern(g, 63.8, z); lantern(g, -95.4, z); }
+  cube(52, 0.1, 11, M.tile, -160, 0.012, 7.5, g, false); for (const x of [-184, -166, -138]) lantern(g, x, 11.5);      // 碼頭前的岸邊廣場
 }
 function settleWaterfalls(){                          // 每道瀑布一路流到湖面（落在地上的就接一個小水潭），落水處有水花
   scene.updateMatrixWorld(true);
@@ -2577,7 +2604,7 @@ const FAB_HISTORY = [
   ['2025', '2 奈米製程進入量產，電晶體改用全新的奈米片（GAA）結構。'],
   ['今天', '台灣的晶圓代工產值約占全球六成以上，最先進的晶片大多在台灣製造，晶圓代工產業被稱為台灣的「護國神山」。']
 ];
-const FAB = {g:null, L:120, D:50, H:13, at:new THREE.Vector3(-118, GY, 258), spin:[], pulse:[], wafers:[], pods:[], stepX:i => -51 + (i - 1)*6, monument:null};
+const FAB = {g:null, L:120, D:50, H:13, at:new THREE.Vector3(-230, GY, 258), spin:[], pulse:[], wafers:[], pods:[], stepX:i => -51 + (i - 1)*6, monument:null};
 function cyl(r, h, m, x, y, z, parent, seg = 20){ const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.position.set(x, y, z); o.castShadow = true; parent.add(o); return o; }
 function fabBoard(parent, x, y, z, rows, w, h, rotY = 0, bg = '#0f2a44', border = '#4fc3f7'){
   const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:textCanvas(rows, 512, Math.round(512*h/w), bg, border)}));
@@ -2775,7 +2802,7 @@ function historyCanvas(items, title){
   return new THREE.CanvasTexture(c);
 }
 function buildMonument(){
-  const g = new THREE.Group(), at = new THREE.Vector3(-64, 0, 301); g.position.copy(at); g.rotation.y = Math.PI/2; LAND.g.add(g); FAB.monument = g;
+  const g = new THREE.Group(), at = new THREE.Vector3(-176, 0, 301); g.position.copy(at); g.rotation.y = Math.PI/2; LAND.g.add(g); FAB.monument = g;
   cube(12, 0.6, 9, M.stoneLight, 0, 0.3, 0, g); cube(9, 0.8, 6, M.stoneLight, 0, 1.0, 0, g); cube(6, 3.2, 2.4, mat('#2f3a46', stoneTex), 0, 3.0, 0, g);
   solidBox(g, 0, 0, 9, 6, 4.6);
   const w = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 0.5, 64), [mat('#c9d1d9'), new THREE.MeshLambertMaterial({map:waferTex(), emissive:'#221a44'}), new THREE.MeshLambertMaterial({map:waferTex()})]);
@@ -2789,9 +2816,9 @@ function buildMonument(){
     b.position.set(sx, 4.6, 1.5); g.add(b);
     cube(6, 8.3, 0.3, mat('#2b3a48'), sx, 4.6, 1.2, g); cube(0.4, 0.6, 0.4, M.stoneLight, sx, 0.3, 1.2, g);
   });
-  cube(5, 0.1, 86, M.tile, -49, 0.012, 269, LAND.g, false);                                   // 廣場 → 晶圓廠大門的步道
-  cube(8, 0.1, 8, M.tile, -55, 0.01, 254, LAND.g, false); cube(8, 0.1, 6, M.tile, -55, 0.01, 301, LAND.g, false);                                    // 步道 → 紀念碑
-  for (const z of [236, 247, 280, 292, 310]) lantern(LAND.g, -45.6, z);
+  cube(5, 0.1, 78, M.tile, -161, 0.012, 273, LAND.g, false); for (const z of [258, 301]) cube(7, 0.1, 6, M.tile, -156.5, 0.012, z, LAND.g, false);                                   // 廣場 → 晶圓廠大門的步道
+  cube(8, 0.1, 8, M.tile, -167, 0.01, 254, LAND.g, false); cube(8, 0.1, 6, M.tile, -167, 0.01, 301, LAND.g, false);                                    // 步道 → 紀念碑
+  for (const z of [240, 249, 280, 292]) lantern(LAND.g, -157.6, z);
 }
 function updateFab(dt, t){
   if (!FAB.g) return;
@@ -2901,14 +2928,13 @@ function instTower(g, x, z, w, d, floors, color, name, sub, hash, fh = 1.7){
 }
 function skyBridge(g, a, b, y){ const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz); const m = cube(L, 1.2, 2, mat('#bfe6ff', null, {transparent:true, opacity:0.6}), (a.x + b.x)/2, y, (a.z + b.z)/2, g, false); m.rotation.y = -Math.atan2(dz, dx); }
 function buildInstitute(){                            // 地面上、晶圓廠南邊；大門朝北（朝晶圓廠），背後靠著一排山
-  const W = 60, D = 44, g = new THREE.Group(); g.position.set(100, GY, 110); g.rotation.y = -Math.PI/2; scene.add(g);
+  const W = 60, D = 44, g = new THREE.Group(); g.position.set(-320, GY, -2); scene.add(g);
   INST.isl = {g, w:W, d:D, name:'物理研究院'};
   cube(W - 4, 0.06, D - 4, mat('#d9dee3', tileTex), 0, 0.03, 0, g, false);
   for (const [x, z, s] of [[-26, -18, 6], [26, -18, 7], [-27, 0, 4], [27, 2, 5]]){ cube(s, s*0.9, s, M.mountain, x, s*0.45, z, g); cube(s*0.6, s*0.6, s*0.6, M.mountain, x + 0.5, s*0.9 + s*0.3, z, g); }   // 山石
   for (const [x, s] of [[-24, 14], [-8, 20], [10, 17], [26, 13]]) for (let k = 0; k < 3; k++) cube(s*(1 - k*0.28), s*0.4, s*0.7*(1 - k*0.28), M.mountain, x, s*0.2 + k*s*0.4, -D/2 - 6 + k*0.8, g);   // 院區背後的山
-  cube(58, 0.1, 6, M.tile, 50, 0.012, 110, LAND.g, false);   // 晶圓廠步道 → 研究院大門
-  for (const x of [40, 51, 63]) for (const sz of [-1, 1]) lantern(LAND.g, x, 110 + sz*4);
-  cube(6, 0.1, 146, M.tile, 57, 0.012, 186, LAND.g, false); for (let z = 126; z < 244; z += 14) lantern(LAND.g, 53, z);      // 東路 → 補充與延伸
+  cube(7, 0.1, 28, M.tile, -320, 0.012, 34, LAND.g, false);   // 晶圓廠步道 → 研究院大門
+  for (const z of [27, 38]) for (const sx of [-1, 1]) lantern(LAND.g, -320 + sx*5, z);
   instTower(g, 0, -3, 9, 9, 13, '#2f6fb0', '競賽大樓 A 棟', '物奧概念・13 層', 't1');
   instTower(g, 4, -15, 9, 7, 15, '#3b5f8a', '競賽大樓 B 棟', '學科能力競賽・15 層', 'k1');
   instTower(g, -15, -13, 8, 8, 14, '#6a4b8a', '數學大樓', '數學物理方法・14 層', 'm1');
@@ -2996,7 +3022,7 @@ const SCI_TALK = [
   ['pauli', 'heisenberg', '你這個想法還不夠好。', '好啦，我再算一次。'],
   ['hawking', 'einstein', '黑洞會慢慢放出輻射。', '你把相對論和量子湊在一起了，了不起。']
 ];
-const CITY = {g:null, at:new THREE.Vector3(-160, GY, 168), homes:[], sci:[]};
+const CITY = {g:null, at:new THREE.Vector3(-290, GY, 168), homes:[], sci:[]};
 function cityShop(g, x, z, w, d, h, color, name, sub, dome){
   cube(w, h, d, mat(color, noiseTex), x, h/2, z, g); solidBox(g, x, z, w, d, h);
   cube(w + 0.8, 0.4, d + 0.8, mat(darken(color, 0.4)), x, h + 0.2, z, g, false);
@@ -3045,8 +3071,8 @@ function buildCity(){
   slots.push([-47, -47, Math.PI/4], [47, 47, -Math.PI*3/4], [-47, 47, Math.PI*3/4]);
   slots.sort((a, b) => Math.atan2(a[0], -a[1]) - Math.atan2(b[0], -b[1]));
   SCI.forEach((sc, i) => sciHouse(g, sc, slots[i][0], slots[i][1], slots[i][2]));
-  cube(140, 0.1, 6, M.tile, -91, 0.012, 110, LAND.g, false);                                // 樓梯下廣場 → 城門的步道
-  for (let x = -30; x > -156; x -= 14) for (const sz of [-1, 1]) lantern(LAND.g, x, 110 + sz*4);
+                                // 樓梯下廣場 → 城門的步道
+
   SCI.forEach(sciPerson);
 }
 // ---- 科學家居民：外型、在街上走動（只走道路，不穿牆）、彼此聊天、跟同學對話 ----
@@ -3117,7 +3143,7 @@ function sciWander(s){
 }
 function sciChat(a, b, lines){                        // a 走到 b 身邊，兩人面對面一人一句
   for (const o of [a, b]){ if (o.cleanup) o.cleanup(); o.task = null; o.talking = true; o.autoRun = true; }
-  const path = a.town && a.town !== 'c' ? [b.g.position.clone()] : sciRoute(a.g.position.clone(), b.g.position.clone()); let step = 0, T = 0;
+  const path = a.town && a.town !== 'c' ? SCI_NET.chat(a, b) : sciRoute(a.g.position.clone(), b.g.position.clone()); let step = 0, T = 0;
   const face = (x, y) => { x.g.rotation.y = Math.atan2(y.g.position.x - x.g.position.x, y.g.position.z - x.g.position.z); };
   const end = () => { for (const o of [a, b]){ o.talking = false; o.home.copy(o.g.position); o.rot = o.g.rotation.y; o.autoT = rand(6, 16); if (o.wheel) sitWheel(o); } };
   b.task = () => { face(b, a); if (b.wheel) sitWheel(b); return !b.talking; };
@@ -3647,7 +3673,7 @@ const NOBEL_INTRO = `<p class="fabs">諾貝爾獎由瑞典化學家阿佛烈・�
 <div class="fabh"><b>2012 文學</b><span>莫言</span></div>
 <div class="fabh"><b>2015 醫學</b><span>屠呦呦：青蒿素</span></div>
 <p style="color:var(--muted);font-size:12px">展廳一樓分成六區，走到每一區的導覽台前按 E 看該獎項的精選得主與影響（資料到 2026 年）。</p>`;
-const NOBEL = {at:new THREE.Vector3(-215, GY, 62), W:60, D:56, H:10, g:null, medal:null, list:[]};
+const NOBEL = {at:new THREE.Vector3(0, GY, NBZ), W:60, D:56, H:10, g:null, medal:null, list:[]};
 function medalTex(){
   const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
   const gr = x.createRadialGradient(220, 200, 40, 256, 256, 256); gr.addColorStop(0, '#fff1b0'); gr.addColorStop(0.6, '#e2b23f'); gr.addColorStop(1, '#9a6a12');
@@ -3671,7 +3697,7 @@ function nobelBoard(fi, entries, w, h){                // 牆上的得主看板�
   return p;
 }
 function buildNobel(){
-  const {W, D, H} = NOBEL, g = new THREE.Group(); g.position.copy(NOBEL.at); scene.add(g); NOBEL.g = g;   // 大門（+z）朝西，對著樓梯下的廣場
+  const {W, D, H} = NOBEL, g = new THREE.Group(); g.position.copy(NOBEL.at); g.rotation.y = Math.PI; scene.add(g); NOBEL.g = g;   // 大門（+z）朝西，對著樓梯下的廣場
   const marble = mat('#f1ede4', noiseTex), gold = M.gold, roofM = mat('#1f3f6a', noiseTex), red = mat('#a8322d', noiseTex), lit = mat('#ffe9a8', null, {emissive:'#a07a20'});
   cube(W + 10, 0.14, D + 12, mat('#d8d2c4', tileTex), 0, 0.07, 1, g, false);
   cube(W - 1.2, 0.06, D - 1.2, mat('#efe6d0', tileTex), 0, 0.17, 0, g, false);
@@ -3743,8 +3769,8 @@ function buildNobel(){
     NOBEL.list.push(info); INFO.push(info);
   }
   // 從碼頭步道一路通到殿堂大門的步道
-  cube(58, 0.1, 6, M.tile, -189, 0.012, 110, LAND.g, false); cube(10, 0.1, 12, M.tile, -215, 0.01, 102, LAND.g, false);
-  for (const x of [-228, -200, -186, -172]) lantern(LAND.g, x, 114);
+  cube(104, 0.06, 122, mat('#d8d2c4', tileTex), 0, 0.03, NBZ, LAND.g, false); cube(12, 0.02, 20, M.tile, 0, 0.07, 364, LAND.g, false);
+  for (const z of [362, 372]) for (const s of [-1, 1]) lantern(LAND.g, s*9, z);
 }
 // ===== 科學城・大學區：城東邊的校園（鐘樓本館、草坪日晷、傅科擺塔、特斯拉線圈、范德格拉夫起電機、粒子加速器），城西邊的電波望遠鏡，城中央的原子模型 =====
 const UNI = {g:null, west:null, hands:[], bolts:[], parts:[], flash:[], pend:null, dish:null, atom:null, sparks:[]};
@@ -3804,7 +3830,7 @@ function clockFace(){
   return new THREE.CanvasTexture(c);
 }
 function buildUni(){
-  const g = new THREE.Group(); g.position.set(-74, GY, 172); scene.add(g); UNI.g = g;
+  const g = new THREE.Group(); g.position.set(-204, GY, 172); scene.add(g); UNI.g = g;
   const UROAD = mat('#6b6f76'), plate = mat('#d6d0c2', stoneTex);
   cube(60, 0.1, 118, plate, 0, 0.05, -1, g, false);                                     // 和城裡一樣的石板地，跟城區連成一片
   for (let z = -40; z <= 50; z += 15) for (const sx of [-1, 1]) lantern(g, sx*28.2, z);
@@ -3900,7 +3926,7 @@ function buildUni(){
   UNI.ring = {x:ax, z:az, R};
   uniSign(g, 4, az - R - 4, 'lhc');
   // 城西：電波望遠鏡
-  const w = new THREE.Group(); w.position.set(-238, GY, 168); scene.add(w); UNI.west = w;
+  const w = new THREE.Group(); w.position.set(-368, GY, 168); scene.add(w); UNI.west = w;
   cube(38, 0.1, 76, mat('#d6d0c2', stoneTex), 3, 0.05, 0, w, false);
   cyl(4, 2.4, mat('#cfd8dc'), 0, 1.2, 0, w, 20); solidBox(w, 0, 0, 8, 8, 12);
   const az2 = new THREE.Group(); az2.position.y = 2.4; w.add(az2);
@@ -3927,9 +3953,9 @@ function buildUni(){
   }
   uniSign(cg, 3.5, 28.5, 'atom');
   // 外圍一圈松樹當邊界（東北角留給從廣場過來的步道）
-  for (const [x0, z0, x1, z1] of [[-256, 103, -228, 103], [-172, 103, -44.5, 103], [-258, 232, -190, 232], [-258, 103, -258, 232], [-44.5, 118, -44.5, 218]]){
+  for (const [x0, z0, x1, z1] of [[-388, 103, -326, 103], [-314, 103, -174.5, 103], [-388, 232, -320, 232], [-388, 103, -388, 232], [-174.5, 118, -174.5, 218]]){
     const n = Math.round(Math.hypot(x1 - x0, z1 - z0)/6);
-    for (let i = 0; i <= n; i++){ const x = x0 + (x1 - x0)*i/n, z = z0 + (z1 - z0)*i/n; if (x*x + z*z > (GROUND_R - 6)*(GROUND_R - 6)) continue; pine(LAND.g, x + rand(-0.5, 0.5), z + rand(-0.5, 0.5), rand(0.8, 1.1)); }
+    for (let i = 0; i <= n; i++){ const x = x0 + (x1 - x0)*i/n, z = z0 + (z1 - z0)*i/n; if (landR(x, z) > GROUND_R - 6) continue; pine(LAND.g, x + rand(-0.5, 0.5), z + rand(-0.5, 0.5), rand(0.8, 1.1)); }
   }
 }
 const uniTmp = new THREE.Vector3();
@@ -4611,6 +4637,7 @@ function interact(){
     else if (it.kind === 'ck') openCk(it.id);
     else if (it.kind === 'lesson') openLesson(it.k, it.id, it.at);
     else if (it.kind === 'tower') goTower(it.u);
+    else if (it.kind === 'lift') openLift(player.b);
     else if (it.kind === 'room') hallGo(it.r);
     else if (it.kind === 'file') openViewer(joinRel(player.rel, it.name));
     else if (it.kind === 'skill'){ if (inGhost) playDemo(inGhost, it.sk); toast(skillInfo(it.sk), 8000); openLearn(it.sk); }
@@ -4721,7 +4748,7 @@ function updateFPS(dt){
   const kE = touchMode ? '點「<b>互動</b>」' : '按 <b>E</b>', kT = touchMode ? '點「<b>交談</b>」' : '按 <b>T</b>';   // 手機版顯示按鈕名稱
   if (mode === 'fps'){
     const b = nearDoor(), n = nearNPC(), hints = [];
-    if (b) hints.push(sealed(b) ? `⛔「${esc(b.name)}」是禁地，不得擅入` : b.forbidden ? `${kE} 以掌門身分進入禁地「${esc(b.name)}」` : `${kE} 進入「${esc(b.name)}」`);
+    if (b) hints.push(sealed(b) ? `⛔「${esc(b.name)}」是禁地，不得擅入` : b.forbidden ? `${kE} 以掌門身分進入禁地「${esc(b.name)}」` : `${kE} ${b.tower ? "搭" + esc(b.dept) + "大樓的電梯" : "進入「" + esc(b.name) + "」"}`);
     if (!b && mode === 'fps' && !RIT.on && !player.boat){ const sv = nearServant(); const fb = sv ? null : nearFab(); if (sv) hints.push(`${kE} 與${sv.label}說話`); else if (fb) hints.push(fb.history ? `${kE} 看台灣晶圓代工的歷史` : `${kE} 看「${FAB_STEPS[fb.i][0]}」介紹`); else if (nearLearn()) hints.push(`${kE} ${nearLearn().hint}`); else if (nearInfo()) hints.push(`${kE} ${nearInfo().hint}`); else if (nearStatue()) hints.push(`${kE} 與愛因斯坦像合影`); }
     if (!b && mode === 'fps' && !RIT.on){ if (nearBurner()) hints.push(`${kE} 上香`); else if (nearWenchang()) hints.push(`${kE} 參拜（三鞠躬／念經／祈願）`); }
     if (player.boat) hints.push(FISH.on ? (FISH.win > 0 ? `‼ 有魚上鉤！${kE} 收竿` : `🎣 釣魚中……浮標往下沉時 ${kE} 收竿`) : nearInfo() ? `${kE} ${nearInfo().hint}` : landSpot() ? `${kE} 靠岸下船` : `${kE} 拋竿釣魚・W A S D 划船`);
@@ -4738,7 +4765,7 @@ function updateFPS(dt){
     inHover = hit && hit.distance < 4.5 ? hit.object.userData.item : hallNear();
     inPicks.forEach(pk => pk.userData.label.material.color.set(pk.userData.item === inHover ? '#ffffff' : '#c8bfae'));
     if (inHover){
-      const t = inHover.kind === 'tower' ? '去挑戰「' + inHover.name + '」' : inHover.kind === 'room' ? (inHover.r ? '走進「' + inHover.name + '」' : '回大廳') : inHover.who ? '請' + inHover.who + '教「' + inHover.name + '」' : /^(ck|lesson)$/.test(inHover.kind) ? '看「' + inHover.name + '」' : inHover.kind === 'exit' ? '離開樓閣' : inHover.kind === 'up' ? '回到上一層' : inHover.kind === 'dir' ? `進入書架「${inHover.name}」` : inHover.kind === 'skill' ? `觀看「${inHover.name}」的虛影演示` : `翻閱「${inHover.name}」`;
+      const t = inHover.kind === 'lift' ? '搭電梯到其他樓層' : inHover.kind === 'tower' ? '去挑戰「' + inHover.name + '」' : inHover.kind === 'room' ? (inHover.r ? '走進「' + inHover.name + '」' : '回大廳') : inHover.who ? '請' + inHover.who + '教「' + inHover.name + '」' : /^(ck|lesson)$/.test(inHover.kind) ? '看「' + inHover.name + '」' : inHover.kind === 'exit' ? '離開樓閣' : inHover.kind === 'up' ? '回到上一層' : inHover.kind === 'dir' ? `進入書架「${inHover.name}」` : inHover.kind === 'skill' ? `觀看「${inHover.name}」的虛影演示` : `翻閱「${inHover.name}」`;
       tgt.innerHTML = `${kE} 或點擊：${esc(t)}`; tgt.style.display = 'block';
     } else if (player.pos.z > inL/2 - 3.5){ tgt.innerHTML = kE + (player.b.unit && player.room ? ' 回大廳' : ' 離開樓閣'); tgt.style.display = 'block'; }
     else tgt.style.display = 'none';
@@ -4789,7 +4816,7 @@ function item(entry, x, z, rotY){
 }
 async function enterInterior(b, rel){
   let d;
-  if (b.unit) return enterHall(b);
+  if (b.unit) return b.tower ? openLift(b) : enterHall(b);
   if (b.skillHall){ if (!SKILLDB.loaded) return toast('武學資料還沒載入'); d = skillListing(rel); }
   else if (WEB) d = webListing(rel);
   else { try { d = await api('list', {p:rel}); } catch (e) { return toast('進不去：' + e.message); } }
@@ -7305,15 +7332,13 @@ function townSolid(x, y, z){                          // 飛行時：島的土�
   // 路牌：廣場東邊出口、數學區入口（橫跨馬路的指示牌，兩面都看得到）
   const over = (x, z, r, front, back, hw = 6.6) => { const n = new THREE.Group(); n.position.set(x, 0, z); n.rotation.y = r; L.add(n); for (const s of [-1, 1]) cube(0.45, 7.4, 0.45, steel, s*hw, 3.7, 0, n); cube(hw*2 + 0.4, 0.4, 0.4, steel, 0, 7.2, 0, n); cube(10.2, 2.8, 0.2, steel, 0, 5.8, 0, n, false);
     [front, back].forEach((t, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(10, 2.6), new THREE.MeshBasicMaterial({map:textCanvas([[t[0], 78, F, 62], [t[1], 38, G, 144]], 740, 192, '#1c6b45', F)})); m.position.set(0, 5.8, k ? -0.12 : 0.12); if (k) m.rotation.y = Math.PI; n.add(m); }); };
-  over(108, PLZ.z, -Math.PI/2, ['物理資優鎮', '前方左轉・高中數學鎮走到底右轉'], ['格物廣場', '高中物理鎮・星光街']);
-  over(-58, 318, Math.PI/2, ['國中理化鎮', '直走到底左轉'], ['格物廣場', '高中物理鎮・晶圓一廠']);
-  over(-26, 440, Math.PI/2, ['國中理化鎮', '物理 11 章・化學 9 章'], ['高中物理鎮', '左轉往格物廣場・右轉往大學物理鎮']);
-  over(26, 440, -Math.PI/2, ['高中數學鎮', '數學一、二・3A、4A・選修數學甲'], ['高中物理鎮', '右轉往格物廣場・左轉往大學物理鎮']);
-  over(0, 500, Math.PI, ['大學物理鎮', '普通物理 32 章'], ['高中物理鎮', '左轉國中理化鎮・右轉高中數學鎮'], 9.4);
-  for (let i = 0; i < 2; i++) for (let x = GIFT.x0 + 6; x < GIFT.x1; x += 32) for (const s of [-1, 1]) lantern(L, x, GIFT.z[i] + s*4.4);
+  // 路牌：東大路、西大路上每個鎮的前後，和市區往外的路口
+  for (const [x, z, r, a, b] of [[70, 318, -Math.PI/2, ['東大路', '左轉國中理化鎮・右轉高中物理鎮、高中數學鎮'], ['諾貝爾獎殿堂', '右轉格物廣場・左轉諾貝爾獎殿堂']], [-70, 318, Math.PI/2, ['西大路', '左轉資優物理鎮、大學普物鎮・右轉科學城'], ['諾貝爾獎殿堂', '左轉格物廣場・右轉諾貝爾獎殿堂']],
+    [COL.e, 40, 0, ['物理挑戰塔', '登天梯・往滄海上空'], ['東大路', '國中理化鎮・高中物理鎮・高中數學鎮']], [COL.e, 268, 0, ['國中理化鎮', '直走・再往前是物理挑戰塔'], ['高中物理鎮', '直走・再往前是高中數學鎮']], [COL.e, 478, 0, ['高中物理鎮', '直走'], ['高中數學鎮', '直走']],
+    [COL.w, 28, 0, ['觀海碼頭', '坐船・釣魚'], ['西大路', '科學城・資優物理鎮・大學普物鎮']], [COL.w, 312, 0, ['科學城', '直走左轉・晶圓廠、研究院'], ['資優物理鎮', '直走・再往前是大學普物鎮']], [COL.w, 512, 0, ['資優物理鎮', '直走'], ['大學普物鎮', '直走']]]) over(x, z, r, b, a);
   const post = (x, z, r, rows) => { const n = new THREE.Group(); n.position.set(x, 0, z); n.rotation.y = r; L.add(n); for (const s of [-1, 1]) cube(0.18, 3.2, 0.18, steel, s*1.7, 1.6, 0, n); cube(4.4, 0.62*rows.length + 0.4, 0.14, steel, 0, 2.9, 0, n, false); solidBox(L, x, z, 1, 1, 3);
     const h = 74*rows.length + 36; for (const k of [0, 1]){ const m = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.62*rows.length + 0.26), new THREE.MeshBasicMaterial({map:textCanvas(rows.map((t, i) => [t[k], 46, i ? F : G, 56 + i*74]), 512, h, '#1c6b45', F)})); m.position.set(0, 2.9, k ? -0.14 : 0.14); if (k) m.rotation.y = Math.PI; n.add(m); } };
-  post(46.6, PLZ.z - 9, -Math.PI/2, [['↑ 物理資優鎮', '↑ 格物廣場'], ['↑ 高中數學鎮', '↑ 高中物理鎮'], ['↗ 星光街', '↑ 探界晶圓一廠']]);
+  post(46.6, PLZ.z - 9, -Math.PI/2, [['↑ 東大路', '↑ 格物廣場'], ['↖ 國中理化鎮', '↗ 諾貝爾獎殿堂'], ['↗ 高中物理鎮', '↑ 西大路']]); post(-52, PLZ.z + 8, Math.PI/2, [['↑ 西大路', '↑ 格物廣場'], ['↗ 科學城', '↗ 諾貝爾獎殿堂'], ['↖ 資優物理鎮', '↑ 東大路']]);
   // 每冊前面的立體標誌
   const ball = (r, c, em) => new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), new THREE.MeshPhongMaterial({color:c, emissive:em || '#000000', shininess:80})), put = (o, x, y, z, p) => { o.position.set(x, y, z); p.add(o); return o; }, basic = c => new THREE.MeshBasicMaterial({color:c});
   const dots = (g, f, n, c) => { for (let i = 0; i < n; i++){ const [x, y] = f(i/(n - 1)); cube(0.24, 0.24, 0.24, basic(c), x, y, 0, g, false); } };
@@ -7327,7 +7352,7 @@ function townSolid(x, y, z){                          // 飛行時：島的土�
     g => { axes(g, 1.4); const f = x => 3.2 + Math.sin(x*1.1)*1.3; dots(g, u => { const x = (u - 0.5)*7; return [x, f(x)]; }, 40, '#7ab8ff'); const l = cube(3.4, 0.12, 0.12, basic('#ffd45a'), 0, 0, 0, g, false), p = put(ball(0.26, '#ff7a5a', '#6a1a00'), 0, 0, 0, g); return t => { const x = Math.sin(t*0.6)*3; p.position.set(x, f(x), 0.1); l.position.set(x, f(x), 0.1); l.rotation.z = Math.atan(1.43*Math.cos(x*1.1)); }; },
     g => { const e = put(new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.08, 6, 56), M.silver), 0, 3.4, 0, g); e.scale.y = 0.62; const c = Math.sqrt(1 - 0.62*0.62)*2.6, q = [-1, 1].map(s => put(ball(0.26, '#d9a5ff', '#4a1a7a'), s*c, 3.4, 0, g)), p = put(ball(0.32, '#ffd45a', '#6a4a00'), 0, 0, 0, g), k = q.map(() => cube(1, 0.08, 0.08, basic('#c79bf2'), 0, 0, 0, g, false)); return t => { const x = Math.cos(t*0.8)*2.6, y = Math.sin(t*0.8)*2.6*0.62; p.position.set(x, 3.4 + y, 0); k.forEach((m, i) => { const fx = (i ? 1 : -1)*c, dx = x - fx; m.scale.x = Math.hypot(dx, y); m.position.set(fx + dx/2, 3.4 + y/2, 0); m.rotation.z = Math.atan2(y, dx); }); }; }
   ];
-  // 物理資優鎮 13 個部分的標誌，順序和 ckgifted 首頁相同
+  // 資優物理鎮 13 個部分的標誌，順序和 ckgifted 首頁相同
   const stand = (g, y) => cube(0.4, y, 0.4, M.gold, 0, y/2 + 0.4, 0, g), bar = (g, w, h, d, c, x, y, z) => cube(w, h, d, basic(c), x || 0, y || 0, z || 0, g, false), grp = (g, x, y, z) => put(new THREE.Group(), x, y, z || 0, g), ring = (r, k, m) => new THREE.Mesh(new THREE.TorusGeometry(r, k, 6, 48), m);
   MATH.art.push(
     g => { stand(g, 2); const c = grp(g, 0, 2.6); bar(c, 3, 0.18, 0.18, '#ff6a5a', 1.5); bar(c, 0.18, 0.18, 3, '#5ab4ff', 0, 0, 1.5); bar(c, 0.22, 3, 0.22, '#ffd45a', 0, 1.5); return t => { c.rotation.y = t*0.6; }; },                                     // 兩個向量和它們的外積
@@ -7495,6 +7520,7 @@ function enterHall(b, room = ''){
     const RM = roomsOf(b.unit); RM.forEach((k, i) => { const x = (i - (RM.length - 1)/2)*gap; cube(w - 0.8, 0.05, L*0.45, mat(ROOMS[k].c), x, 0.03, -L/2 + L*0.225, inRoot, false); hallDoor(b, k, x, -L/2 + 0.45, w); });
     hallPic(roomTex(900, 112, (q, put) => { q.fillStyle = '#2b1a12'; q.fillRect(0, 0, 900, 112); q.strokeStyle = '#c9962f'; q.lineWidth = 7; q.strokeRect(5, 5, 890, 102); q.textAlign = 'center'; put(b.name, 450, 58, 72, '#f2cf73', 840); }), 6.4, 0.8, 0, 6.42, -L/2 + 0.5, inRoot);
     for (const sx of [-1, 1]) cube(0.7, 0.9, 0.7, M.lantern, sx*8.6, 5.6, 0, inRoot, false);
+    if (b.tower) hallLift(b, hallTall() ? -9.2 : -9.3, 2.4);
     if (TOWN.t[b.unit]) hallTower(b, hallTall() ? 7.6 : 8, 2.4);
   } else {
     const sp = room === 'guide' ? 5.6 : 4.3, groups = room === 'media' ? u.topics.map(([tp, its]) => [tp, its.map(x => u.list.find(o => o.id === x[0] && o.topic === tp))]) : bySec(room === 'guide' ? guideSecs(b.unit) : stopsOf(room, b.unit));
@@ -7524,6 +7550,17 @@ function enterHall(b, room = ''){
   player.b = b; player.room = room; player.rel = b.rel + (room ? '/' + ROOMS[room].n : ''); player.pos.set(0, 0, L/2 - (room ? 5.2 : 6.6)); player.yaw = room && hallTall() ? 0.42 : 0; player.pitch = room ? -0.16 : -0.06; player.flying = false; player.boat = null;
   player.gy = 0; player.jh = 0; player.vy = 0; combat.sel = null; for (const k in keys) keys[k] = false;
   inRoot.add(player.p.g); player.p.g.position.copy(player.pos); player.p.g.rotation.set(0, Math.PI + player.yaw, 0); mode = 'interior';
+}
+// 大樓的電梯：在門口選樓層，在大廳也可以換樓層
+function openLift(b){
+  const L = allBuildings.filter(x => x.lift === b.lift), here = mode === 'interior' && player.b; freeMouse(); $('svcT').textContent = b.dept + '大樓'; svcButtons('<p>一層樓一個單元，要到哪一層？</p><div class="lift"></div>');
+  L.slice().reverse().forEach(x => { const e = document.createElement('button'), s = document.createElement('small'); e.type = 'button'; e.className = 'btn' + (x === here ? ' gold' : ''); e.textContent = x.floorNo + 'F　' + x.name; s.textContent = x === here ? '你在這裡' : x.sub || ''; e.append(s); e.onclick = () => { closeServant(); if (x !== here) enterHall(x); }; $('svcB').lastChild.append(e); });
+  $('svc').classList.add('on');
+}
+function hallLift(b, x, z){                              // 大廳左邊的電梯門
+  const g = new THREE.Group(), steel = mat('#c9d3dc'), dk = mat('#3a4654'); g.position.set(x, 0, z); g.rotation.y = Math.PI/2; inRoot.add(g); cube(4.2, 4.4, 0.4, dk, 0, 2.2, 0, g, false); for (const s of [-1, 1]) cube(1.6, 3.6, 0.1, steel, s*0.83, 1.85, 0.24, g, false); cube(0.4, 0.8, 0.1, M.gold, 1.86, 1.7, 0.24, g, false);
+  const sign = hallPic(roomTex(640, 150, (q, put) => { q.fillStyle = '#16304a'; q.fillRect(0, 0, 640, 150); q.strokeStyle = '#7fd6ff'; q.lineWidth = 8; q.strokeRect(6, 6, 628, 138); q.textAlign = 'center'; put('電梯', 320, 50, 54, '#ffffff', 600); put('你在 ' + b.floorNo + ' 樓，共 ' + b.lift.nFloor + ' 層', 320, 110, 38, '#bfe8ff', 590); }), 3.6, 0.84, 0, 4.9, 0.1, g);
+  hallPick(g, 4, 5, 2.6, 0.6, {kind:'lift', name:'電梯'}, sign);
 }
 function hallGo(r){ if (r && ROOMS[r] && hallDoors.some(d => d.k === r && d.shut)) return toast(player.b.math ? `「${player.b.name}」的${ROOMS[r].n}建置中，寫好後會自己開門` : `「${player.b.name}」的${ROOMS[r].n}還在準備中，先到多媒體區看動畫與影片`); enterHall(player.b, r); }
 const hallBack = () => player.b.unit && player.room ? hallGo('') : leaveInterior();
@@ -7565,7 +7602,7 @@ $('ckX').onclick = closeCk;
 function hallDrawer(b){                                  // 全景點樓閣：右側列出教材
   drawerB = b; document.body.classList.add('drawer'); $('drawer').classList.add('on'); $('dtitle').textContent = b.name; $('crumbs').textContent = b.dept; $('dexplorer').style.display = 'none';
   const dl = $('dlist'), u = CKU.get(b.unit); dl.replaceChildren();
-  const go = document.createElement('button'); go.className = 'btn gold hrow'; go.textContent = '走進這座樓閣'; go.onclick = () => travel(b, true); dl.append(go); if (TOWN.t[b.unit]){ const e = document.createElement('button'); e.className = 'btn hrow'; e.textContent = '去這個單元的挑戰塔'; e.onclick = () => goTower(b.unit); dl.append(e); }
+  const go = document.createElement('button'); go.className = 'btn gold hrow'; go.textContent = b.tower ? '到大樓門口' : '走進這座樓閣'; go.onclick = () => travel(b, !b.tower); dl.append(go); if (b.tower){ $('dtitle').textContent = b.dept + '大樓'; allBuildings.filter(x => x.lift === b.lift).reverse().forEach(x => { const e = document.createElement('button'); e.className = 'btn hrow'; e.textContent = x.floorNo + 'F　' + x.name + (x.sub === '建置中' ? '（建置中）' : ''); e.onclick = () => travel(x, true); dl.append(e); }); return; } if (TOWN.t[b.unit]){ const e = document.createElement('button'); e.className = 'btn hrow'; e.textContent = '去這個單元的挑戰塔'; e.onclick = () => goTower(b.unit); dl.append(e); }
   for (const k in LESSON) if (lessonHas(k, b.unit)){ const e = document.createElement('button'); e.className = 'btn hrow'; e.textContent = LESSON[k].n; e.onclick = () => openLesson(k, b.unit); dl.append(e); }
   u.topics.forEach(([tp, its]) => {
     const h = document.createElement('div'); h.className = 'msg'; h.textContent = tp; dl.append(h);
@@ -7578,22 +7615,19 @@ const at = (g, x, z) => g.localToWorld(new THREE.Vector3(x, 0, z));
 const W3 = (x, z) => new THREE.Vector3(x, GY, z);
 const PLACES = [
   {name:'山門廣場', note:SECT + '的山門，進場的地方', gate:W3(19, 121), ax:-Math.PI/2, land:W3(0, 124), see:W3(0, 95)},
-  {name:'格物廣場', note:'教學區的中心，走幾步就到各分區', gate:W3(20.5, PLZ.z - 16.5), ax:0, land:W3(19.5, PLZ.z - 12.6), see:W3(0, PLZ.z), pitch:0.1},
-  {name:'國中理化鎮', town:'j', note:'國中理化，比課本難一點，接得上高中', gate:W3(-104, JUN.z - 8.5), ax:Math.PI/2, land:W3(-99, JUN.z), see:W3(-140, JUN.z), pitch:0.06},
-  {name:'高中數學鎮', town:'m', note:'六冊二十一章', gate:W3(104, MATH.z - 8.5), ax:-Math.PI/2, land:W3(99, MATH.z), see:W3(140, MATH.z), pitch:0.06},
-  {name:'物理資優鎮', town:'g', note:'物理奧林匹亞、學科能力競賽程度，52 個單元', gate:W3(117.5, 236), ax:0, land:W3(GIFT.x, 243), see:W3(GIFT.x, GIFT.z[0]), pitch:0.06},
-  {name:'大學物理鎮', town:'v', note:'大一普通物理，用微積分重新想一遍', gate:W3(12.5, UNI2.z - 60), ax:Math.PI, land:W3(0, UNI2.z - 64), see:W3(0, UNI2.z), pitch:0.06},
+  {name:'格物廣場', note:'市區的中心，倒數螢幕、新聞、科學新知和名人路人', gate:W3(20.5, PLZ.z - 16.5), ax:0, land:W3(19.5, PLZ.z - 12.6), see:W3(0, PLZ.z), pitch:0.1},
+  ...[['國中理化鎮', 'j', '茅草屋・國中理化，比課本難一點，接得上高中'], ['高中物理鎮', 'p', '青瓦樓閣・基礎物理和選修 I 到選修 V'], ['高中數學鎮', 'm', '白色洋樓・六冊二十一章'], ['資優物理鎮', 'g', '玻璃大樓・物理奧林匹亞、學科能力競賽程度，52 個單元'], ['大學普物鎮', 'v', '科技高塔・大一普通物理，用微積分重新想一遍']].map(([name, town, note]) => { const T = TS[town], d = T.dir, x = d > 0 ? COL.e : COL.w; return {name, town, note, gate:W3(x - d*10.5, T.cz - 9.5), ax:d*Math.PI/2, land:W3(x + d*6, T.cz), see:W3(T.cx, T.cz), pitch:0.1}; }),
   {name:'物理挑戰塔', note:'滄海上空的浮空島，一個單元一座塔，每月金榜', gate:TOWN.at(TOWN.e + 0.9, 11.5), ax:TOWN.e + 0.9 + Math.PI, land:TOWN.at(TOWN.e, 9), see:TOWN.at(0, 0), pitch:0.1},
   {name:'宗門大殿', note:SECT + '的主殿，全山最大的建築', gate:at(center.g, -17, 8), ax:Math.PI/2, land:at(center.g, -3, 13), see:at(center.g, 0, -4)},
   {name:'文昌殿', note:'上香、拜文昌', gate:at(wenIsl.g, 21, -2.6), ax:wenIsl.g.rotation.y, land:at(wenIsl.g, 16, 4), see:at(wenIsl.g, 0, 1)},
   {name:'武學閣', note:'演武峰', gate:at(skillB.isl.g, 2.6, -9), ax:skillB.isl.g.rotation.y, land:at(skillB.isl.g, 0, -2), see:at(skillB.isl.g, skillB.lx, skillB.lz + 5)},
   {name:'週測塔', note:'二升三黃金週測，看場次、開始作答', gate:at(towerB.isl.g, 2, -4.4), ax:towerB.isl.g.rotation.y, land:at(towerB.isl.g, 1, 3), see:at(towerB.isl.g, towerB.lx, towerB.lz + 5)},
-  {name:'觀海碼頭', note:'坐船、釣魚、海洋生物', gate:W3(90, 29.5), ax:0, land:W3(85, 34), see:W3(82, 21)},
-  {name:'科學城', note:'27 位科學家', gate:W3(-181, 161.6), ax:0, land:W3(-180, 168), see:W3(-160, 168)},
-  {name:'大學區', note:'傅科擺、特斯拉線圈', gate:W3(-66.8, 183), ax:0, land:W3(-72, 189), see:W3(-74, 206)},
+  {name:'觀海碼頭', note:'坐船、釣魚、海洋生物', gate:W3(-129, 8), ax:-Math.PI/2, land:W3(-142, 10), see:W3(-150, -14)},
+  {name:'科學城', note:'27 位科學家', gate:W3(-311, 161.6), ax:0, land:W3(-310, 168), see:W3(-290, 168)},
+  {name:'大學區', note:'傅科擺、特斯拉線圈', gate:W3(-196.8, 183), ax:0, land:W3(-202, 189), see:W3(-204, 206)},
   {name:'物理研究院', note:'模擬與競賽', gate:at(INST.isl.g, 9, 26), ax:INST.isl.g.rotation.y, land:at(INST.isl.g, 0, 29), see:at(INST.isl.g, 0, 16)},
   {name:'探界晶圓一廠', note:'晶片怎麼做', bare:true, gate:at(FAB.g, -62.6, -9), ax:Math.PI/2, land:at(FAB.g, -68, 4), see:at(FAB.g, -56, 4)},
-  {name:'諾貝爾獎殿堂', note:'得主與貢獻', gate:at(NOBEL.g, 11, 40.5), ax:0, land:at(NOBEL.g, 0, 47), see:at(NOBEL.g, 0, 28)}
+  {name:'諾貝爾獎殿堂', note:'得主與貢獻', gate:at(NOBEL.g, 12, 44), ax:Math.PI, land:at(NOBEL.g, 0, 47), see:at(NOBEL.g, 0, 28)}
 ];
 PLACES.forEach(p => { p.yaw = Math.atan2(p.land.x - p.see.x, p.land.z - p.see.z); p.go = () => { travel(p.land, false, p.yaw); if (p.pitch) player.pitch = p.pitch; }; });
 function goTower(u){ const p = TOWN.pt[u].clone(), t = TOWN.t[u].p; travel(p, false, Math.atan2(p.x - t.x, p.z - t.z)); player.pitch = 0.12; }
@@ -7639,14 +7673,14 @@ function mapPins(){
   const box = $('mpins'); MAP.pins = [];
   const pin = (kind, name, w, o) => { const e = document.createElement('button'), t = document.createElement('span'); e.type = 'button'; e.className = 'pin ' + kind + ' ' + (o.side || 'b'); e.setAttribute('aria-label', name); t.textContent = name; e.append(document.createElement('i'), t); box.append(e);
     const p = {kind, name, x:w.x, z:w.z, e, t, side:o.side || 'b', ...o}; e.onclick = () => { if (!MAP.moved) mapPick(p); }; MAP.pins.push(p); return p; };
-  const SIDE = {山門廣場:'r', 格物廣場:'r', 高中數學鎮:'r', 物理資優鎮:'r', 國中理化鎮:'l', 大學物理鎮:'r', 宗門大殿:'l', 文昌殿:'l', 武學閣:'r', 週測塔:'r', 物理挑戰塔:'t', 觀海碼頭:'b', 科學城:'b', 大學區:'l', 物理研究院:'r', 探界晶圓一廠:'l', 諾貝爾獎殿堂:'t'};
-  GATES.forEach(s => pin('gt', s.name, s.name === '宗門大殿' ? {x:0, z:HALL.z} : s.name === '週測塔' ? {x:42, z:-18} : s.p, {gate:s, side:s.area && depts.some(d => d.dept === s.name && d.site) ? ([...GIFT.z, JUN.z, UNI2.z].some(q => s.p.z > q && s.p.z < q + 24) ? 'b' : 't') : s.area ? (s.p.x < 0 ? 'l' : 'r') : SIDE[s.name]})); MAP.pins.forEach(p => { if (p.gate && !p.gate.g) p.e.className = p.e.className.replace('gt', 'gt zn'); });
-  allBuildings.filter(b => b.unit).forEach(b => pin('hl', b.name, at(b.isl.g, b.lx, b.lz), {b, side:b.isl.g.position.x < 0 ? 'l' : 'r'}));
+  const SIDE = {山門廣場:'r', 格物廣場:'r', 高中數學鎮:'r', 高中物理鎮:'r', 資優物理鎮:'l', 國中理化鎮:'r', 大學普物鎮:'l', 宗門大殿:'l', 文昌殿:'l', 武學閣:'r', 週測塔:'r', 物理挑戰塔:'t', 觀海碼頭:'t', 科學城:'l', 大學區:'b', 物理研究院:'l', 探界晶圓一廠:'l', 諾貝爾獎殿堂:'t'};
+  GATES.forEach(s => pin('gt', s.name, s.name === '宗門大殿' ? {x:0, z:HALL.z} : s.name === '週測塔' ? {x:42, z:-18} : s.p, {gate:s, side:s.area ? (Math.abs(Math.sin(s.yaw)) > 0.5 ? (s.yaw > 0 ? 'r' : 'l') : 'b') : SIDE[s.name]})); MAP.pins.forEach(p => { if (p.gate && p.gate.area) p.e.className = p.e.className.replace('gt', 'gt zn'); });
+  // 第三層：單元。大樓一棟一個標示，把每一層的單元由上往下列出來；一排房子的字一上一下錯開，才不會擠在一起
+  allBuildings.filter(b => b.unit && (!b.tower || b.lift === b)).forEach(b => { const w = at(b.isl.g, b.lx, b.lz), y = b.isl.g.rotation.y, row = Math.abs(Math.sin(y)) < 0.5; if (b.tower){ const n = b.names.map((t, k) => (k + 1) + 'F ' + t).reverse(), p = pin('hl', n.join('\n'), w, {b, lines:n, side:row ? (Math.cos(y) > 0 ? 't' : 'b') : Math.sin(y) > 0 ? 'l' : 'r'}); p.title = b.dept + '大樓'; p.e.classList.add('tw'); } else pin('hl', b.name, w, {b, side:row ? (b.no%2 ? 't' : 'b') : Math.sin(y) > 0 ? 'l' : 'r'}); });
   TOWN.units.forEach((u, i) => pin('hl', unitName(u) + '塔', TOWN.t[u].p, {tower:u, side:TOWN.t[u].p.x < TOWN.cx ? 'l' : 'r'}));
   const lake = pin('lb', '滄海', {x:-190, z:-90}, {side:'b'}); lake.e.disabled = true;
   if (DORM.isl) pin('pl', '弟子居所', new THREE.Vector3(0, 0, DORM.isl.g.position.z), {side:'r', note:SECT + '弟子的寢舍'});
   if (BACK.isl) pin('pl', '後山洞府', new THREE.Vector3(0, 0, BACK.isl.g.position.z), {side:'l', note:'長老各有一座庭院，掌門洞府在最裡面'});
-  pin('pl', '高中物理鎮', {x:0, z:352}, {side:'r', note:TOWN_ABOUT.p});
   pin('pl', '星光街', {x:92, z:PLZ.z + 22}, {side:'r', note:'廣場東邊的街區，有歌手、舞者和 YouTuber'});
   if (cliffIsl) pin('pl', '思過崖', cliffIsl.g.position, {side:'l', note:'犯了門規才會來的地方'});
   MAP.me = pin('me', '我', {x:0, z:0}, {side:'t'});
@@ -7659,37 +7693,43 @@ function openMap(){
   if (!MAP.ready) requestAnimationFrame(() => setTimeout(() => { mapPhoto(); $('mwait').style.display = 'none'; }, 30));
 }
 function mapDraw(){
-  const b = $('amap'), W = b.clientWidth, H = b.clientHeight; if (!W) return; MAP.min = Math.min(W, H)/(MAP.r*2); MAP.s = Math.max(MAP.min, Math.min(9, MAP.s));
+  const b = $('amap'), W = b.clientWidth, H = b.clientHeight; if (!W) return; MAP.min = Math.min(W, H)/(MAP.r*2); MAP.s = Math.max(MAP.min, Math.min(12, MAP.s));
   const lim = (c, m, v) => { const h = v/2/MAP.s; return h >= MAP.r ? m : Math.max(m - MAP.r + h, Math.min(m + MAP.r - h, c)); }, low = MAP.sel ? 190/MAP.s : 0, cz = MAP.cz; MAP.cx = lim(MAP.cx, MAP.x, W); MAP.cz = lim(cz, MAP.z, H); if (cz > MAP.cz) MAP.cz = Math.min(cz, MAP.cz + low);
   const X = x => W/2 + (x - MAP.cx)*MAP.s, Y = z => H/2 + (z - MAP.cz)*MAP.s, k = MAP.r*2*MAP.s;
   $('mimg').style.transform = `translate(${X(MAP.x - MAP.r)}px,${Y(MAP.z - MAP.r)}px)`; $('mimg').style.width = $('mimg').style.height = k + 'px';
-  const small = W < 500, hallOn = MAP.s >= 2.3, put = [[W - 74, 0, W, 215]], show = [];   // 右上角是按鈕，字不要壓在下面
+  const small = W < 500, T2 = small ? 1.5 : 1.7, T3 = 4.2, hallOn = MAP.s >= T3, tiny = Math.min(W, H) < 500 && MAP.s < T2, put = [[W - 74, 0, W, 215]], show = []; b.classList.toggle('tiny', tiny);   // 右上角是按鈕，字不要壓在下面
   for (const p of [MAP.me, ...(MAP.sel ? [MAP.sel] : []), ...MAP.pins.filter(p => p !== MAP.me && p !== MAP.sel)]){
-    const x = X(p.x), y = Y(p.z), on = x > -20 && y > -20 && x < W + 20 && y < H + 20 && (p.kind !== 'hl' || hallOn) && (!(p.kind === 'gt' && p.gate.area) || MAP.s >= (depts.some(d => d.dept === p.name && d.site) ? 1.5 : 0.95)); p.e.style.display = on ? '' : 'none'; if (!on) continue;
-    p.e.style.transform = `translate(${x}px,${y}px)`; const m = p === MAP.me ? 20 : p.kind === 'gt' ? 14 : p.kind === 'lb' ? 0 : 8; p.box = [x - m, y - m, x + m, y + m]; show.push([p, x, y]);
+    const x = X(p.x), y = Y(p.z), on = x > -20 && y > -20 && x < W + 20 && y < H + 20 && (p.kind !== 'hl' || hallOn) && (!(p.kind === 'gt' && p.gate.area || p.kind === 'pl') || MAP.s >= T2); p.e.style.display = on ? '' : 'none'; if (!on) continue;
+    p.e.style.transform = `translate(${x}px,${y}px)`; const m = p === MAP.me ? (tiny ? 13 : 20) : p.kind === 'gt' ? (tiny ? 8 : 14) : p.kind === 'lb' ? 0 : 8; p.box = [x - m, y - m, x + m, y + m]; show.push([p, x, y]);
   }
-  { const top = p => /鎮$|挑戰塔/.test(p.name); show.sort((a, b) => top(b[0]) - top(a[0])); }
+  { const top = p => p.kind === 'me' || p === MAP.sel ? 9 : /鎮$|^文昌殿|^格物廣場|研究院$/.test(p.name) ? 5 : p.kind === 'gt' && !p.gate.area ? (/殿|塔|晶圓|科學城/.test(p.name) ? 4.5 : 4) : p.kind === 'gt' ? 3 : p.kind === 'hl' && hallOn ? 3.5 : 1; show.sort((a, b) => top(b[0]) - top(a[0])); }      // 位置不夠時，上面的階層先放
   for (const [p, x, y] of show){                          // 字會蓋到別的字或圖示時換一邊放，都放不下就只留圖示
-    const fs = p.kind === 'hl' ? 14 : p.kind === 'gt' ? (small ? 16 : 19) : p.kind === 'lb' ? 26 : 15, w = [...p.name].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0)*fs + 20, h = fs + 14; let hit = null;
-    const box = {l:[x - 15 - w, y - h/2], r:[x + 15, y - h/2], t:[x - w/2, y - 15 - h], b:[x - w/2, y + 15]};
-    for (const sd of new Set([p.side, ...(p.kind === 'hl' || p.kind === 'gt' && p.gate.area ? ['l', 'r'] : ['r', 'l', 'b', 't'])])){ const [L, T] = box[sd], q = [L, T, L + w, T + h];
-      if (p === MAP.me || (L > 8 && T > 8 && q[2] < W - 8 && q[3] < H - 8 && !put.some(o => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1]) && !show.some(([o]) => o !== p && q[0] < o.box[2] && q[2] > o.box[0] && q[1] < o.box[3] && q[3] > o.box[1]))){ hit = sd; put.push(q); break; } }
+    const fs = p.kind === 'hl' ? 14 : p.kind === 'gt' ? (p.gate.area ? (small ? 14 : 15) : small ? (tiny ? 13 : 15) : tiny ? 13 : MAP.s < T2 ? 17 : 19) : p.kind === 'lb' ? 26 : 15, w = Math.max(...(p.lines || [p.name]).map(n => [...n].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0)))*fs + (p.lines ? 30 : 20), h = p.lines ? p.lines.length*18 + 14 : fs + 14; const O = tiny && p.kind === 'gt' ? 9 : 15; let hit = null, far = null;
+    if (p.kind === 'gt') p.t.style.fontSize = fs + 'px';
+    const free = q => q[0] > 8 && q[1] > 8 && q[2] < W - 8 && q[3] < H - 8 && !put.some(o => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1]) && !show.some(([o]) => o !== p && q[0] < o.box[2] && q[2] > o.box[0] && q[1] < o.box[3] && q[3] > o.box[1]);
+    const box = {l:[x - O - w, y - h/2], r:[x + O, y - h/2], t:[x - w/2, y - O - h], b:[x - w/2, y + O]};
+    for (const sd of new Set([p.side, ...(p.kind === 'hl' ? ['b', 't', 'l', 'r'] : ['r', 'l', 'b', 't'])])){ const [L, T] = box[sd], q = [L, T, L + w, T + h];
+      if (p === MAP.me || free(q)) { hit = sd; put.push(q); break; } }
+    // 上面階層的名字一定要看得到：旁邊放不下就移到遠一點的空位，畫一條線連回去
+    if (!hit && p.kind === 'gt' && !p.gate.area) for (let d = tiny ? 20 : 34; d < (tiny ? 62 : 230) && !far; d += 9) for (let k = 0; k < 20 && !far; k++){ const a = (p.side === 'l' ? Math.PI : 0) + (k%2 ? 1 : -1)*Math.ceil(k/2)*Math.PI/10, cx = x + Math.cos(a)*(d + w/2), cy = y + Math.sin(a)*d, q = [cx - w/2, cy - h/2, cx + w/2, cy + h/2]; if (free(q)){ far = [cx - x, cy - y]; hit = p.side; put.push(q); } }
+    if (far || p.line){ p.line = p.line || p.e.insertBefore(document.createElement('u'), p.e.firstChild); p.line.style.display = far ? '' : 'none'; p.t.style.cssText = `font-size:${fs}px` + (far ? `;left:${far[0]}px;right:auto;top:${far[1]}px;bottom:auto;transform:translate(-50%,-50%)` : ''); if (far){ p.line.style.width = Math.hypot(...far) + 'px'; p.line.style.transform = `rotate(${Math.atan2(far[1], far[0])}rad)`; } }
     p.e.className = p.e.className.replace(/ [lrtb]$/, ' ' + (hit || p.side)); p.t.style.display = hit ? '' : 'none';
   }
 }
 function mapPick(p){
   if (MAP.sel) MAP.sel.e.classList.remove('sel'); MAP.sel = p && p !== MAP.me ? p : null; const c = $('mcard'); c.style.display = MAP.sel ? '' : 'none'; if (!MAP.sel) return p && mapDraw();
-  MAP.sel.e.className = MAP.sel.e.className.replace(/^pin/, 'pin sel'); const h = document.createElement('b'), n = document.createElement('span'), row = document.createElement('div'); h.textContent = p.name; c.replaceChildren(h, n, row);
+  MAP.sel.e.className = MAP.sel.e.className.replace(/^pin/, 'pin sel'); const h = document.createElement('b'), n = document.createElement('span'), row = document.createElement('div'); h.textContent = p.title || p.name; c.replaceChildren(h, n, row);
   const btn = (t, f, gold) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'btn' + (gold ? ' gold' : ''); e.textContent = t; e.onclick = f; row.append(e); };
-  if (p.gate){ n.textContent = p.gate.note; if (p.gate === GATE.on) n.textContent += '（你就在這裡）'; else btn('傳送過去', () => p.gate.go(), true); if (p.gate.area) btn('看這一區的樓閣', () => depts.some(d => d.dept === p.name && d.site) ? mapZoom(3.1/MAP.s, null, p.x, p.z) : mapZoom(3.1/MAP.s, null, p.x*1.9, p.z + 36)); }
+  if (p.gate){ n.textContent = p.gate.note; if (p.gate === GATE.on) n.textContent += '（你就在這裡）'; else btn('傳送過去', () => p.gate.go(), true); if (p.gate.area) btn('看這一區的單元', () => mapZoom(6.2/MAP.s, null, p.gate.cx, p.gate.cz)); const q = PLACES.find(q => q.name === p.name && q.town); if (q) btn('放大看分區', () => mapZoom(Math.max(1.75, Math.min($('amap').clientWidth, $('amap').clientHeight)/230)/MAP.s, null, TS[q.town].cx, TS[q.town].cz)); }
   else if (p.tower){ n.textContent = '物理挑戰塔・限時挑戰與練習'; btn('到塔前', () => goTower(p.tower), true); }
+  else if (p.lines){ n.textContent = '一層樓一個單元，選一層進去'; btn('到門口', () => travel(p.b, false), true); allBuildings.filter(x => x.lift === p.b).reverse().forEach(x => btn(x.floorNo + 'F ' + x.name + (x.sub === '建置中' ? '（建置中）' : ''), () => travel(x, true))); }
   else if (p.b){ n.textContent = p.b.dept + '・' + (p.b.sub || p.b.files + ' 項教材'); btn('到門口', () => travel(p.b, false), true); btn('進去看教材', () => travel(p.b, true)); }
   else n.textContent = p.note;
   btn('✕', () => { mapPick(null); mapDraw(); });
   const am = $('amap'), y = am.clientHeight/2 + (p.z - MAP.cz)*MAP.s, top = am.clientHeight - c.offsetHeight - 60; if (y > top) MAP.cz += (y - top)/MAP.s; mapDraw();   // 卡片不要蓋住選到的地方
 }
 function mapZoom(f, e, cx, cz){                          // 以指標所在的位置為中心縮放
-  const r = $('amap').getBoundingClientRect(), dx = e ? e.x - r.left - r.width/2 : 0, dy = e ? e.y - r.top - r.height/2 : 0, s0 = MAP.s; MAP.s = Math.max(MAP.min, Math.min(9, MAP.s*f));
+  const r = $('amap').getBoundingClientRect(), dx = e ? e.x - r.left - r.width/2 : 0, dy = e ? e.y - r.top - r.height/2 : 0, s0 = MAP.s; MAP.s = Math.max(MAP.min, Math.min(12, MAP.s*f));
   MAP.cx += dx/s0 - dx/MAP.s; MAP.cz += dy/s0 - dy/MAP.s; if (cx != null){ MAP.cx = cx; MAP.cz = cz; } mapDraw();
 }
 {
@@ -7713,7 +7753,7 @@ function renderAtlas(){
     sec('主要建築', '#9fd4ff', rows(GATES.filter(s => !s.area))); sec('高中課程分區', '#e2b552', rows(GATES.filter(s => s.area)));
     const m = document.createElement('p'); m.textContent = '要直接到某一座樓閣，在上面輸入單元名稱。'; box.append(m); return;
   }
-  depts.forEach(d => sec((d.site === 'g' ? '物理資優・' : '') + d.dept, d.color, allBuildings.filter(b => b.dept === d.dept && b.unit && hit(b.name + (q ? d.dept + TNAME[d.site || 'p'] : ''))).map(b => [b.name, b.sub || b.files + ' 項教材', () => travel(b, false)])));
+  depts.forEach(d => sec((d.site === 'g' ? '資優物理・' : '') + d.dept, d.color, allBuildings.filter(b => b.dept === d.dept && b.unit && hit(b.name + (q ? d.dept + TNAME[d.site || 'p'] : ''))).map(b => [b.name, b.sub || b.files + ' 項教材', () => travel(b, false)])));
   sec('物理挑戰塔', '#7a4bb0', TOWN.units.filter(u => hit(unitName(u) + '塔') || q && hit('物理挑戰塔')).map(u => [unitName(u) + '塔', '限時挑戰', () => goTower(u)]));
   if (q) sec('教材', '#e2b552', [...CKU.values()].filter(u => hit(u.name)).flatMap(u => Object.keys(LESSON).filter(k => lessonHas(k, u.id)).map(k => [u.name + '・' + LESSON[k].n, `共 ${lessonHas(k, u.id)} ${LESSON[k].u}`, () => openLesson(k, u.id)])));
   if (q) sec('小節', '#9fd4ff', [...CKU.values()].flatMap(u => [...stopsOf('learn', u.id).filter(x => hit(x.t) || hit(x.s || '')).map(x => [x.t, u.name + '・自主學習區', () => openLesson('learn', u.id, x.id)]), ...guideSecs(u.id).filter(x => hit(x.t) || x.ls.some(hit)).map(x => [x.t, u.name + '・老師來教你', () => openLesson('guide', u.id, x.id)])]).slice(0, 24));
@@ -7724,7 +7764,7 @@ function renderAtlas(){
 $('atlasBtn').onclick = () => openAtlas(); $('aclose').onclick = closeAtlas; $('aq').oninput = () => { renderAtlas(); atlasView($('aq').value.trim() ? 'list' : 'map'); if (!$('aq').value.trim()) mapDraw(); };
 // ----- 各分區的標誌：大路旁一眼認得出來 -----
 // 傳送門在廣場靠山門那一端的角落、臨路的邊上，正對第一座樓閣的大門；標誌留在廣場中間
-const areaSpot = isl => ({gx:(isl.g.rotation.y > 0 ? 1 : -1)*(isl.w/2 - 9.6)});
+const areaSpot = isl => ({gx:isl.mx ? isl.lift : (isl.g.rotation.y > 0 ? 1 : -1)*(isl.w/2 - 7.6)});
 const AREA_FX = [];
 {
   const ball = (r, c, em) => new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshPhongMaterial({color:c, emissive:em || '#000000', shininess:80}));
@@ -7750,8 +7790,8 @@ const AREA_FX = [];
       return t => { p.rotation.y = t*0.5; m.position.set(Math.cos(t*0.7)*4, 4 + Math.sin(t*0.7)*1.2, Math.sin(t*0.7)*1.6); }; }
   };
   depts.forEach(d => {
-    const isl = islands.find(i => i.name === d.dept), g = new THREE.Group(); g.position.set(0, 0, 10.5); isl.g.add(g);
-    cube(isl.w < 24 ? 8 : 12, 0.5, 5.2, M.stoneLight, 0, 0.25, 0, g); solidBox(isl.g, 0, 10.5, isl.w < 24 ? 8 : 12, 5, 7);
+    const isl = islands.find(i => i.name === d.dept), lb = isl.buildings[0], g = new THREE.Group(); isl.mx = 0; isl.mz = 10.5; if (lb.tower){ isl.lift = lb.lx; isl.mx = d.site === 'v' ? 14 : 8.5; isl.mz = 6; } g.position.set(isl.mx, 0, isl.mz); isl.g.add(g);
+    cube(isl.w < 24 ? 8 : 12, 0.5, 5.2, M.stoneLight, 0, 0.25, 0, g); solidBox(isl.g, isl.mx, isl.mz, isl.w < 24 ? 8 : 12, 5, 7);
     AREA_FX.push((d.math != null ? MATH.art[d.math] : make[d.dept])(g));
   });
 }
@@ -7761,8 +7801,9 @@ function updateAreas(t){
 // ----- 樓閣招牌：固定在大門正上方的屋簷，正對街道；走近才出現，再靠近才看得到有幾項教材 -----
 const SIGNS = [];
 allBuildings.filter(b => b.unit).forEach(b => {
-  const p = new THREE.Group(); p.position.set(b.lx, 5.2, b.lz + 5.5); b.isl.g.add(p);
+  const p = new THREE.Group(), D = b.tower && towerDims(b.lift); p.position.set(b.lx, D ? 0.8 + D.h0 + (b.floorNo - 0.42)*D.h : 5.2, b.lz + (D ? 5.45 : 5.5)); b.isl.g.add(p);
   const face = (lines, w, h, sx, sy, y, back) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), new THREE.MeshBasicMaterial({map:textCanvas(lines, w, h, '#3a2216', '#c9962f')})); m.position.y = y; p.add(m); if (back) cube(sx, sy, 0.12, M.darkWood, 0, y, -0.07, p, false); return m; };
+  if (D){ const uni = b.site === 'v', Y = D.h*0.02, draw = t => textCanvas([[b.floorNo + 'F　' + b.name, 104, t === '建置中' ? '#b9c4cc' : '#ffffff', 82]], 960, 160, uni ? '#0d2a3c' : '#24364a', uni ? '#7ff0ff' : '#dfe5ea'), m = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 1.53), new THREE.MeshBasicMaterial({map:draw(b.sub)})); m.position.y = Y; p.add(m); cube(9.3, 1.65, 0.14, M.darkWood, 0, Y, -0.09, p, false); SIGNS.push({p, sub:null, b, w:null}); b.sign = t => { m.material.map.dispose(); m.material.map = draw(t); }; return; }
   face([[b.name, 104, '#ffe08a', 82]], 640, 160, 7.6, 1.9, 0, true);
   const line = t => [[t, 46, t === '建置中' ? '#ffb27a' : '#e8dcc0', 41]], sub = face(line(b.sub || b.files + ' 項教材'), 320, 80, 2.2, 0.55, -1.6); SIGNS.push({p, sub, b, w:null});
   b.sign = t => { sub.material.map.dispose(); sub.material.map = textCanvas(line(t), 320, 80, '#3a2216', '#c9962f'); };
@@ -7772,7 +7813,7 @@ function updateSigns(){
   const c = camera.position;
   for (const s of SIGNS){
     if (!s.w) s.w = s.p.getWorldPosition(new THREE.Vector3());
-    const dx = c.x - s.w.x, dz = c.z - s.w.z, d = Math.hypot(dx, dz, c.y - s.w.y); s.p.visible = d < 60; if (!s.p.visible) continue;
+    const dx = c.x - s.w.x, dz = c.z - s.w.z, d = Math.hypot(dx, dz, c.y - s.w.y); s.p.visible = d < (s.sub ? 60 : 90); if (!s.p.visible || !s.sub) continue;
     s.sub.visible = d < 24 || s.b.sub === '建置中';
   }
 }
@@ -7842,12 +7883,12 @@ function stoneGate(g){                                 // 石造拱門：台階�
 }
 {
   scene.updateMatrixWorld(true);
-  const spots = depts.map(d => { const isl = islands.find(i => i.name === d.dept), gx = areaSpot(isl).gx, land = at(isl.g, gx, 5.5), yaw = isl.g.rotation.y; return {name:d.dept, note:d.dept === EXTRA ? '課本以外的單元，陸續增加' : d.site === 'g' ? '物理資優：' + SITE.g.books[d.math - SITE.m.books.length].s : d.site ? TNAME[d.site] : '高中物理鎮', area:true, ax:yaw, gate:at(isl.g, gx, 14.5), land, yaw, go(){ travel(land, false, yaw); }}; }), isM = q => depts.some(d => d.math != null && d.dept === q.name); spots.push(...PLACES); spots.sort((a, b) => isM(a) - isM(b));      // 地圖上字擠在一起時，先顯示「高中數學鎮」，放大才看到各冊
+  const spots = depts.map(d => { const isl = islands.find(i => i.name === d.dept), gx = areaSpot(isl).gx, land = at(isl.g, gx, 5.5), yaw = isl.g.rotation.y; return {name:d.dept, cx:isl.g.position.x, cz:isl.g.position.z, note:d.dept === EXTRA ? '課本以外的單元，陸續增加' : d.site === 'g' ? '資優物理：' + SITE.g.books[d.math - SITE.m.books.length].s : d.site ? TNAME[d.site] : '高中物理鎮', area:true, ax:yaw, gate:at(isl.g, gx, 14.5), land, yaw, go(){ travel(land, false, yaw); }}; }), isM = q => depts.some(d => d.math != null && d.dept === q.name); spots.push(...PLACES); spots.sort((a, b) => isM(a) - isM(b));      // 地圖上字擠在一起時，先顯示「高中數學鎮」，放大才看到各冊
   for (const q of spots){
     for (const v of [q.gate, q.land]){ const y = groundAt(v.x, v.z, v.y + 1); if (y !== null) v.y = y; }
     if (q.area){                                         // 分區不放傳送門（老師 2026-12-28：太密集），只在分區標誌的台座上立一塊名碑；地圖和清單仍可直接過去
-      const isl = islands.find(i => i.name === q.name), n = new THREE.Group(); n.position.set(0, 1.35, 14); n.scale.setScalar(isl.w < 50 ? 0.9 : 1.15); isl.g.add(n); n.add(steleSign(q.name)); cube(5, 0.5, 1.5, mat('#566271', stoneTex), 0, -1.05, 0, n);
-      solidBox(isl.g, 0, 14, 7, 1, 2.6); q.gate.copy(at(isl.g, 0, 14)); GATES.push({name:q.name, note:q.note, area:true, ax:q.ax, w:q.land, yaw:q.yaw, go:q.go, p:q.gate}); continue;
+      const isl = islands.find(i => i.name === q.name), n = new THREE.Group(); n.position.set(isl.mx, 1.35, isl.mz + 3.5); n.scale.setScalar(isl.w < 50 ? 0.9 : 1.15); isl.g.add(n); n.add(steleSign(q.name)); cube(5, 0.5, 1.5, mat('#566271', stoneTex), 0, -1.05, 0, n);
+      solidBox(isl.g, isl.mx, isl.mz + 3.5, 7, 1, 2.6); q.gate.copy(at(isl.g, isl.mx, isl.mz + 3.5)); GATES.push({cx:q.cx, cz:q.cz, name:q.name, note:q.note, area:true, ax:q.ax, w:q.land, yaw:q.yaw, go:q.go, p:q.gate}); continue;
     }
     if (q.bare){ GATES.push({name:q.name, note:q.note, ax:q.ax, w:q.land, yaw:q.yaw, go:q.go, p:q.gate}); continue; }      // 就在格物廣場旁邊，走路就到，不另外立門
     const g = new THREE.Group(); g.position.copy(q.gate); g.rotation.y = q.ax; scene.add(g); stoneGate(g);
@@ -7907,7 +7948,7 @@ function join(role, rec){
   const P = $('pause').querySelector('p'); P.innerHTML = HELP;
   if (WC.root) scene.updateMatrixWorld(true);
   enterFPS(meP); player.pitch = 0.07; player.yaw = 0;
-  toast(meP.guest ? `歡迎，${rec.name}！穿過石碑山門往上走是${SECT}，回頭是大路和三大區` : '按 F（手機點「御劍」）就能飛', 5000);
+  toast(meP.guest ? `歡迎，${rec.name}！穿過石碑山門往上走是${SECT}，回頭是市區和各個小鎮` : '按 F（手機點「御劍」）就能飛', 5000);
   fromHash();
 }
 $('gform').onsubmit = e => { e.preventDefault(); const [n, err] = checkName($('gname').value); $('gerr').textContent = err; if (n) join('guest', {no:900, name:n, gender:$('gform').gs.value, pers:'好學', title:'訪客', robe:'#cdbb98'}); };
@@ -7923,25 +7964,25 @@ if (MEMBER){                                             // 門人：不經過�
   } else { $('gmeN').textContent = '名冊裡找不到你的人物'; $('gmeT').textContent = '你的帳號編號是 ' + AUTH.no + '，請告訴老師。'; $('ggo').style.display = 'none'; }
 } else if (GW.err) $('gnote').textContent = GW.err;
 $('asMaster').onclick = () => meP ? enterFPS(meP) : openGate();
-// ===== 五個小鎮：國中理化、高中物理、高中數學、物理資優、大學物理（老師 2026-12-29：不同教材依科別分開，一個小鎮一個小鎮的感覺；科學家也走得到） =====
+// ===== 五個小鎮的鎮門、中庭和街燈（位置見 build.py 的 TS，回字形排法見 layout.js）；市區的店面、諾貝爾廣場、林蔭大道 =====
 const SCI_IN = k => CITY.sci.filter(s => (s.town || 'c') === k && !s.trip).map(s => s.label);
 {
   const L = LAND.g, stone = mat('#8b939b', stoneTex), wood = M.darkWood, basic = c => new THREE.MeshBasicMaterial({color:c}), shiny = (c, e) => new THREE.MeshPhongMaterial({color:c, emissive:e || '#000000', shininess:90}), put = (o, x, y, z, p) => { o.position.set(x, y, z); p.add(o); return o; };
   const grp = (x, z, r, p = L) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = r || 0; p.add(g); return g; }, ball = (r, m, x, y, z, p) => put(new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m), x, y, z, p), tube = (a, b, h, m, x, y, z, p, n = 20) => put(new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, n), m), x, y, z, p);
   const bench = (g, x, z, r) => { const b = grp(x, z, r, g); for (let i = 0; i < 3; i++) cube(2.8, 0.1, 0.24, M.wood, 0, 0.55, -0.28 + i*0.28, b, false); for (const s of [-1, 1]) cube(0.14, 0.55, 0.7, stone, s*1.1, 0.28, 0, b, false); };
   const bed = (g, x, z, w, d, cs) => { cube(w, 0.36, d, M.stoneLight, x, 0.18, z, g, false); cube(w - 0.4, 0.4, d - 0.4, mat('#5a8f4a', noiseTex), x, 0.24, z, g, false); for (let i = 0; i < w*d/2; i++) cube(0.34, 0.5, 0.34, mat(cs[i%cs.length]), x + rand(-w/2 + 0.5, w/2 - 0.5), 0.62, z + rand(-d/2 + 0.5, d/2 - 0.5), g, false); };
-  // 鎮門：面朝 +z（鎮外），half 是門柱離路中心多遠；每個鎮的柱子和屋頂不一樣
-  const gateOfTown = (k, x, z, r, half) => {
-    const g = grp(x, z, r), H = 7.6, sg = put(new THREE.Group(), 0, H + (k === 'p' ? 2.5 : 1.45), 0, g); sg.scale.setScalar(half > 7 ? 1.7 : 1.45); sg.add(steleSign(TNAME[k])); const W = half*2;
+  const gateOfTown = (k, x, z, r, half, fence) => {
+    const g = grp(x, z, r), H = 7.6, sg = put(new THREE.Group(), 0, H + ({p:2.5, j:2.5, v:1.7}[k] || 1.45), 0, g); sg.scale.setScalar(half > 7 ? 1.7 : 1.45); sg.add(steleSign(TNAME[k])); const W = half*2;
     for (const s of [-1, 1]){ const X = s*half; solidBox(g, X, 0, 1.7, 1.7, 7);
-      if (k === 'j') ['#e0503c', '#f2b632', '#3f8fd0', '#58a84e', '#e88a2c'].forEach((c, i) => cube(1.5, 1.52, 1.5, mat(c, noiseTex), X, 0.76 + i*1.52, 0, g));
+      if (k === 'j'){ const log = mat('#7a5634', plankTex); cube(1.2, H, 1.2, log, X, H/2, 0, g); cube(0.5, H*0.7, 0.5, log, X + s*1.1, H*0.35, 0, g); for (const y of [1.6, 5.2]) cube(1.4, 0.3, 1.4, mat('#d8b45a', noiseTex), X, y, 0, g, false); }
       else if (k === 'm'){ cube(1.3, H, 1.3, mat('#eef1f5', noiseTex), X, H/2, 0, g); for (let i = 0; i < 4; i++) cube(1.4, 0.24, 1.4, mat('#3f6fb8'), X, 1.2 + i*1.8, 0, g, false); }
-      else if (k === 'g'){ cube(2, H + 1.6, 2, mat('#b9b4a8', stoneTex), X, (H + 1.6)/2, 0, g); for (const a of [-0.7, 0.7]) for (const b of [-0.7, 0.7]) cube(0.6, 0.7, 0.6, mat('#8d887c', stoneTex), X + a, H + 1.95, b, g, false); cube(0.9, 3.4, 0.1, mat('#7a2f3a'), X, 5, 1.06, g, false); }
-      else if (k === 'v'){ cube(1.7, H, 1.7, mat('#a4503c', stoneTex), X, H/2, 0, g); cube(2, 0.4, 2, mat('#f2ede2'), X, H, 0, g); cube(2, 0.6, 2, mat('#f2ede2'), X, 0.3, 0, g); ball(0.5, mat('#f2ede2'), X, H + 2.6, 0, g); cube(0.5, 2, 0.5, mat('#f2ede2'), X, H + 1.2, 0, g); }
+      else if (k === 'g'){ cube(1.7, H + 1, 1.7, mat('#4a5663'), X, (H + 1)/2, 0, g); cube(1.8, H - 1.6, 1, mat('#6fa9c8', null, {emissive:'#143042'}), X, H/2, 0, g, false); for (const y of [0.3, H + 1.1]) cube(2.1, 0.5, 2.1, mat('#dfe5ea'), X, y, 0, g); }
+      else if (k === 'v'){ cube(1.8, H + 2.4, 1.8, mat('#1e2a3c'), X, H/2 + 1.2, 0, g); for (const a of [-1, 1]) for (const b of [-1, 1]) cube(0.2, H + 2.8, 0.2, mat('#7ff0ff', null, {emissive:'#22b8d8'}), X + a*0.92, H/2 + 1.4, b*0.92, g, false); cube(2.4, 0.6, 2.4, mat('#c9d6e2'), X, 0.3, 0, g); }
       else { cube(1.1, H, 1.1, M.pillar, X, H/2, 0, g); cube(1.7, 0.7, 1.7, M.stoneLight, X, 0.35, 0, g); }
-      if (k !== 'p'){ const F = {j:'#f2b632', m:'#eef1f5', g:'#b9b4a8', v:'#a4503c'}[k], n = 24; for (let i = 0; i < n; i += 3){ cube(0.4, 1.3, 0.4, mat(F, noiseTex), s*(half + 2.4 + i), 0.65, 0, g, false); } for (const y of [0.55, 1.05]) cube(n, 0.14, 0.16, mat(darken(F, 0.18)), s*(half + 1 + n/2), y, 0, g, false); solidBox(g, s*(half + 1 + n/2), 0, n, 0.5, 1.3); }
+      if (fence){ const F = {j:'#7a5634', m:'#eef1f5', v:'#c9d6e2'}[k], n = fence; for (let i = 0; i <= n; i += 3) cube(0.4, k === 'j' ? 1 + (i%2)*0.3 : 1.3, 0.4, mat(F, noiseTex), s*(half + 1.6 + i), 0.65, 0, g, false); for (const y of [0.55, 1.05]) cube(n, 0.14, 0.16, k === 'v' ? mat('#7ff0ff', null, {emissive:'#22b8d8'}) : mat(darken(F, 0.18)), s*(half + 1 + n/2), y, 0, g, false); solidBox(g, s*(half + 1 + n/2), 0, n, 0.5, 1.3); }
     }
-    const bm = {j:mat('#fdf6e6'), m:mat('#3f6fb8'), g:mat('#8d887c', stoneTex), v:mat('#f2ede2'), p:M.pillar}[k]; cube(W + (k === 'p' ? 3 : 1.4), 0.8, 1.3, bm, 0, H, 0, g);
+const bm = {j:mat('#7a5634', plankTex), m:mat('#3f6fb8'), g:mat('#dfe5ea'), v:mat('#c9d6e2'), p:M.pillar}[k]; if (k === 'j') for (let i = 0; i < 3; i++) cube(W + 3.4 - i, 0.4, 2.6 - i*0.8, mat(['#c9a24a', '#d8b45a', '#b98f3c'][i], noiseTex), 0, H + 0.4 + i*0.35, 0, g, false); if (k === 'v') cube(W + 1.6, 0.2, 1.5, mat('#7ff0ff', null, {emissive:'#22b8d8'}), 0, H + 0.5, 0, g, false);
+    cube(W + (k === 'p' ? 3 : 1.4), 0.8, 1.3, bm, 0, H, 0, g);
     if (k === 'm') for (const s of [-1, 1]){ const b = cube(half*1.32, 0.35, 0.35, mat('#3f6fb8'), s*half*0.54, H + 3.4, -0.9, g); b.rotation.z = -s*0.62; }
     if (k === 'p'){ cube(W + 5, 0.4, 2.6, mat('#3a4a5e', noiseTex), 0, H - 0.75, 0, g); cube(W + 3.4, 0.35, 1.9, M.gold, 0, H + 0.5, 0, g, false); }
     return g;
@@ -7950,68 +7991,94 @@ const SCI_IN = k => CITY.sci.filter(s => (s.town || 'c') === k && !s.trip).map(s
   const board = (k, g, x, z, r, rows) => {
     const b = grp(x, z, r, g); for (const s of [-1, 1]) cube(0.22, 3.4, 0.22, wood, s*2.3, 1.7, 0, b); cube(5, 2.4, 0.16, wood, 0, 2.5, 0, b); cube(5.6, 0.24, 0.8, M.gold, 0, 3.85, 0, b, false); solidBox(b, 0, 0, 5, 0.6, 3);
     for (const s of [0, 1]){ const m = put(new THREE.Mesh(new THREE.PlaneGeometry(4.7, 2.15), new THREE.MeshBasicMaterial({map:textCanvas([[TNAME[k], 62, '#ffe08a', 56], ...rows.map((t, i) => [t, 32, '#f3ead8', 122 + i*46])], 640, 292, '#24352e', '#c9962f')})), 0, 2.5, s ? -0.1 : 0.1, b); if (s) m.rotation.y = Math.PI; }
-    b.updateWorldMatrix(true, false); INFO.push({p:b.localToWorld(new THREE.Vector3(0, 0, 0)), r:4.2, title:TNAME[k], hint:'看「' + TNAME[k] + '」介紹', get html(){ const who = SCI_IN(k).concat(k === 'p' ? SCI_IN('q') : []), D = depts.filter(d => k === 'p' ? !d.site && allBuildings.some(b => b.dept === d.dept && b.unit) : d.site === k); return `<p class="fabs">${TOWN_ABOUT[k]}</p>` + D.map(d => `<div class="fabh"><b>${esc(d.dept)}</b><span>${allBuildings.filter(b => b.dept === d.dept && b.unit).map(b => esc(b.name) + (b.sub === '建置中' ? '（建置中）' : '')).join('、')}</span></div>`).join('') + `<p class="fabs">現在在鎮上的科學家：${who.length ? who.map(esc).join('、') : '剛好都不在，等一下就會有人走過來'}。</p>`; }});
+    b.updateWorldMatrix(true, false); INFO.push({p:b.localToWorld(new THREE.Vector3(0, 0, 0)), r:4.2, title:TNAME[k], hint:'看「' + TNAME[k] + '」介紹', get html(){ const who = SCI_IN(k), D = depts.filter(d => k === 'p' ? !d.site && allBuildings.some(b => b.dept === d.dept && b.unit) : d.site === k); return `<p class="fabs">${TOWN_ABOUT[k]}</p>` + D.map(d => `<div class="fabh"><b>${esc(d.dept)}</b><span>${allBuildings.filter(b => b.dept === d.dept && b.unit).map(b => esc(b.name) + (b.sub === '建置中' ? '（建置中）' : '')).join('、')}</span></div>`).join('') + `<p class="fabs">現在在鎮上的科學家：${who.length ? who.map(esc).join('、') : '剛好都不在，等一下就會有人走過來'}。</p>`; }});
   };
-  // 國中、數學：鎮門 → 廣場 → 街；廣場長 34 公尺，路從中間穿過，北半邊是地標，南半邊是介紹牌、花圃和椅子
-  const square = (g, m, cs) => { cube(68, 0.05, 32, m, 0, 0.02, 0, g, false); for (const s of [-1, 1]){ bed(g, s*8, 10, 1, 1, cs); bed(g, s*8, -10, 1, 1, cs); } };
-  for (const [k, T, s] of [['j', JUN, -1], ['m', MATH, 1]]){
-    gateOfTown(k, s*112, T.z, -s*Math.PI/2, 6.8); const g = grp(s*131, T.z, 0), cs = k === 'j' ? ['#f29ab0', '#f7c04a', '#ff7a5a'] : ['#ffffff', '#8fb8f0', '#d8c8ff'];
-    cube(32, 0.05, 68, mat(k === 'j' ? '#f3dca6' : '#dfe6f0', tileTex), 0, 0.02, 0, g, false); cube(k === 'j' ? 14 : 15, 0.4, k === 'j' ? 14 : 15, M.stoneLight, 0, 0.2, -20, g); solidBox(g, 0, -20, 13, 13, 6);
-    board(k, g, 0, 13, 0, k === 'j' ? ['國中物理 11 章・國中化學 9 章', '每一節都說明高中會怎麼用到'] : ['六冊二十一章', '數學一、二・3A、4A・選修數學甲']); for (const u of [-1, 1]){ bed(g, u*9.5, 20, 7, 4, cs); bed(g, u*9.5, 29, 7, 4, cs); bench(g, u*4.2, 24.5, -u*Math.PI/2); lantern(g, u*13, 8); lantern(g, u*13, -8); townTree(k, g, u*13, -31, 1); townTree(k, g, u*13, 32, 1); }
-    if (k === 'j'){                                         // 大燒瓶：裡面的顏色慢慢變，泡泡往上冒；旁邊是磁鐵和天平
-      const f = grp(-1.5, -20, 0, g), gl = new THREE.MeshPhongMaterial({color:'#dff4ff', transparent:true, opacity:0.32, depthWrite:false, shininess:140}), lq = new THREE.MeshPhongMaterial({color:'#e0508a', emissive:'#401028', transparent:true, opacity:0.85}); tube(1.6, 5, 6.4, gl, 0, 3.6, 0, f, 28); tube(1.6, 1.6, 3.4, gl, 0, 8.5, 0, f, 28); tube(2, 2, 0.35, M.silver, 0, 10.2, 0, f, 28); tube(3.2, 4.85, 3.4, lq, 0, 2.15, 0, f, 28);
-      const bb = [...Array(9)].map((_, i) => [ball(0.28 + (i%3)*0.1, basic('#ffd9ea'), 0, 0, 0, f), i*0.7, i/9]), hue = new THREE.Color(); TOWN_FX.push(t => { hue.setHSL((t*0.02)%1, 0.65, 0.55); lq.color.copy(hue); bb.forEach(([m, a, q]) => { const y = (t*0.22 + q)%1; m.position.set(Math.cos(a*3)*(1.6 - y), 1 + y*8.4, Math.sin(a*3)*(1.6 - y)); }); });
-      const mg = grp(9.6, -14, -0.5, g); for (const u of [-1, 1]){ cube(1, 3, 1, mat('#d8402e'), u*1.5, 2, 0, mg); cube(1, 1, 1, mat('#e8edf2'), u*1.5, 0.5, 0, mg); } cube(4, 1.1, 1, mat('#d8402e'), 0, 3.9, 0, mg); solidBox(mg, 0, 0, 4, 1.2, 4);
-      const sc = grp(-11, -13, 0.4, g); cube(0.4, 4, 0.4, M.gold, 0, 2, 0, sc); cube(2, 0.4, 1.2, stone, 0, 0.2, 0, sc); solidBox(sc, 0, 0, 2, 1.4, 3); const ar = put(new THREE.Group(), 0, 4, 0, sc); cube(5, 0.2, 0.2, M.gold, 0, 0, 0, ar, false); const pans = [-1, 1].map(u => { const p = put(new THREE.Group(), u*2.4, 0, 0, ar); cube(0.06, 1.6, 0.06, M.silver, 0, -0.8, 0, p, false); cube(1.6, 0.12, 1.6, M.gold, 0, -1.6, 0, p, false); cube(0.7, 0.7, 0.7, mat(u > 0 ? '#3f8fd0' : '#f2b632'), 0, -1.2, 0, p, false); return p; }); TOWN_FX.push(t => { const a = Math.sin(t*0.9)*0.16; ar.rotation.z = a; pans.forEach(p => { p.rotation.z = -a; }); });
-    } else {                                              // 三個互相嵌套、反方向慢轉的正多面體，外圈是立體座標
+  // 每個鎮：鎮門在靠大路那一側，中庭一圈環路，中間是廣場和地標；cs 是花的顏色
+  const COURT = {j:{m:mat('#dcc08a', noiseTex), g:M.grass, cs:['#f29ab0', '#f7c04a', '#ff7a5a'], rows:['國中物理 11 章・國中化學 9 章', '每一節都說明高中會怎麼用到']}, p:{m:mat('#cfc8ba', stoneTex), g:M.grass, cs:['#e0503c', '#f2cf73', '#ffffff'], rows:['基礎物理・選修 I 到選修 V', '青瓦樓閣，一座一個單元']}, m:{m:mat('#dfe6f0', tileTex), g:M.grass, cs:['#ffffff', '#8fb8f0', '#d8c8ff'], rows:['六冊二十一章', '數學一、二・3A、4A・選修數學甲']}, g:{m:mat('#c3ccd4', tileTex), g:mat('#7fae72', noiseTex), cs:['#c04a5a', '#e8c24a', '#ffffff'], rows:['13 棟大樓・52 個單元', '搭電梯選樓層，一層一個單元']}, v:{m:mat('#4a5668', tileTex), g:mat('#33404f', noiseTex), cs:['#7ff0ff', '#b48aff', '#6affc0'], rows:['5 棟高塔・32 章', '搭電梯選樓層，一層一章']}};
+  for (const k in TS){
+    const T = TS[k], C = COURT[k], hx = T.hx - 8.4, hz = T.hz - 8.4, d = T.dir, g = grp(T.cx, T.cz, 0), gx = d > 0 ? 155.6 : -161.6, open = !T.plan.some(([s]) => s[0] === (d > 0 ? 'W' : 'E'));
+    gateOfTown(k, gx, T.cz, -d*Math.PI/2, 6.8, open ? T.hz + 26 : 0); cube(hx*2, 0.05, hz*2, C.g, 0, 0.02, 0, g, false);
+    const pw = k === 'p' ? 46 : k === 'g' ? 40 : 30, pd = k === 'p' ? 36 : 30; cube(k === 'v' ? hx*2 - 6 : pw, 0.05, k === 'v' ? hz*2 - 6 : pd, C.m, 0, 0.045, 0, g, false); cube(hx*2, 0.05, 6, C.m, 0, 0.05, 0, g, false); cube(6, 0.05, hz*2, C.m, 0, 0.052, 0, g, false);      // 中庭：十字步道和中央廣場
+    if (d > 0 ? open : open) cube(Math.abs(T.cx - d*T.hx - gx) - 1, 0.04, 10, C.m, (gx + T.cx - d*T.hx)/2 - T.cx, 0.02, 0, g, false);
+    board(k, g, -d*(hx - 4), 8, -d*Math.PI/2, C.rows);
+    if (k !== 'v') for (const u of [-1, 1]) for (const v of [-1, 1]){ const X = u*(hx + pw/2)/2, Z = v*(hz + pd/2)/2; if (hx - pw/2 > 9) bed(g, X, v*7.5, Math.min(12, hx - pw/2 - 6), 3, C.cs); bed(g, u*8, Z, 5, Math.min(8, hz - pd/2 - 3), C.cs); townTree(k === 'p' ? 'j0' : k, g, u*(hx - 4), v*(hz - 4), 1.1); for (let x = pw/2 + 4; x < hx - 9; x += 13) townTree(k === 'p' ? 'j0' : k, g, u*x, v*(hz - 6), rand(0.9, 1.15)); }
+    for (const u of [-1, 1]) for (const v of [-1, 1]){ lantern(g, u*4.4, v*(hz - 2)); lantern(g, u*(hx - 2), v*4.6); bench(g, u*(pw/2 - 3), v*(pd/2 - 7), -u*Math.PI/2); }
+    for (const u of [-1, 1]) for (const v of [-1, 1]){ const X = u*(T.hx + 17), Z = v*(T.hz + 17); for (const [a, b] of [[-6, -6], [6, 5], [-5, 7]]) townTree(k === 'p' ? 'j0' : k, g, X + a, Z + b, 1.2); if (!(open && u === -d)) bed(g, X + 5, Z - 6, 5, 4, C.cs); }      // 四個角落
+  }
+  { const g = grp(TS.j.cx, TS.j.cz + 20, 0); cube(14, 0.4, 14, M.stoneLight, 0, 0.2, -20, g); solidBox(g, 0, -20, 13, 13, 6);      // 國中理化：大燒瓶、磁鐵、天平
+    const f = grp(-1.5, -20, 0, g), gl = new THREE.MeshPhongMaterial({color:'#dff4ff', transparent:true, opacity:0.32, depthWrite:false, shininess:140}), lq = new THREE.MeshPhongMaterial({color:'#e0508a', emissive:'#401028', transparent:true, opacity:0.85}); tube(1.6, 5, 6.4, gl, 0, 3.6, 0, f, 28); tube(1.6, 1.6, 3.4, gl, 0, 8.5, 0, f, 28); tube(2, 2, 0.35, M.silver, 0, 10.2, 0, f, 28); tube(3.2, 4.85, 3.4, lq, 0, 2.15, 0, f, 28);
+    const bb = [...Array(9)].map((_, i) => [ball(0.28 + (i%3)*0.1, basic('#ffd9ea'), 0, 0, 0, f), i*0.7, i/9]), hue = new THREE.Color(); TOWN_FX.push(t => { hue.setHSL((t*0.02)%1, 0.65, 0.55); lq.color.copy(hue); bb.forEach(([m, a, q]) => { const y = (t*0.22 + q)%1; m.position.set(Math.cos(a*3)*(1.6 - y), 1 + y*8.4, Math.sin(a*3)*(1.6 - y)); }); });
+    const mg = grp(9.6, -14, -0.5, g); for (const u of [-1, 1]){ cube(1, 3, 1, mat('#d8402e'), u*1.5, 2, 0, mg); cube(1, 1, 1, mat('#e8edf2'), u*1.5, 0.5, 0, mg); } cube(4, 1.1, 1, mat('#d8402e'), 0, 3.9, 0, mg); solidBox(mg, 0, 0, 4, 1.2, 4);
+    const sc = grp(-11, -13, 0.4, g); cube(0.4, 4, 0.4, M.gold, 0, 2, 0, sc); cube(2, 0.4, 1.2, stone, 0, 0.2, 0, sc); solidBox(sc, 0, 0, 2, 1.4, 3); const ar = put(new THREE.Group(), 0, 4, 0, sc); cube(5, 0.2, 0.2, M.gold, 0, 0, 0, ar, false); const pans = [-1, 1].map(u => { const p = put(new THREE.Group(), u*2.4, 0, 0, ar); cube(0.06, 1.6, 0.06, M.silver, 0, -0.8, 0, p, false); cube(1.6, 0.12, 1.6, M.gold, 0, -1.6, 0, p, false); cube(0.7, 0.7, 0.7, mat(u > 0 ? '#3f8fd0' : '#f2b632'), 0, -1.2, 0, p, false); return p; }); TOWN_FX.push(t => { const a = Math.sin(t*0.9)*0.16; ar.rotation.z = a; pans.forEach(p => { p.rotation.z = -a; }); });
+  }
+  { const g = grp(TS.m.cx, TS.m.cz + 20, 0); cube(15, 0.4, 15, M.stoneLight, 0, 0.2, -20, g); solidBox(g, 0, -20, 13, 13, 6);      // 高中數學：互相嵌套的正多面體
       const c = grp(0, -20, 0, g); cube(1.2, 2.4, 1.2, M.stoneLight, 0, 1.4, 0, c); const w = (geo, col) => { const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({color:col})), o = put(new THREE.Group(), 0, 7.2, 0, c); o.add(e); return o; };
       const A = w(new THREE.IcosahedronGeometry(4.4, 0), '#2f6fd0'), B = put(new THREE.Mesh(new THREE.OctahedronGeometry(2.6), new THREE.MeshPhongMaterial({color:'#7fb2f2', transparent:true, opacity:0.55, shininess:120, depthWrite:false})), 0, 7.2, 0, c), D = put(new THREE.Mesh(box(1.7, 1.7, 1.7), shiny('#ffc84a', '#4a3000')), 0, 7.2, 0, c);
       for (const v of new Set([...Array(A.children[0].geometry.attributes.position.count)].map((_, i) => ['x', 'y', 'z'].map((q, j) => A.children[0].geometry.attributes.position.array[i*3 + j].toFixed(3)).join()))){ const [x, y, z] = v.split(',').map(Number); ball(0.28, basic('#ffd45a'), x, y, z, A); }
       TOWN_FX.push(t => { A.rotation.set(t*0.12, t*0.22, 0); B.rotation.y = -t*0.35; D.rotation.set(t*0.3, t*0.5, 0); });
       for (const u of [-1, 1]){ const p = grp(u*10.5, -13, 0, g); if (u > 0) put(new THREE.Mesh(new THREE.ConeGeometry(1.9, 3.4, 4), shiny('#e8505f')), 0, 1.7, 0, p); else tube(1.4, 1.4, 3, shiny('#3aa17e'), 0, 1.5, 0, p); solidBox(p, 0, 0, 2.8, 2.8, 3); }
-    }
   }
-  { // 物理資優鎮：鎮門在南邊，門內東側是渾天儀廣場
-    gateOfTown('g', GIFT.x, 232, 0, 6.8); const g = grp(166, 229, 0); cube(56, 0.05, 32, mat('#cfc8ba', stoneTex), 0, 0.02, 0, g, false); cube(28, 0.05, 6, mat('#cfc8ba', stoneTex), -26, 0.022, -8, g, false); cube(13, 0.5, 13, stone, 0, 0.25, 0, g); cube(9, 0.5, 9, M.stoneLight, 0, 0.75, 0, g); solidBox(g, 0, 0, 12.6, 12.6, 6);
+  { // 高中物理：蛇擺（一排長度不同的單擺，一會兒整齊、一會兒像蛇一樣扭動）
+    const g = grp(TS.p.cx, TS.p.cz, 0); cube(22, 0.5, 9, stone, 0, 0.25, 0, g); cube(20, 0.4, 7, M.stoneLight, 0, 0.7, 0, g); solidBox(g, 0, 0, 21.6, 8.6, 10);
+    for (const s of [-1, 1]) for (const u of [-1, 1]) cube(0.6, 8.4, 0.6, M.pillar, s*9, 5, u*1.2, g).rotation.x = -u*0.1; cube(19.6, 0.6, 0.9, M.darkWood, 0, 9.2, 0, g); cube(20.6, 0.3, 1.6, M.gold, 0, 9.65, 0, g, false);
+    const P = [...Array(15)].map((_, i) => { const l = 3.4 + (14 - i)*0.24, p = put(new THREE.Group(), (i - 7)*1.18, 9, 0, g); cube(0.05, l, 0.05, M.silver, 0, -l/2, 0, p, false); ball(0.42, new THREE.MeshPhongMaterial({color:new THREE.Color().setHSL(i/16, 0.75, 0.55), shininess:90}), 0, -l, 0, p); return p; });
+    TOWN_FX.push(t => P.forEach((p, i) => { p.rotation.x = Math.sin(t*Math.PI*2*(18 + i)/50)*0.42; }));      // 50 秒回到整齊的一排
+    for (const u of [-1, 1]) for (const v of [-1, 1]){ const x = u*38, z = v*24; cube(16, 0.4, 11, M.stoneLight, x, 0.1, z, g, false); waterPlane(g, 14.6, 9.6, x, z, 0.36); solidBox(g, x, z, 16, 11, 0.8); for (const a of [-1, 1]) cherry(g, x + a*10.5, z + v*2, 1); }
+  }
+  { // 資優物理：渾天儀
+    const g = grp(TS.g.cx, TS.g.cz, 0); cube(13, 0.5, 13, stone, 0, 0.25, 0, g); cube(9, 0.5, 9, M.stoneLight, 0, 0.75, 0, g); solidBox(g, 0, 0, 12.6, 12.6, 6);
     const c = put(new THREE.Group(), 0, 6.6, 0, g), ring = (r, w, m, p) => { const o = new THREE.Mesh(new THREE.TorusGeometry(r, w, 8, 56), m); p.add(o); return o; }; for (const u of [-1, 1]) for (const v of [-1, 1]) cube(0.45, 4, 0.45, M.gold, u*3, 2.9, v*3, g); ring(4.6, 0.22, M.gold, c).rotation.x = Math.PI/2; ring(4.6, 0.16, M.gold, c);
     const a = put(new THREE.Group(), 0, 0, 0, c), b = put(new THREE.Group(), 0, 0, 0, a); ring(4, 0.16, M.silver, a); ring(3.3, 0.14, M.gold, b).rotation.x = Math.PI/2.6; ball(1.1, shiny('#3f7fd0', '#0a2040'), 0, 0, 0, c); const m = ball(0.35, basic('#ffe08a'), 3.3, 0, 0, b); TOWN_FX.push(t => { a.rotation.y = t*0.25; b.rotation.z = t*0.4; m.position.set(Math.cos(t*0.7)*3.3, Math.sin(t*0.7)*3.3*Math.cos(Math.PI/2.6), -Math.sin(t*0.7)*3.3*Math.sin(Math.PI/2.6)*-1); });
-    board('g', g, -17, 3, 0, ['13 個部分・52 個單元', '從高中內容讀到初選、複選程度']); for (const u of [-1, 1]){ bed(g, u*19 + 3, -11, 8, 4, ['#c04a5a', '#e8c24a']); lantern(g, u*9, 9); lantern(g, u*9, -9); bench(g, u*9.5, 0, -u*Math.PI/2); pine(g, u*25, 11, 1); }
+    for (const u of [-1, 1]) for (const v of [-1, 1]){ cube(12, 0.4, 8, mat('#dfe5ea'), u*38, 0.1, v*22, g, false); waterPlane(g, 11, 7, u*38, v*22, 0.36); solidBox(g, u*38, v*22, 12, 8, 0.8); }
   }
-  { // 大學物理鎮：大路穿過校園，路口四角是鐘樓、黑板教室、草坪和望遠鏡
-    const Z = UNI2.z, g = grp(0, Z, 0), white = mat('#f2ede2'), brick = mat('#a4503c', stoneTex); gateOfTown('v', 0, Z - 46, Math.PI, 9.2);
-    for (const u of [-1, 1]) for (const v of [-1, 1]) cube(25, 0.05, 34, (u*v > 0) ? mat('#7fb35c', grassTex) : mat('#d8cdbb', tileTex), u*20.5, 0.02, v*21.5, g, false);
-    const tw = grp(-20, -22, 0, g); cube(9, 1, 9, white, 0, 0.5, 0, tw); cube(6, 17, 6, brick, 0, 9.5, 0, tw); solidBox(tw, 0, 0, 8.6, 8.6, 20); for (const y of [6, 11.6]) cube(6.5, 0.4, 6.5, white, 0, y, 0, tw); cube(7, 0.8, 7, white, 0, 18.2, 0, tw); for (const u of [-1, 1]) for (const v of [-1, 1]) cube(0.8, 3.6, 0.8, white, u*2.7, 20.3, v*2.7, tw); cube(7, 0.7, 7, white, 0, 22.4, 0, tw); for (let i = 0; i < 4; i++) cube(6.4 - i*1.6, 1.2, 6.4 - i*1.6, mat('#2f5a4a', noiseTex), 0, 23.3 + i*1.2, 0, tw); tube(0.8, 1.5, 1.7, M.gold, 0, 20.6, 0, tw);
+  { // 大學普物：中央是會轉的全像原子，四角是鐘樓、黑板教室、觀星台和草坪
+    const g = grp(TS.v.cx, TS.v.cz, 0), white = mat('#dfe8f0'), brick = mat('#2b3a4e'), neon = mat('#7ff0ff', null, {emissive:'#22b8d8'});
+    const base = tube(5.4, 6, 0.8, white, 0, 0.4, 0, g, 36); base.castShadow = true; tube(4.4, 4.4, 0.1, neon, 0, 0.86, 0, g, 36); solidBox(g, 0, 0, 10.6, 10.6, 5); const beam = tube(3.4, 4, 9, new THREE.MeshBasicMaterial({color:'#4fd8ff', transparent:true, opacity:0.13, depthWrite:false, side:THREE.DoubleSide}), 0, 5.4, 0, g, 28), at0 = put(new THREE.Group(), 0, 7.6, 0, g); ball(1, basic('#ffd45a'), 0, 0, 0, at0);
+    const el = [0, 1, 2].map(i => { const p = put(new THREE.Group(), 0, 0, 0, at0); p.rotation.set(1.1, 0, i*Math.PI/1.5); p.add(new THREE.Mesh(new THREE.TorusGeometry(4.6, 0.07, 6, 56), basic('#7ff0ff'))); return ball(0.36, basic('#ffffff'), 4.6, 0, 0, p); }); TOWN_FX.push(t => { at0.rotation.y = t*0.35; el.forEach((e, i) => e.position.set(Math.cos(t*1.8 + i*2)*4.6, Math.sin(t*1.8 + i*2)*4.6, 0)); });
+    const tw = grp(-20, -22, 0, g); cube(9, 1, 9, white, 0, 0.5, 0, tw); cube(6, 17, 6, brick, 0, 9.5, 0, tw); solidBox(tw, 0, 0, 8.6, 8.6, 20); for (const y of [6, 11.6]) cube(6.5, 0.4, 6.5, white, 0, y, 0, tw); cube(7, 0.8, 7, white, 0, 18.2, 0, tw); for (const u of [-1, 1]) for (const v of [-1, 1]) cube(0.8, 3.6, 0.8, white, u*2.7, 20.3, v*2.7, tw); cube(7, 0.7, 7, white, 0, 22.4, 0, tw); for (let i = 0; i < 4; i++) cube(6.4 - i*1.6, 1.2, 6.4 - i*1.6, mat('#22b8d8', null, {emissive:'#0f6a80'}), 0, 23.3 + i*1.2, 0, tw); tube(0.8, 1.5, 1.7, M.gold, 0, 20.6, 0, tw);
     const hands = []; for (let i = 0; i < 4; i++){ const f = grp(0, 0, i*Math.PI/2, tw); const d = tube(2.2, 2.2, 0.15, white, 0, 14.8, 3.06, f, 28); d.rotation.x = Math.PI/2; for (let h = 0; h < 12; h++) cube(0.16, h%3 ? 0.3 : 0.55, 0.06, wood, Math.sin(h*Math.PI/6)*1.85, 14.8 + Math.cos(h*Math.PI/6)*1.85, 3.17, f, false).rotation.z = -h*Math.PI/6; hands.push([1.15, 0.22, 'h'], [1.75, 0.14, 'm']); for (const q of [-2, -1]){ const [l, w, k] = hands[hands.length + q], p = put(new THREE.Group(), 0, 14.8, 3.2, f); cube(w, l, 0.06, wood, 0, l/2 - 0.1, 0, p, false); hands[hands.length + q] = [p, k]; } }
     let tick = -9; TOWN_FX.push(t => { if (t - tick < 5 && t >= tick) return; tick = t; const n = new Date(), a = n.getMinutes()/60; for (const [p, k] of hands) p.rotation.z = -Math.PI*2*(k === 'm' ? a : (n.getHours()%12 + a)/12); });      // 鐘樓指的是現在的時間
-    { const b = grp(20, -26, 0, g), c = document.createElement('canvas'); c.width = 1024; c.height = 448; const q = c.getContext('2d'); q.fillStyle = '#17493d'; q.fillRect(0, 0, 1024, 448); q.strokeStyle = '#dfeee8'; q.lineWidth = 4; q.fillStyle = '#ffffff'; q.font = 'italic 62px Georgia,"Times New Roman",serif'; q.fillText('F = −dU/dx', 560, 96); q.fillText('∮ E · dA = Q/ε₀', 520, 216); q.fillText('∂²y/∂x² = (1/v²) ∂²y/∂t²', 330, 392); q.beginPath(); q.moveTo(60, 300); q.lineTo(480, 300); q.moveTo(60, 300); q.lineTo(60, 40); q.stroke(); q.strokeStyle = '#ffe08a'; q.lineWidth = 7; q.beginPath(); for (let i = 0; i <= 80; i++){ const x = i/80, y = 90 + 180*(1 - Math.pow(2*x - 1, 2)*1.1) - 60*Math.cos(x*9)*x; i ? q.lineTo(70 + x*390, y) : q.moveTo(70, y); } q.stroke();
+    { const b = grp(20, -24, 0, g), c = document.createElement('canvas'); c.width = 1024; c.height = 448; const q = c.getContext('2d'); q.fillStyle = '#17493d'; q.fillRect(0, 0, 1024, 448); q.strokeStyle = '#dfeee8'; q.lineWidth = 4; q.fillStyle = '#ffffff'; q.font = 'italic 62px Georgia,"Times New Roman",serif'; q.fillText('F = −dU/dx', 560, 96); q.fillText('∮ E · dA = Q/ε₀', 520, 216); q.fillText('∂²y/∂x² = (1/v²) ∂²y/∂t²', 330, 392); q.beginPath(); q.moveTo(60, 300); q.lineTo(480, 300); q.moveTo(60, 300); q.lineTo(60, 40); q.stroke(); q.strokeStyle = '#ffe08a'; q.lineWidth = 7; q.beginPath(); for (let i = 0; i <= 80; i++){ const x = i/80, y = 90 + 180*(1 - Math.pow(2*x - 1, 2)*1.1) - 60*Math.cos(x*9)*x; i ? q.lineTo(70 + x*390, y) : q.moveTo(70, y); } q.stroke();
       const T = new THREE.CanvasTexture(c); T.anisotropy = 4; cube(15, 7, 0.4, wood, 0, 4.4, 0, b); put(new THREE.Mesh(new THREE.PlaneGeometry(14.2, 6.2), new THREE.MeshBasicMaterial({map:T})), 0, 4.4, 0.24, b); for (const u of [-1, 1]) cube(0.5, 8, 0.6, wood, u*7.6, 4, 0, b); solidBox(b, 0, 0, 15.6, 1, 8); for (let r = 0; r < 3; r++) for (const u of [-1, 0, 1]) bench(b, u*4.4, 7 + r*3.4, 0); }      // 戶外黑板教室
-    { const o = grp(21, 23, 0, g); cube(10, 1, 10, white, 0, 0.5, 0, o); tube(4, 4.2, 4.4, brick, 0, 3, 0, o, 24); const d = put(new THREE.Mesh(new THREE.SphereGeometry(4.1, 22, 12, 0, Math.PI*2, 0, Math.PI/2), mat('#cfd8dc')), 0, 5.2, 0, o); d.castShadow = true; const s = put(new THREE.Group(), 0, 5.2, 0, o); cube(1.2, 0.2, 4.3, mat('#22303a'), 0, 3.95, 1.6, s, false).rotation.x = 0.55; const tb = tube(0.5, 0.6, 5.4, M.silver, 0, 3.6, 2.8, s); tb.rotation.x = 0.85; solidBox(o, 0, 0, 9.6, 9.6, 9); TOWN_FX.push(t => { s.rotation.y = t*0.06; }); }      // 天文台
-    board('v', g, -20, 14, 0, ['32 章・從運動的描述到原子核', '每條公式都從定義推導']); for (const u of [-1, 1]) bench(g, -20 + u*6, 14, 0); for (const [x, z] of [[-28, 22], [-12, 24], [-28, 32], [-14, 34]]) townTree('v', g, x, z, 1); for (const u of [-1, 1]) for (const v of [-1, 1]) for (const w of [9, 34]) lantern(g, u*w, v*6.4);
+    { const o = grp(21, 21, 0, g); cube(10, 1, 10, white, 0, 0.5, 0, o); tube(4, 4.2, 4.4, brick, 0, 3, 0, o, 24); const d = put(new THREE.Mesh(new THREE.SphereGeometry(4.1, 22, 12, 0, Math.PI*2, 0, Math.PI/2), mat('#cfd8dc')), 0, 5.2, 0, o); d.castShadow = true; const s = put(new THREE.Group(), 0, 5.2, 0, o); cube(1.2, 0.2, 4.3, mat('#22303a'), 0, 3.95, 1.6, s, false).rotation.x = 0.55; const tb = tube(0.5, 0.6, 5.4, M.silver, 0, 3.6, 2.8, s); tb.rotation.x = 0.85; solidBox(o, 0, 0, 9.6, 9.6, 9); TOWN_FX.push(t => { s.rotation.y = t*0.06; }); }      // 天文台
+    for (const [x, z] of [[-28, 14], [-14, 26], [-30, 28], [-20, 20]]) townTree('v', g, x, z, 1); for (const u of [-1, 1]) for (const v of [-1, 1]) cube(0.3, 0.06, 26, neon, u*3.4, 0.09, v*20, g, false);
   }
-  gateOfTown('p', 0, 131, Math.PI, 8.7); gateOfTown('p', 0, 425, 0, 8.7); board('p', L, 11.5, 427, 0, ['基礎物理・選修 I 到選修 V', '中間是格物廣場']);
-  // 街燈：兩條新的橫路、兩條連絡路
-  for (const s of [-1, 1]){ for (let x = 28; x < 104; x += 19) for (const u of [-1, 1]) lantern(L, s*x, 440 + u*5.1); for (let x = 156; x < (s < 0 ? -JUN.x0 : MATH.x1); x += 24) for (const u of [-1, 1]) lantern(L, s*x, 440 + u*4.6); for (let x = 44; x < (s < 0 ? -UNI2.x0 : UNI2.x1); x += 24) for (const u of [-1, 1]) lantern(L, s*x, UNI2.z + u*4.6); }
-  for (let z = 282; z < 430; z += 24) lantern(L, 349.9, z); for (let z = 126; z < 430; z += 24) if (Math.abs(z - 318) > 9) lantern(L, -322.9, z);
+  // ----- 市區：格物廣場兩旁的店面 -----
+  const shop = (x, z, w, h, c, name, sub, aw) => { const g = grp(x, z, z < PLZ.z ? 0 : Math.PI); cube(w, h, 9, mat(c, noiseTex), 0, h/2, 0, g); solidBox(g, 0, 0, w, 9, h); cube(w + 0.8, 0.4, 9.8, mat(darken(c, 0.4)), 0, h + 0.2, 0, g, false); cube(2, 2.6, 0.12, M.door, -w*0.28, 1.3, 4.55, g, false); cube(w*0.42, 1.9, 0.12, mat('#bfe3f5', null, {emissive:FEST ? '#a06a28' : '#1a3a55'}), w*0.18, 1.6, 4.55, g, false);
+    for (let i = 0; i < 6; i++) cube(w/6 - 0.04, 0.16, 1.7, i%2 ? M.stoneLight : mat(aw), -w/2 + w/12 + i*w/6, 3, 5.3, g, false).rotation.x = 0.22; for (const u of [-1, 1]) if (h > 6) cube(1.6, 1.4, 0.1, mat('#bfe3f5', null, {emissive:FEST ? '#a06a28' : '#1a3a55'}), u*w*0.25, h - 1.5, 4.55, g, false); plaque(g, 0, 4.1, 4.65, name, sub); };
+  [['格物書局', '科普・小說・文具', '#8a5a3a', '#2f6b4f'], ['慢慢茶館', '喝杯茶再出發', '#5f7a4a', '#c9a24a'], ['古早味麵攤', '乾麵・貢丸湯', '#b5503c', '#e0503c'], ['冰果室', '紅豆牛奶冰', '#3f8a9a', '#5cc7ff'], ['單車行', '修車・打氣', '#4a5a7a', '#f2b632']].forEach(([n, s, c, a], i) => shop(-64 - i*16.5, PLZ.z - 14.4, 13, i%2 ? 5.4 : 7.6, c, n, s, a));
+  [['照相館', '留下今天的樣子', '#7a4a6a', '#e88aa8'], ['樂器行', '二胡・古箏・吉他', '#6a4a3a', '#c9762a'], ['花店', '當季鮮花', '#4f8a5e', '#f29ab0'], ['麵包坊', '每天早上出爐', '#c98a3a', '#fff0cf'], ['玩具店', '陀螺・積木・磁鐵', '#3f6fa8', '#ff7a5a']].forEach(([n, s, c, a], i) => shop(-64 - i*16.5, PLZ.z + 14.4, 13, i%2 ? 7.6 : 5.4, c, n, s, a));
+  [['文具行', '筆記本・圓規・量角器', '#3f6a8a', '#ffd45a'], ['天文用品', '望遠鏡・星座盤', '#2f3f6a', '#8fb8f0'], ['豆花店', '傳統豆花', '#a8763a', '#ffffff'], ['郵局', '寄一張明信片', '#2f6b4f', '#5dbb7a']].forEach(([n, s, c, a], i) => shop(68 + i*17.5, PLZ.z - 15, 13, i%2 ? 5.4 : 7.6, c, n, s, a));
+  // ----- 廣場往南的林蔭大道，和諾貝爾廣場 -----
+  for (let z = 232, i = 0; z < 342; z += 12, i++) for (const s of [-1, 1]) if (Math.abs(z - 318) > 8){ (i%2 ? cherry : pine)(L, s*14, z, 1); if (i%3 === 1) bench(L, s*10.6, z + 6, -s*Math.PI/2); }
+  for (const s of [-1, 1]){ cube(13, 0.4, 34, M.stoneLight, s*27, 0.1, 372, L, false); waterPlane(L, 11.8, 32.8, s*27, 372, 0.36); solidBox(L, s*27, 372, 13, 34, 0.8); for (const z of [360, 372, 384]){ const f = glow('#9fe0ff', 2.4); f.position.set(s*27, 2, z); L.add(f); cube(0.3, 1.6, 0.3, M.stoneLight, s*27, 0.8, z, L, false); }
+    for (let z = 362; z < 472; z += 12) (z%24 ? cherry : pine)(L, s*46, z, 1); for (const z of [366, 378]) bench(L, s*17, z, -s*Math.PI/2); for (const x of [14, 30]) bed(L, s*x, 462, 12, 5, ['#ffd76a', '#ffffff', '#e0503c']); }
 }
 // ----- 科學家在各鎮之間走動：沿著人行道靠右走，到了鎮上逛一陣子、和鎮上的人聊天，再去下一個鎮 -----
 const SCI_NET = (() => {
-  const X = CITY.at.x, N = {A:[X, 110], B:[-318, 110], C:[-318, 440], O:[0, 440], V:[0, UNI2.z], M:[345, 440], E:[345, PLZ.z], F:[GIFT.x, PLZ.z], G:[GIFT.x, GIFT.z[0]], N:[0, 110]}, E = [['A', 'B'], ['B', 'C'], ['C', 'O'], ['O', 'V'], ['O', 'M'], ['M', 'E'], ['E', 'F'], ['F', 'G'], ['A', 'N']];
-  // 每個鎮可以逛的街：從哪裡到哪裡、接到路網的哪幾個路口
-  const S = {c:{at:['A']}, j:{a:[JUN.x0 + 4, 440], b:[-118, 440], at:['C', 'O']}, m:{a:[118, 440], b:[MATH.x1 - 4, 440], at:['O', 'M']}, v:{a:[UNI2.x0 + 6, UNI2.z], b:[UNI2.x1 - 6, UNI2.z], at:['V']}, g:{a:[GIFT.x + 8, GIFT.z[0]], b:[GIFT.x1 - 12, GIFT.z[0]], at:['G']}, p:{a:[0, 136], b:[0, PLZ.z0 - 8], at:['N']}, q:{a:[0, PLZ.z1 + 10], b:[0, 420], at:['O']}};
-  const dist = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]);
-  const way = (from, to) => { const best = {[from]:[0, [from]]}, Q = [from]; while (Q.length){ const u = Q.shift(); for (const [a, b] of E){ const v = a === u ? b : b === u ? a : null; if (!v) continue; const d = best[u][0] + dist(N[u], N[v]); if (!best[v] || d < best[v][0]){ best[v] = [d, [...best[u][1], v]]; Q.push(v); } } } return best[to]; };
-  const side = (p, q) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, d = [(q[0] - p[0])/L, (q[1] - p[1])/L], o = p[0] === 0 && q[0] === 0 ? 5.4 : 3.9; return [-d[1]*o, d[0]*o]; };
-  return {S, N, spot(k){ const {a, b} = S[k], t = Math.random(), o = rand(2.6, 4)*(Math.random() < 0.5 ? -1 : 1)*(a[0] === b[0] ? 1.35 : 1), x = a[0] + (b[0] - a[0])*t, z = a[1] + (b[1] - a[1])*t; return a[0] === b[0] ? [x + o, z] : [x, z + o]; },
-    route(from, k0, k1, to){                                // 都是世界座標；from、to 在城裡時用城門代替
-      const p0 = k0 === 'c' ? N.A : S[k0].a[0] === S[k0].b[0] ? [S[k0].a[0], from[1]] : [from[0], S[k0].a[1]], p1 = k1 === 'c' ? N.A : S[k1].a[0] === S[k1].b[0] ? [S[k1].a[0], to[1]] : [to[0], S[k1].a[1]]; let best = null;
-      for (const u of S[k0].at) for (const v of S[k1].at){ const w = way(u, v), d = w[0] + dist(p0, N[u]) + dist(p1, N[v]); if (!best || d < best[0]) best = [d, w[1]]; }
-      const P = [p0, ...best[1].map(n => N[n]), p1].filter((p, i, a) => !i || dist(p, a[i - 1]) > 0.5), out = [];
-      P.forEach((p, i) => { const a = i ? side(P[i - 1], p) : null, b = i < P.length - 1 ? side(p, P[i + 1]) : null; let o = a || b || [0, 0]; if (a && b && Math.abs(a[0]*b[0] + a[1]*b[1]) < 0.1) o = [a[0] + b[0], a[1] + b[1]]; out.push([p[0] + o[0], p[1] + o[1]]); });
+  const X = CITY.at.x, W = COL.w, E = COL.e, N = {a:[X, 110], a2:[-320, 110], a3:[-320, 50], w0:[W, 14], w1:[W, 50], w2:[W, 110], w3:[W, PLZ.z], w4:[W, 318], w6:[W, 585], o1:[0, 110], o4:[0, 318], o5:[0, 350], o6:[0, 480], o7:[0, 585], e2:[E, 110], e3:[E, PLZ.z], e4:[E, 318], e6:[E, 585], n1:[-56, 350], n2:[56, 350], n3:[-56, 480], n4:[56, 480]};
+  // 邊：[起點, 終點, 路寬, 屬於哪個地方]
+  const L = [['a', 'a2', 6], ['a2', 'a3', 6], ['a3', 'w1', 6], ['w0', 'w1', 6], ['w1', 'w2', 6], ['a', 'w2', 6], ['w2', 'o1', 6], ['o1', 'e2', 6], ['w2', 'w3', 6], ['w3', 'w4', 6], ['w4', 'o4', 6], ['o4', 'e4', 6], ['o4', 'o5', 9], ['e2', 'e3', 6], ['e3', 'e4', 6], ['o5', 'n1', 6, 'n'], ['o5', 'n2', 6, 'n'], ['n1', 'n3', 6, 'n'], ['n2', 'n4', 6, 'n'], ['n3', 'o6', 6, 'n'], ['o6', 'n4', 6, 'n'], ['o6', 'o7', 9], ['w6', 'o7', 6], ['o7', 'e6', 6]];
+  const on = {w:[], e:[]};
+  for (const k in TS){ const T = TS[k], a = T.hx - 5, b = T.hz - 5, s = T.dir > 0 ? 'e' : 'w', q = Object.entries(N).find(([n, p]) => n[0] === s && p[1] === T.cz), g = q ? q[0] : s + 't' + k; if (!q){ N[g] = [T.dir > 0 ? E : W, T.cz]; on[s].push(g); }
+    N[k + 'i'] = [T.cx - T.dir*a, T.cz]; [[-a, -b], [a, -b], [a, b], [-a, b]].forEach(([x, z], i) => { N[k + i] = [T.cx + x, T.cz + z]; }); const f = T.dir > 0 ? [3, 0] : [1, 2]; L.push([g, k + 'i', 6]); for (let i = 0; i < 4; i++){ const j = (i + 1)%4; if (f.includes(i) && f.includes(j)) L.push([k + i, k + 'i', 5, k], [k + 'i', k + j, 5, k]); else L.push([k + i, k + j, 5, k]); } }
+  for (const s of ['w', 'e']){ const c = Object.keys(N).filter(n => n[0] === s && /^(w\d|e\d|wt|et)/.test(n)).sort((a, b) => N[a][1] - N[b][1]); for (let i = 1; i < c.length; i++) if (!L.some(([a, b]) => a === c[i - 1] && b === c[i] || a === c[i] && b === c[i - 1])) L.push([c[i - 1], c[i], 6]); }
+  const S = {c:1, n:1}; for (const k in TS) S[k] = 1; const dist = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]);
+  const near = (p, k) => { let best = null; for (const e of L){ if (k && e[3] !== k) continue; const a = N[e[0]], b = N[e[1]], q = [Math.max(Math.min(a[0], b[0]), Math.min(Math.max(a[0], b[0]), p[0])), Math.max(Math.min(a[1], b[1]), Math.min(Math.max(a[1], b[1]), p[1]))], d = dist(p, q); if (!best || d < best[0]) best = [d, q, e]; } return best; };
+  return {S, N, L, spot(k){ const E = L.filter(e => e[3] === k), e = E[Math.floor(Math.random()*E.length)], a = N[e[0]], b = N[e[1]], t = rand(0.12, 0.88), o = (e[2]/2 + rand(0.2, 1.1))*(Math.random() < 0.5 ? -1 : 1), x = a[0] + (b[0] - a[0])*t, z = a[1] + (b[1] - a[1])*t; return a[0] === b[0] ? [x + o, z] : [x, z + o]; },
+    route(from, k0, k1, to){                                // 世界座標；從城裡出發或要進城時用城門代替，走路網上最短的路，靠右邊人行道
+      const p0 = k0 === 'c' ? [0, N.a, L[0]] : near(from, k0), p1 = k1 === 'c' ? [0, N.a, L[0]] : near(to, k1), G = {}, add = (a, b, d, w) => { (G[a] = G[a] || []).push([b, d, w]); (G[b] = G[b] || []).push([a, d, w]); }, M = {...N, S:p0[1], T:p1[1]};
+      for (const e of L) add(e[0], e[1], dist(N[e[0]], N[e[1]]), e[2]); for (const [n, p] of [['S', p0], ['T', p1]]) for (const u of [0, 1]) add(n, p[2][u], dist(p[1], N[p[2][u]]), p[2][2]); if (p0[2] === p1[2]) add('S', 'T', dist(p0[1], p1[1]), p0[2][2]);
+      const D = {S:0}, F = {}, Q = new Set(['S']); while (Q.size){ let u = null; for (const n of Q) if (u === null || D[n] < D[u]) u = n; Q.delete(u); if (u === 'T') break; for (const [v, d, w] of G[u]) if (D[v] == null || D[u] + d < D[v] - 1e-6){ D[v] = D[u] + d; F[v] = [u, w]; Q.add(v); } }
+      const P = [['T', 0]]; while (P[0][0] !== 'S'){ const [u, w] = F[P[0][0]]; P[0][1] = w; P.unshift([u, 0]); } const pts = [];                       // 每一點記著走到它的那段路有多寬
+      for (const [n, w] of P){ const p = M[n]; if (pts.length && dist(p, pts[pts.length - 1].p) < 0.5) continue; pts.push({p, w}); }
+      const side = (p, q, w) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, o = w/2 + 0.9; return [-(q[1] - p[1])/l*o, (q[0] - p[0])/l*o]; }, out = [];
+      pts.forEach((c, i) => { const a = i ? side(pts[i - 1].p, c.p, c.w) : null, b = i < pts.length - 1 ? side(c.p, pts[i + 1].p, pts[i + 1].w) : null; let o = a || b || [0, 0]; if (a && b && Math.abs(a[0]*b[0] + a[1]*b[1]) < 0.1) o = [a[0] + b[0], a[1] + b[1]]; out.push([c.p[0] + o[0], c.p[1] + o[1]]); });
       return out;
     }};
 })();
 {
-  const at = CITY.at, loc = ([x, z]) => new THREE.Vector3(x - at.x, 0, z - at.z), START = {galileo:'j', joule:'j', ohm:'j', edison:'j', aristotle:'m', kepler:'m', hawking:'m', boltzmann:'g', heisenberg:'g', tesla:'g', maxwell:'v', schrodinger:'v', debroglie:'v', hooke:'p', faraday:'p', newton:'q', young:'q'};
+  const at = CITY.at, loc = ([x, z]) => new THREE.Vector3(x - at.x, 0, z - at.z), START = {galileo:'j', joule:'j', ohm:'j', edison:'j', aristotle:'m', kepler:'m', hawking:'m', boltzmann:'g', heisenberg:'g', tesla:'g', maxwell:'v', schrodinger:'v', debroglie:'v', hooke:'p', faraday:'p', newton:'p', young:'n', curie:'n'};
   const go = (s, path, fast) => { while (path.length && svWalk(s, path[0].x, path[0].z, fast ? s.dt*1.9 : s.dt)) path.shift(); if (s.wheel) sitWheel(s); return !path.length; };
   const walk = (s, path, fast) => { s.task = dt => { s.dt = dt; const done = go(s, path, fast); s.home.copy(s.g.position); s.rot = s.g.rotation.y; if (done && s.trip === path){ s.trip = null; s.town = s.dest; } return done; }; };
   const travelTo = (s, k) => {                             // 出發去另一個鎮
@@ -8025,11 +8092,11 @@ const SCI_NET = (() => {
     if (Math.random() < 0.09) return travelTo(s, pick(Object.keys(SCI_NET.S).filter(k => k !== s.town)));
     const talk = SCI_TALK.filter(t => t[0] === s.sci[0]).map(t => [t, near.find(o => o.sci[0] === t[1])]).filter(([, o]) => o);
     if (Math.random() < 0.3 && talk.length){ const [t, o] = pick(talk); return sciChat(s, o, [t[2], t[3]]); }
-    if (Math.random() < 0.2){ const o = near.sort((a, b) => a.g.position.distanceTo(s.g.position) - b.g.position.distanceTo(s.g.position))[0]; if (o && o.g.position.distanceTo(s.g.position) < 30) return sciChat(s, o, [pick(s.town === 'c' ? ['最近在研究什麼？', '今天的實驗順利嗎？', '要不要一起去量子咖啡館？', '我有個新想法想跟你討論！'] : ['這裡的教材寫得真仔細。', '你也走到這個鎮來了？', '今天想跟學生聊什麼？', '我有個新想法想跟你討論！']), pick(o.sci[7])]); }
-    walk(s, s.town === 'c' ? sciRoute(s.g.position.clone(), sciPoint()) : [loc(SCI_NET.spot(s.town))]);
+    if (Math.random() < 0.2){ const o = near.sort((a, b) => a.g.position.distanceTo(s.g.position) - b.g.position.distanceTo(s.g.position))[0]; if (o && o.g.position.distanceTo(s.g.position) < 30) return sciChat(s, o, [pick('cn'.includes(s.town) ? ['最近在研究什麼？', '今天的實驗順利嗎？', '要不要一起去量子咖啡館？', '我有個新想法想跟你討論！'] : ['這裡的教材寫得真仔細。', '你也走到這個鎮來了？', '今天想跟學生聊什麼？', '我有個新想法想跟你討論！']), pick(o.sci[7])]); }
+    if (s.town === 'c') return walk(s, sciRoute(s.g.position.clone(), sciPoint())); const P = s.g.position, to = SCI_NET.spot(s.town); walk(s, [...SCI_NET.route([P.x + at.x, P.z + at.z], s.town, s.town, to).slice(1, -1), to].map(loc));
   };
   for (const s of CITY.sci){ s.auto = roam; s.town = START[s.sci[0]] || 'c'; if (s.town !== 'c'){ s.g.position.copy(loc(SCI_NET.spot(s.town))); s.home.copy(s.g.position); } }
-  Object.assign(SCI_NET, {travelTo, roam});
+  Object.assign(SCI_NET, {travelTo, roam, chat(a, b){ const w = s => [s.g.position.x + at.x, s.g.position.z + at.z]; return [...SCI_NET.route(w(a), a.town, a.town, w(b)).slice(1, -1).map(loc), b.g.position.clone()]; }});
 }
 // ===== 仙門的氣氛：山門石碑、天空、雲霧 =====
 {                                                      // 山門：兩塊刻對聯的立碑，上面架一塊刻著門派名稱的橫碑
@@ -8094,7 +8161,6 @@ const MIST = (() => {
 const RD = {list:[], sign:0};
 {
   const L = LAND.g, asphalt = mat('#5b5f66', noiseTex), white = mat('#f2f0e6'), yel = mat('#f0c040'), side = mat('#d8cfc0', stoneTex);
-  OUT[1].at = PLZ.z;
   const flat = (x0, x1, z0, z1, m, y) => cube(Math.abs(x1 - x0), 0.04, Math.abs(z1 - z0), m, (x0 + x1)/2, y, (z0 + z1)/2, L, false);
   // [x0, z0, x1, z1, 寬, 沒有加人行道]：中心線的兩端
   if (!ROADS.length) ROADS.push(...roadList()); const R = RD.list = ROADS;      // 中心線在 build.py 的 roadList
@@ -8108,8 +8174,8 @@ const RD = {list:[], sign:0};
   });
   // 斑馬線：大路口南側、補充與延伸前
   for (let i = -3; i <= 3; i++) cube(0.7, 0.02, 3.4, white, i*1.25, 0.12, 127, L, false);
-  for (const z of [126, 160, 194, 228]) for (const [x, o] of [[57, 53]]) if (z > 120) lantern(L, o - 0.6, z + 7);
-  for (let x = 74; x < 396; x += 22) for (const s of [-1, 1]) lantern(L, x, PLZ.z + s*4.6); for (let x = -68; x > -396; x -= 22) for (const s of [-1, 1]) lantern(L, x, 318 + s*4.6);
+  // 街燈：沿著每一條有人行道的路，兩側錯開；路口留空
+  R.forEach(([x0, z0, x1, z1, w, bare], k) => { if (bare) return; const v = x0 === x1, n = Math.hypot(x1 - x0, z1 - z0); for (let s = 9, i = 0; s < n - 5; s += w < 6 ? 17 : 13, i++){ const o = (i%2 ? 1 : -1)*(w/2 + 1.35), x = v ? x0 + o : x0 + Math.sign(x1 - x0)*s, z = v ? z0 + Math.sign(z1 - z0)*s : z0 + o; if (Math.abs(x) > LIM || R.some(([a, b, c, d, q], j) => j !== k && x > Math.min(a, c) - q/2 - 2.6 && x < Math.max(a, c) + q/2 + 2.6 && z > Math.min(b, d) - q/2 - 2.6 && z < Math.max(b, d) + q/2 + 2.6) || COLL.some(c => insideBox(c, x, GY + 0.5, z)) || PLACES.some(p => Math.hypot(p.gate.x - x, p.gate.z - z) < 5)) continue; lantern(L, x, z); } });
   // 山：由裡往外三層，越外面越高；面向裡面的山腳都在 LIM 之外，所以看到的邊界就是走不過去的地方
   const moss = mat('#6f9a5b', noiseTex), rock = [M.mountain, mat('#7f929b', stoneTex), mat('#9aa9ad', stoneTex)];
   const fir = (x, y, z, s) => { cube(0.7*s, 2*s, 0.7*s, M.trunk, x, y + s, z, scene, false); [[4.2, 2.6], [3, 4], [1.6, 5.3]].forEach(([w, h], i) => cube(w*s, 1.5*s, w*s, i%2 ? M.pine2 : M.pine, x, y + h*s, z, scene, false)); };
@@ -8145,11 +8211,6 @@ function updateEdge(){                                  // 走到或飛到邊界
 {
   const L = LAND.g, F = '#ffffff', Y = '#ffe39a', steel = mat('#56606b'), seat = {};
   TOWN.areas.forEach(A => A.u.forEach((u, i) => { seat[u] = {A, side:i % 2 ? 1 : -1, z:-A.L/2 + 3.5 + TOWN.gap*(Math.floor(i/2) + 0.5)}; }));
-  // 路牌：資優區往海邊的路口
-  const over = (x, z, r, front, back) => { const n = new THREE.Group(); n.position.set(x, 0, z); n.rotation.y = r; L.add(n); for (const s of [-1, 1]){ cube(0.45, 7.4, 0.45, steel, s*6.6, 3.7, 0, n); } cube(13.6, 0.4, 0.4, steel, 0, 7.2, 0, n); cube(10.2, 2.8, 0.2, steel, 0, 5.8, 0, n, false);
-    [front, back].forEach((t, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(10, 2.6), new THREE.MeshBasicMaterial({map:textCanvas([[t[0], 78, F, 62], [t[1], 38, Y, 144]], 740, 192, '#1c6b45', F)})); m.position.set(0, 5.8, k ? -0.12 : 0.12); if (k) m.rotation.y = Math.PI; n.add(m); }); };
-  over(GIFT.xb, 58, 0, ['物理挑戰塔', '登天梯・往滄海上空'], ['物理資優鎮', '直走往高中數學鎮']);
-  for (let z = 22; z < 70; z += 14) for (const s of [-1, 1]) lantern(L, GIFT.xb + s*4.6, z);
   // 浮空島：上面是草地，底下是越來越窄的岩石，垂著發光的晶石
   const crystal = mat('#7fd8ff', null, {emissive:'#2f8fc8'}), rockA = M.mountain, rockB = M.stone, S = new THREE.Group(); S.position.set(TOWN.cx, TOWN.y, TOWN.cz); scene.add(S);
   const rail = (g, x, z, len, ry, h = 2.6) => { const n = new THREE.Group(); n.position.set(x, 0, z); n.rotation.y = ry; g.add(n); cube(len + 0.1, 0.22, 0.34, M.stoneLight, 0, 1.02, 0, n, false); cube(len, 0.14, 0.2, M.stoneLight, 0, 0.45, 0, n, false); for (let q = -len/2; q <= len/2 + 0.01; q += len/Math.max(1, Math.round(len/3))) cube(0.36, 1.3, 0.36, M.stone, q, 0.65, 0, n, false); solidBox(n, 0, 0, len + 0.2, 0.3, h); };
@@ -8540,7 +8601,7 @@ if (FEST){
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return new THREE.MeshBasicMaterial({map:t}); };
   const hang = (g, m, w, h, x, y, z) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y, z); g.add(p); return p; };
   depts.forEach(d => { const X = {j:JC, v:VC}[d.site], [a, b, c] = X ? X[d.math%X.length] : d.site === 'g' ? GC[d.math%GC.length] : d.math != null ? MC[d.math] : COUPLET[d.dept], ma = paper(a, true), mb = paper(b, true), mc = paper(c, false);
-    allBuildings.filter(x => x.unit && x.dept === d.dept).forEach(x => { hang(x.group, ma, 0.46, 2.75, 1.62, 2.25, 4.14); hang(x.group, mb, 0.46, 2.75, -1.62, 2.25, 4.14); hang(x.group, mc, 1.9, 0.48, 0, 3.46, 4.14); }); });
+    allBuildings.filter(x => x.unit && x.dept === d.dept).forEach(x => { if (x.tower){ if (x.lift === x){ hang(x.group, ma, 0.56, 3.35, 3, 2.7, 5.5); hang(x.group, mb, 0.56, 3.35, -3, 2.7, 5.5); } return; } hang(x.group, ma, 0.46, 2.75, 1.62, 2.25, 4.14); hang(x.group, mb, 0.46, 2.75, -1.62, 2.25, 4.14); hang(x.group, mc, 1.9, 0.48, 0, 3.46, 4.14); }); });
   // 大路上空的燈籠串
   const dummy = new THREE.Object3D(), L = []; for (let z = ROAD.z0 + 44; z < Math.min(ROAD.z1, GS - 10); z += 14){ if (z > PLZ.z0 - 2 && z < PLZ.z1 + 2) continue; for (let i = 0; i < 7; i++){ const u = (i - 3)/3; L.push([u*7.2, 7.6 + u*u*1.5, z]); } cube(15.4, 0.05, 0.05, M.darkWood, 0, 9.35, z, LAND.g, false); for (const sx of [-1, 1]) cube(0.22, 9.4, 0.22, red, sx*7.8, 4.7, z, LAND.g, false); }
   const im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 12, 8), new THREE.MeshLambertMaterial({color:'#e02c24', emissive:'#b02010'}), L.length), it = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 1.36, 0.42), gold, L.length);
@@ -8745,7 +8806,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'25f96dd3f7', at:0};
+const VER = {id:'aedf5c9be9', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
@@ -8774,20 +8835,21 @@ const useKey = () => touchMode ? '點「互動」' : '按 E ', talkKey = () => t
 function tourAreas(){                                      // 內容從場景和目錄算出來，新章節上線會自己更新
   const has = (k, s) => [...CKU.values()].filter(u => lessonHas(k, u.id) && siteOf(u.id) === s).map(u => u.b.name), all = [...CKU.keys()], cnt = s => all.filter(u => siteOf(u) === s).length, sect = s => depts.filter(d => (d.site || '') === s && gateOf(d.dept)).map(d => [d.dept, allBuildings.filter(b => b.unit && b.dept === d.dept).map(b => b.name + (b.sub === '建置中' ? '（建置中）' : '')).join('、'), goGate(d.dept)]);
   return [
-    {id:'hs', n:'教材小鎮', lv:'國中到大學', c:'#a8452f', d:`依科別分成五個小鎮：國中理化 ${cnt('j')} 座、高中物理 ${cnt('')} 座、高中數學 ${cnt('m')} 座、物理資優 ${cnt('g')} 座、大學物理 ${cnt('v')} 座樓閣，一座就是一個單元。`, first:['從「週期運動」開始', () => travel(CKU.get('pd').b, true)],
-      how:'走近房子大門，' + useKey() + '進去。裡面有幾扇門，走進去就換房間。',
+    {id:'hs', n:'教材小鎮', lv:'國中到大學', c:'#a8452f', d:`依科別分成五個小鎮：國中理化 ${cnt('j')} 個、高中物理 ${cnt('')} 個、高中數學 ${cnt('m')} 個、資優物理 ${cnt('g')} 個、大學普物 ${cnt('v')} 個單元。越往深的程度走，房子越有科技感。`, first:['從「週期運動」開始', () => travel(CKU.get('pd').b, true)],
+      how:'走近房子大門，' + useKey() + '進去，裡面有幾扇門，走進去就換房間。資優和大學是大樓，先選樓層，一層一個單元。',
       secs:[['房子裡的房間', [['老師來教你', '一步一步帶著學：先猜、再聽講、動手試。' + [['j', '國中理化'], ['', '高中物理'], ['m', '高中數學'], ['g', '物理資優'], ['v', '大學物理']].map(([k, n]) => [n, has('guide', k).length]).filter(q => q[1]).map(q => q[0] + ' ' + q[1] + ' 個單元').join('、') + '已經可以上課。'], ['自主學習區', '自己讀的講義，一小節一台電腦。五個小鎮都有，門口寫「建置中」的還沒寫好。'], ['多媒體區', '動畫、影片、模擬和圖片，高中物理每個單元都有。其他教材的互動圖放在講義裡。']]],
         ['國中理化鎮', [['國中理化鎮', TOWN_ABOUT.j, goGate('國中理化鎮')], ...sect('j')]],
-        ['高中物理鎮', [['格物廣場', '高中物理鎮的中心，有倒數螢幕、每週新聞、CK師公告、科學新知，還有會聊物理的名人路人。', goGate('格物廣場')], ...sect('')]],
+        ['高中物理鎮', [['高中物理鎮', TOWN_ABOUT.p, goGate('高中物理鎮')], ...sect('')]],
         ['高中數學鎮', [['高中數學鎮', TOWN_ABOUT.m, goGate('高中數學鎮')], ...sect('m')]],
-        ['物理資優鎮', [['物理資優鎮', TOWN_ABOUT.g, goGate('物理資優鎮')], ...sect('g')]],
-        ['大學物理鎮', [['大學物理鎮', TOWN_ABOUT.v, goGate('大學物理鎮')], ...sect('v')]],
-        ['練習和模擬', [['模擬大樓', '在物理研究院裡，學長做的模擬，依基礎物理和選修物理分樓層。', goInst('模擬大樓')], ['物理挑戰塔', `浮在滄海上空，一個單元一座塔，共 ${TOWN.units.length} 座。從物理資優鎮往海邊走，有登天梯可以上去，也可以搭傳送門。隨機出題、限時作答，每月重新排名，榜首有稱號；也可以不限時練習。要用學校帳號登入。`, goGate('物理挑戰塔')], ['週測塔', '看二升三黃金週測的日期和科目，從這裡開始作答。', goGate('週測塔')]]]]},
+        ['資優物理鎮', [['資優物理鎮', TOWN_ABOUT.g, goGate('資優物理鎮')], ...sect('g')]],
+        ['大學普物鎮', [['大學普物鎮', TOWN_ABOUT.v, goGate('大學普物鎮')], ...sect('v')]],
+        ['練習和模擬', [['模擬大樓', '在物理研究院裡，學長做的模擬，依基礎物理和選修物理分樓層。', goInst('模擬大樓')], ['物理挑戰塔', `浮在滄海上空，一個單元一座塔，共 ${TOWN.units.length} 座。沿著東大路往海邊走，有登天梯可以上去，也可以搭傳送門。隨機出題、限時作答，每月重新排名，榜首有稱號；也可以不限時練習。要用學校帳號登入。`, goGate('物理挑戰塔')], ['週測塔', '看二升三黃金週測的日期和科目，從這裡開始作答。', goGate('週測塔')]]]]},
     {id:'sci', n:'科普知識', lv:'不用先學過物理', c:'#23708a', d:'和科學家聊天，參觀諾貝爾獎殿堂、晶圓廠和各種科學設備。', first:['從「科學城」開始', goGate('科學城')],
       how:'遇到科學家，' + talkKey() + '聊天；看到導覽牌，' + useKey() + '看說明。',
       secs:[['可以去的地方', [['科學城', `${SCI.length} 位科學家住在這裡，從亞里斯多德到霍金，家門口有個人介紹。他們也會沿著大路走到各個小鎮，路上遇到都可以聊天。`, goGate('科學城')],
         ['大學區', '日晷、傅科擺、特斯拉線圈、范德格拉夫起電機、粒子加速器，每一樣都有原理說明。', goGate('大學區')],
         ['電波望遠鏡', '怎麼用無線電波看宇宙，從脈衝星到黑洞的照片。', goSign('📡 電波望遠鏡')],
+        ['格物廣場', '市區的中心，有倒數螢幕、每週新聞、CK師公告、科學新知，還有會聊物理的名人路人。往南走到底是諾貝爾獎殿堂。', goGate('格物廣場')],
         ['諾貝爾獎殿堂', '六個獎項的精選得主，以及他們的發現怎麼改變生活。', goGate('諾貝爾獎殿堂')],
         ['探界晶圓一廠', '沿著參觀線，看一顆晶片怎麼做出來。', goGate('探界晶圓一廠')],
         ['滄海', '坐船、釣魚，靠近鯨魚、海豚就能認識牠們。', goGate('觀海碼頭')]]],
