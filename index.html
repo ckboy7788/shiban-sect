@@ -6098,11 +6098,13 @@ function passHtml(){
   const L = passList().slice(0, 20), guest = !AUTH || AUTH.no == null;
   return `<h3>過塔公告</h3>` + (L.map(x => `<article><small>${passDay(x.at)}</small><h4>${esc(passText(x))}</h4><p>答對 ${x.r} 題，塔亮 ${glowLv(x.r)} 層</p></article>`).join('') || `<p>${guest ? PASS.ok ? '最近 30 天還沒有人過塔。' : '門人登入後，可以在這裡看到誰過塔。' : TR.st === 'ok' ? '最近 30 天還沒有人過塔。' : '限時挑戰還在準備中。'}</p>`) + `<p><small>物理挑戰塔一次答對六成（${trCfg().n} 題中 ${passN()} 題）以上就算過塔，會自動公告。${guest ? '這裡只寫哪一峰或稱號，名字要門人登入後才看得到。' : '同一座塔每個月只公告個人最好的一次。'}</small></p>`;
 }
+// 訪客看的金榜：展示中那個月，各塔最近一次過塔（只有哪一峰和題數）；上個月整張空白才顯示本月
+function pubBoard(){ const mo = x => Math.floor(dayOf(x.at)/100), A = PASS.pub || [], p = monPrev(monNow()), m = A.some(x => mo(x) === p) ? p : monNow(); return {m, b:Object.fromEntries(A.filter(x => mo(x) === m).map(x => [x.u, x]))}; }
 async function loadPass(){                          // 訪客用：這個月和上個月，不用登入
   const first = !PASS.pub;
   const get = m => fetch(BOARD_URL.replace('board/public', 'towernews/' + m)).then(r => (PASS.ok = PASS.ok || r.ok || r.status === 404, r.ok ? r.json() : {})).catch(() => ({}));
   const D = await Promise.all([monNow(), monPrev(monNow())].map(get));
-  PASS.pub = D.flatMap(d => { const b = d.fields && d.fields.b && d.fields.b.mapValue.fields || {}; return Object.entries(b).map(([u, v]) => { const f = v.mapValue.fields; return {u, r:+f.r.integerValue, at:Date.parse(f.e.timestampValue), g:f.g ? +f.g.integerValue : 0}; }); }); drawBoards(); topPaint();
+  PASS.pub = D.flatMap(d => { const b = d.fields && d.fields.b && d.fields.b.mapValue.fields || {}; return Object.entries(b).map(([u, v]) => { const f = v.mapValue.fields; return {u, r:+f.r.integerValue, at:Date.parse(f.e.timestampValue), g:f.g ? +f.g.integerValue : 0}; }); }); drawBoards(); topPaint(); paintTown();
   for (const x of PASS.pub){ const k = x.u + x.at; if (SHOW.seen.has(k)) continue; SHOW.seen.add(k); if (!first && Date.now() - x.at < 6e5) cheer({who:peakWho(x.g), u:x.u, r:x.r}); }
 }
 async function postPass(u, m, val){                 // 給訪客看的版本：只寫哪一峰，不寫編號
@@ -6143,7 +6145,7 @@ async function loadTrial(){                         // 讀設定、今天的次�
     TR.st = 'ok';
   } catch (e){ TR.st = e.code === 'permission-denied' ? 'rules' : 'err'; console.warn('trial:', e.code || e.message); }
 }
-const trReady = () => TR.st === 'ok' || TR.st === 'none' ? Promise.resolve() : TR.loading || (TR.loading = loadTrial().finally(() => { TR.loading = null; }));
+const trReady = () => TR.st === 'ok' || TR.st === 'none' ? Promise.resolve() : TR.loading || (TR.loading = loadTrial().finally(() => { TR.loading = null; trPaint(); }));
 async function resumeRun(){
   const n = await AUTH.db.collection('towernow').doc(String(AUTH.no)).get(); if (!n.exists) return;
   const id = n.data().run, d = await AUTH.db.collection('towerruns').doc(id).get(); if (!d.exists || d.data().end) return;
@@ -8657,18 +8659,20 @@ function updateGlow(t){
   G.eave.count = G.wall.count = e; G.beam.count = b; G.dust.count = d; for (const m of L){ m.visible = true; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
 }
 GLOW.c2 = new THREE.Color(); GLOW.gold = new THREE.Color('#ffc83c');
+const trShow = () => trOpen() || !!TR.mon;                     // 金榜讀到過就一直顯示，重讀的空檔不要變暗
 function paintTown(){                                // 各塔門前的金榜和入口總榜
-  const m = monShow(), now = monNow(), on = towerOn() && trOpen(), text = (g, s, x, y, max) => { let t = String(s); while (g.measureText(t).width > max && t.length > 1) t = t.slice(0, -1); g.fillText(t, x, y); };
+  const G = towerOn() ? null : pubBoard(), m = G ? G.m : monShow(), now = monNow(), on = towerOn() && trShow(), text = (g, s, x, y, max) => { let t = String(s); while (g.measureText(t).width > max && t.length > 1) t = t.slice(0, -1); g.fillText(t, x, y); };
   for (const u of TOWN.units){
-    const T = TOWN.t[u], c = T.b.c, g = c.getContext('2d'), L = on ? boardOf(u).slice(0, 3) : [], P = on && m !== now && boardOf(u, now)[0], sig = JSON.stringify([m, now, on, L.map(x => [x.no, x.r, x.t, wishWho(x.no).name]), P && P.no]); if (T.sig === sig && !paintTown.all) continue; T.sig = sig;
-    g.fillStyle = '#241a3a'; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#e2b552'; g.lineWidth = 6; g.strokeRect(3, 3, c.width - 6, c.height - 6); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#ffd56a'; g.font = `bold 32px ${KAI}`; text(g, `${m % 100} 月金榜`, c.width/2, 34, 340);
-    if (!L.length){ g.fillStyle = '#e0d4f4'; g.font = `24px ${KAI}`; g.fillText(!towerOn() ? '師生登入後挑戰' : on ? m === now ? '還沒有人登榜' : '榜首從缺' : '限時挑戰準備中', c.width/2, 112); }
+    const T = TOWN.t[u], X = G && G.b[u], c = T.b.c, g = c.getContext('2d'), L = on ? boardOf(u).slice(0, 3) : [], P = on && m !== now && boardOf(u, now)[0], sig = JSON.stringify([m, now, on, X && [X.g, X.r], L.map(x => [x.no, x.r, x.t, wishWho(x.no).name]), P && P.no]); if (T.sig === sig && !paintTown.all) continue; T.sig = sig;
+    g.fillStyle = '#241a3a'; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#e2b552'; g.lineWidth = 6; g.strokeRect(3, 3, c.width - 6, c.height - 6); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#ffd56a'; g.font = `bold 32px ${KAI}`; text(g, `${m % 100} 月${X ? '過塔' : '金榜'}`, c.width/2, 34, 340);
+    if (X){ g.fillStyle = '#ffd56a'; g.font = `bold 34px ${KAI}`; text(g, peakWho(X.g), c.width/2, 98, 350); g.fillStyle = '#f3ead8'; g.font = `28px ${KAI}`; g.fillText(`答對 ${X.r} 題`, c.width/2, 148); }
+    else if (!L.length){ g.fillStyle = '#e0d4f4'; g.font = `24px ${KAI}`; g.fillText(!towerOn() ? '師生登入後挑戰' : on ? m === now ? '還沒有人登榜' : '榜首從缺' : '限時挑戰準備中', c.width/2, 112); }
     else L.forEach((x, i) => { const y = 82 + i*40; g.textAlign = 'left'; g.fillStyle = i ? '#f3ead8' : '#ffd56a'; g.font = `bold 27px ${KAI}`; g.fillText(i + 1, 20, y); text(g, wishWho(x.no).name, 48, y, 130); g.textAlign = 'right'; g.fillText(x.r + ' 題', 268, y); g.font = `20px ${KAI}`; g.fillText(mss(x.t).replace(' 分 ', ':').replace(' 秒', ''), 366, y); });
     g.textAlign = 'center'; g.fillStyle = '#ffb347'; g.font = `22px ${KAI}`; g.fillText(P ? `${now % 100} 月目前第一 ${wishWho(P.no).name}` : `榜首稱號「${honor(u)}」`, c.width/2, 220); T.b.t.needsUpdate = true;
   }
-  GLOW.lv = {}; if (on) for (const u of TOWN.units){ const w = boardOf(u)[0]; if (w && w.r) GLOW.lv[u] = glowLv(w.r); } GLOW.on = Object.keys(GLOW.lv).length > 0;
+  GLOW.lv = {}; if (on) for (const u of TOWN.units){ const w = boardOf(u)[0]; if (w && w.r) GLOW.lv[u] = glowLv(w.r); } if (G) for (const u in G.b) if (TOWN.t[u]) GLOW.lv[u] = glowLv(G.b[u].r); GLOW.on = Object.keys(GLOW.lv).length > 0;
   const c = TOWN.big.c, g = c.getContext('2d'); g.fillStyle = '#2a1840'; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#e2b552'; g.lineWidth = 12; g.strokeRect(6, 6, c.width - 12, c.height - 12); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#ffd56a'; g.font = `bold 50px ${KAI}`; g.fillText(`${m % 100} 月各塔榜首`, c.width/2, 48);
-  TOWN.units.forEach((u, i) => { const x = i < 11 ? 36 : 530, y = 108 + (i % 11)*47, w = on && boardOf(u)[0]; g.textAlign = 'left'; g.fillStyle = lighten(TOWN.t[u].color, 0.55); g.font = `bold 28px ${KAI}`; text(g, unitName(u).replace('光波：', ''), x, y, 210); g.fillStyle = w ? '#ffd56a' : '#a99ac4'; text(g, w ? wishWho(w.no).name : on && m !== now ? '從缺' : '虛位以待', x + 224, y, 130); if (w){ g.textAlign = 'right'; g.fillText(w.r + ' 題', x + 450, y); } });
+  TOWN.units.forEach((u, i) => { const x = i < 11 ? 36 : 530, y = 108 + (i % 11)*47, X = G && G.b[u], w = on && boardOf(u)[0]; g.textAlign = 'left'; g.fillStyle = lighten(TOWN.t[u].color, 0.55); g.font = `bold 28px ${KAI}`; text(g, unitName(u).replace('光波：', ''), x, y, 210); g.fillStyle = w || X ? '#ffd56a' : '#a99ac4'; text(g, X ? peakWho(X.g).replace('峰門人', '') : w ? wishWho(w.no).name : on && m !== now ? '從缺' : '虛位以待', x + 224, y, 150); if (w || X){ g.textAlign = 'right'; g.fillText((w || X).r + ' 題', x + 450, y); } });
   TOWN.big.t.needsUpdate = true;
 }
 paintTown();
@@ -9052,8 +9056,8 @@ function updateShow(dt, t){
 // ---------- 塔頂的道名：展示中那個月過塔的人輪流出現，榜首排第一、帶封號；訪客只看到哪一峰的門人 ----------
 const TOP = {s:{}, sig:'', list:{}, k:-1};
 function topList(){
-  const o = {}; if (AUTH && AUTH.no != null){ if (TR.st === 'ok') for (const u of TOWN.units){ const L = boardOf(u).filter(x => x.r >= passN()); if (L.length) o[u] = L.map((x, i) => [i ? `過塔・${x.r} 題` : honor(u), wishWho(x.no).name, i]); } }
-  else { const mo = x => Math.floor(dayOf(x.at)/100), A = PASS.pub || [], p = monPrev(monNow()), S = A.some(x => mo(x) === p) ? p : monNow(); for (const x of A) if (mo(x) === S && TOWN.t[x.u]) o[x.u] = [[monText(S) + '過塔', peakWho(x.g), 1]]; }
+  const o = {}; if (AUTH && AUTH.no != null){ if (trShow()) for (const u of TOWN.units){ const L = boardOf(u).filter(x => x.r >= passN()); if (L.length) o[u] = L.map((x, i) => [i ? `過塔・${x.r} 題` : honor(u), wishWho(x.no).name, i]); } }
+  else { const G = pubBoard(); for (const x of Object.values(G.b)) if (TOWN.t[x.u]) o[x.u] = [[monText(G.m) + '過塔', peakWho(x.g), 1]]; }
   return o;
 }
 function topPaint(){ TOP.list = topList(); TOP.k = -1; for (const u of TOWN.units) if (TOP.s[u] && !TOP.list[u]) TOP.s[u].visible = false; }
@@ -9069,7 +9073,9 @@ function topNames(t){
 }
 topPaint();
 // 半夜換月：不用重新整理就換榜
-setInterval(() => { if (TR.st === 'ok' && !TR.run && TR.mon !== monNow()){ watchBoards(); trPaint(); } }, 6e4);
+// 網頁開著過夜、電腦睡醒、網路斷過，也會自己重讀金榜
+function trTick(){ if (!towerOn() || TR.run || document.hidden) return; watchDay(); if (TR.st === 'err') TR.st = ''; trReady().then(() => { if (TR.st === 'ok' && TR.mon !== monNow()) watchBoards(); if (TR.pm !== monNow()){ TR.pm = monNow(); trPaint(); } }); }
+setInterval(trTick, 6e4); document.addEventListener('visibilitychange', trTick);
 // 訪客：每分鐘看一次有沒有新的過塔消息
 setInterval(() => { if (!document.hidden && (!AUTH || AUTH.no == null) && PASS.ok) loadPass(); }, 6e4);
 // ===== 順暢：靜止的方塊合併繪製、依裝置快慢自動調整畫質 =====
@@ -9236,7 +9242,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'89b21497c7', at:0};
+const VER = {id:'fa2b15ae0d', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
