@@ -10581,7 +10581,7 @@ document.body.insertAdjacentHTML('beforeend', '<div id="wsg" role="dialog" aria-
 function wsBar(){ const g = WSC.play; if (!g) return; $('wsgb').firstChild.textContent = WSD_OF(g).n + '・' + WSN[g]; $('wsgb').children[1].textContent = `今天 ${wsSt().dn[g] || 0}／${WSC.cap} 分`; }
 const WSD_OF = g => Object.values(WSD).find(d => (d.gm || []).includes(g));
 function wsPlay(g){
-  if (wsOn()) wsClose(); freeMouse(); if (WSC.play) wsPlayEnd(); WSC.play = g; WS.play = true; const f = document.createElement('iframe'); f.id = 'wsgf'; f.title = WSN[g]; f.allow = 'screen-wake-lock; clipboard-write; autoplay; fullscreen'; f.src = '/toolbox/?from=xianjing#' + WSU[g]; $('wsg').append(f); $('wsg').classList.add('on'); wsBar(); f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
+  if (wsOn()) wsClose(); freeMouse(); if (WSC.play) wsPlayEnd(); WSC.play = g; WS.play = true; const f = document.createElement('iframe'); f.id = 'wsgf'; f.title = WSN[g]; f.allow = 'screen-wake-lock; clipboard-write; autoplay; fullscreen'; f.src = '/toolbox/?from=xianjing' + (WSU[g] === 'mj' && BGM.on ? '&bgm=1' : '') + '#' + WSU[g]; $('wsg').append(f); $('wsg').classList.add('on'); wsBar(); f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
 }
 function wsPlayEnd(){ const f = $('wsgf'); if (f) f.remove(); $('wsg').classList.remove('on'); WSC.play = null; WS.play = false; relock(); }
 $('wsgx').onclick = () => { if (WSC.play === 'book' || confirm('要離開這一局嗎？還沒結束的局不會計分。')) wsPlayEnd(); };
@@ -11971,7 +11971,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'506ccf6153', at:0};
+const VER = {id:'24e03b514e', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
