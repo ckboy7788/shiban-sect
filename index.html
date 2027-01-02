@@ -453,6 +453,9 @@ body:has(#fab.rig.on) #tzoomIn,body:has(#fab.rig.on) #tzoomOut,body:has(#fab.rig
 #west.tea{width:min(680px,calc(100vw - 24px))}#wsB canvas#teC{display:block;width:100%;height:auto;max-height:46vh;object-fit:contain;border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;background:#16201c}
 #wsB .ted{font-size:17px;margin:0 0 8px}#wsB .teb{position:relative;height:14px;border-radius:7px;background:rgba(0,0,0,.4);margin:10px 0 4px;overflow:hidden}#wsB .teb i{display:block;height:100%;width:0;background:#e2b552}#wsB .teb u{position:absolute;top:0;bottom:0;border:2px solid #7ff0a8;box-sizing:border-box;background:rgba(127,240,168,.22)}
 #wsB .teq{font-size:24px;font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif}#wsB #teW{font-size:16px;color:var(--text);min-height:1.7em}#wsB #teW b{display:block}#teG{touch-action:none;user-select:none;-webkit-user-select:none}#wsB .wsn a{color:#9fe0ff}
+#west.rank{width:min(640px,calc(100vw - 24px))}#wsB .wst{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:15px}#wsB .wst th{text-align:left;color:#ffe3a0;font-weight:700}#wsB .wst :is(th,td){padding:7px 8px;border-bottom:1px solid var(--line)}#wsB .wst .me td{color:#ffd76a;font-weight:700;background:rgba(226,181,82,.14)}#wsB .wstb{margin-bottom:8px}#wsB .wstb .btn{min-height:38px;padding:5px 11px}
+#wsg{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:#0d1512;color:#f4ecd8}#wsg.on{display:flex}#wsgb{display:flex;align-items:center;gap:12px;padding:4px max(10px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left));background:#24140c;border-bottom:1px solid #c9962f;font-size:15px}#wsgb b{color:#f2cf73}#wsgb span{flex:1}#wsgb .btn{margin:0;padding:4px 12px;min-height:30px}#wsgf{flex:1;width:100%;border:0;min-height:0}body:has(#wsg.on) #toast{z-index:61}
+#rankBtn{position:fixed;right:12px;top:100px;padding:8px 12px;font-size:13px;color:var(--text);cursor:pointer;display:none;z-index:16}body.fps #rankBtn{display:block;top:280px}body.fps:not(.touch) #ckHome{top:326px}body.touch.fps:not(.tmenu) #rankBtn{display:none}body:has(#tower.on) #rankBtn,body:has(#gate.on) #rankBtn{display:none}
 /* ===== 手機操作（body.touch）：左下移動、右下互動，其餘收起來，中間和上方留給畫面；電腦版不受影響 ===== */
 body.touch.fps #fpsTarget,body.touch.fps #tpause,body.touch.fps:not(.tinfo) #fpsInfo{display:none!important}
 body.touch.fps #fpsInfo{left:12px;top:12px;transform:none;max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#ffe3a0}
@@ -6888,7 +6891,7 @@ function bgmTick(){
   if (!BGM.ctx) return;
   if (BGM.t < BGM.ctx.currentTime) BGM.t = BGM.ctx.currentTime + 0.1;
   if (BGM.on) while (BGM.t < BGM.ctx.currentTime + 1.2) bgmBar();      // 關掉時不排新音，省電
-  const want = !BGM.on ? 0 : RIT.on ? 0.12 : 0.42;                      // 念經、參拜時把音樂壓小
+  const want = !BGM.on || (typeof WS !== 'undefined' && WS.play) ? 0 : RIT.on ? 0.12 : 0.42;                      // 念經、參拜時把音樂壓小
   BGM.out.gain.setTargetAtTime(want, BGM.ctx.currentTime, 0.4);
 }
 function bgmStart(){
@@ -9734,6 +9737,133 @@ WSD['松風茶舍'].deco = (L, cz) => { // 店裡的茶席：坐下來就能學
   const k = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10), mat('#6b6e76')); k.position.set(x + 0.2, 1.35, z - 0.45); inRoot.add(k); cube(0.5, 0.12, 0.5, mat('#3a2a24'), x + 0.2, 1.08, z - 0.45, inRoot, false); const pz = wsSign('學古代茶藝', 2.6, 0.7, x, 3.1, z - 0.9, 0); for (const u of [-1, 1]) cube(0.1, 2.9, 0.1, M.darkWood, x + u*1.25, 1.45, z - 0.96, inRoot, false); wsPick(x, z, 3, 2.6, 2.6, {hint:'坐下來學茶藝', act:teaHome}, pz);
 };
 Object.assign(WSD['松風茶舍'], {wx:2, wr:1.6});
+// ===== 雅集三館（聽竹軒麻將、濠上觀魚撈魚、爛柯棋院四種棋）：遊戲在課堂百寶箱，用同網域的內嵌頁開，結束後把積分送回來 =====
+// 積分：一局 0～10 分，每種遊戲一天最多 30 分。門內的人存在 Firestore arcade/編號，規則會核對；訪客只存在自己的瀏覽器。
+const WSC = {cap:30, rows:null, at:0, tab:'sum', per:'m', off:false, ids:[], cv:[], busy:false};
+const WSN = {tea:'茶藝', mahjong:'麻將', fish:'撈魚', gomoku:'五子棋', go:'圍棋', xiangqi:'象棋', chess:'西洋棋'};
+const WSU = {mahjong:'mj', fish:'fish', gomoku:'chess/gomoku', go:'chess/go', xiangqi:'chess/xiangqi', chess:'chess/chess'};
+const wsDay = () => dayOf(Date.now()), wsMem = () => !!(AUTH && AUTH.no != null && AUTH.role !== 'guest' && AUTH.db);
+const wsKey = () => 'gewu-arcade-' + (wsMem() ? AUTH.no : 'g');
+function wsSt(){                                             // 自己的積分：tot 累計、mt 這個月、dn 今天；pend 是還沒送上去的
+  const k = wsKey(); if (WSC.st && WSC.st.k === k) return wsRoll(WSC.st); let s = null; try { s = JSON.parse(localStorage.getItem(k)); } catch (e) {} const o = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+  s = o(s); WSC.st = {k, tot:o(s.tot), mt:o(s.mt), dn:o(s.dn), mon:+s.mon || 0, day:+s.day || 0, ids:Array.isArray(s.ids) ? s.ids : [], pend:Array.isArray(s.pend) ? s.pend.filter(q => WSN[q.g] && q.a > 0) : []}; return wsRoll(WSC.st);
+}
+function wsRoll(s){ const d = wsDay(), m = Math.floor(d/100); if (s.day !== d){ s.day = d; s.dn = {}; } if (s.mon !== m){ s.mon = m; s.mt = {}; } return s; }
+function wsKeep(){ const {k, ...o} = WSC.st; o.ids = o.ids.slice(-80); try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
+const wsSum = o => Object.keys(WSN).reduce((a, k) => a + (+(o || {})[k] || 0), 0);
+function wsScore(m){                                         // 收到一局的成績
+  if (!m || !WSN[m.game] || typeof m.id !== 'string' || !m.id) return; const s = wsSt(), pt = Math.max(0, Math.min(10, Math.floor(+m.points || 0))); if (s.ids.includes(m.id)) return; s.ids.push(m.id.slice(0, 80));
+  const had = s.dn[m.game] || 0, a = Math.min(pt, WSC.cap - had); if (a <= 0){ wsKeep(); if (pt > 0) toast(`「${WSN[m.game]}」今天已經拿滿 ${WSC.cap} 分，這局 ${pt} 分沒有計入，明天再來`, 5000); wsBar(); return; }
+  s.dn[m.game] = had + a; s.tot[m.game] = (s.tot[m.game] || 0) + a; s.mt[m.game] = (s.mt[m.game] || 0) + a; if (wsMem()) s.pend.push({g:m.game, a}); wsKeep(); wsBag().c += a; wsSave();
+  toast(`「${WSN[m.game]}」＋${a} 分${a < pt ? `（這局 ${pt} 分，超過今天上限的沒有計入）` : ''}，也得到 ${a} 顆靈石。今天 ${s.dn[m.game]}／${WSC.cap}`, 5000); wsBar(); wsPaint(); wsSync();
+}
+async function wsSync(){                                     // 一筆一筆送；規則規定兩筆至少隔 10 秒
+  const s = wsSt(); if (!wsMem() || WSC.busy || WSC.off || !s.pend.length) return; WSC.busy = true;
+  try {
+    const q = s.pend[0], ref = AUTH.db.collection('arcade').doc(String(AUTH.no)), FV = window.firebase.firestore.FieldValue; let cut = false;
+    await AUTH.db.runTransaction(async t => {
+      const d = await t.get(ref), day = wsDay(), mon = Math.floor(day/100), base = {no:AUTH.no, uid:AUTH_UID(), at:FV.serverTimestamp(), g:q.g, a:q.a, day, mon};
+      if (!d.exists) return t.set(ref, {...base, tot:{[q.g]:q.a}, mt:{[q.g]:q.a}, dn:{[q.g]:q.a}}); const o = d.data(), dn = o.day === day ? o.dn : {}, mt = o.mon === mon ? o.mt : {}, a = Math.min(q.a, WSC.cap - (dn[q.g] || 0)); if (a <= 0){ cut = true; return; }
+      t.set(ref, {...base, a, tot:{...o.tot, [q.g]:(o.tot[q.g] || 0) + a}, mt:{...mt, [q.g]:(mt[q.g] || 0) + a}, dn:{...dn, [q.g]:(dn[q.g] || 0) + a}});
+    }); s.pend.shift(); WSC.fail = 0; wsKeep(); WSC.at = 0; if (s.pend.length) setTimeout(wsSync, 11000); else wsLoad(true);
+  } catch (e){ if (e.code === 'permission-denied'){ WSC.fail = (WSC.fail || 0) + 1; if (WSC.fail > 2) WSC.off = true; else setTimeout(wsSync, 12000); } else setTimeout(wsSync, 30000); }
+  WSC.busy = false;
+}
+const AUTH_UID = () => { try { return window.firebase.auth().currentUser.uid; } catch (e) { return AUTH.uid || ''; } };
+async function wsLoad(force){                                // 讀排行：靠近西大街或打開榜單才讀，五分鐘內不重讀
+  if (!wsMem() || WSC.ld || (!force && Date.now() - WSC.at < 3e5)) return; WSC.ld = true;
+  try { const q = await AUTH.db.collection('arcade').limit(300).get(); WSC.rows = q.docs.map(d => d.data()).filter(r => r && r.no > 0); WSC.at = Date.now(); const me = q.docs.map(d => d.data()).find(r => r.no === AUTH.no), s = wsSt(); if (me && !s.pend.length){ s.tot = {...me.tot}; s.mt = me.mon === s.mon ? {...me.mt} : {}; s.dn = me.day === s.day ? {...me.dn} : {}; wsKeep(); } }
+  catch (e){ WSC.at = Date.now(); WSC.deny = e.code === 'permission-denied'; } WSC.ld = false; wsPaint(); if (wsOn() && $('wsRk')) wsRank();
+}
+function wsTop(games, per){                                  // 排名：games 這幾種加起來
+  const m = Math.floor(wsDay()/100), sum = o => games.reduce((a, k) => a + (+(o || {})[k] || 0), 0), R = new Map((WSC.rows || []).map(r => [r.no, sum(per === 'm' ? (r.mon === m ? r.mt : {}) : r.tot)])), s = wsSt();
+  if (wsMem() && AUTH.no > 0) R.set(AUTH.no, Math.max(R.get(AUTH.no) || 0, sum(per === 'm' ? s.mt : s.tot))); return [...R].filter(r => r[1] > 0).sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([no, p]) => ({no, p, name:wishWho(no).name, me:AUTH && no === AUTH.no}));
+}
+// ----- 榜單總覽（L）：物理挑戰塔＋各館積分 -----
+$('bagBtn').insertAdjacentHTML('afterend', '<button id="rankBtn" class="card">🏆 榜單（L）</button>');
+function openRank(tab){ if (tab) WSC.tab = tab; wsOpen('仙境榜單', '<div id="wsRk"></div>', 'rank'); wsRank(); wsLoad(); }
+function wsRank(){
+  const s = wsSt(), tabs = {sum:'總積分', tower:'挑戰塔', ...WSN}, k = WSC.tab, per = WSC.per, mon = Math.floor(wsDay()/100) % 100; let h = '';
+  if (k === 'tower'){ const now = monNow(), m = monShow(), G = towerOn() ? null : pubBoard(now), C = towerOn() ? null : pubBoard(), on = towerOn() && TR.st === 'ok', cell = (u, q, P) => P ? (P.b[u] ? `${peakWho(P.b[u].g)}　${P.b[u].r} 題` : '—') : on ? (x => x ? `${esc(wishWho(x.no).name)}　${x.r} 題` : '—')(boardOf(u, q)[0]) : '—'; h = `<table class="wst"><tr><th>塔</th><th>本月榜首</th><th>塔頂稱號（${(C ? C.m : m) % 100} 月）</th></tr>${TOWN.units.map(u => `<tr><td>${esc(unitName(u))}</td><td>${cell(u, now, G)}</td><td>${cell(u, m, C)}</td></tr>`).join('')}</table>${towerOn() ? '<button class="btn gold" id="wsHs">看每座塔完整名次、歷屆榜單</button>' : '<p class="wsn">訪客看得到各塔榜首屬於哪一峰，登入後才看得到道名和完整名次。</p>'}`; }
+  else { const g = k === 'sum' ? Object.keys(WSN) : [k], L = wsTop(g, per), mine = g.reduce((a, x) => a + (+(per === 'm' ? s.mt : s.tot)[x] || 0), 0);
+    h = `<div class="wsq"><button class="btn" data-p="m" aria-pressed="${per === 'm'}">${mon} 月</button><button class="btn" data-p="t" aria-pressed="${per === 't'}">累計</button></div><p class="wsp">我的積分：${mine} 分${k === 'sum' ? '' : `　今天 ${s.dn[k] || 0}／${WSC.cap}`}</p>`;
+    h += !wsMem() ? '<p class="wsr">訪客的積分只記在這個瀏覽器。登入後才會上榜，也才看得到其他人的排名。</p>' : L.length ? `<table class="wst"><tr><th>名次</th><th>道名</th><th>積分</th></tr>${L.slice(0, 50).map((r, i) => `<tr class="${r.me ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.p}</td></tr>`).join('')}</table>` : `<p class="wsr">${WSC.ld ? '讀取中……' : '還沒有人上榜，第一名等你來拿。'}</p>`; if (wsMem() && (WSC.deny || WSC.off)) h += '<p class="wsn">排行榜還沒開通，你的積分先存在這台裝置，開通後會自動送上去。</p>'; h += `<p class="wsn">一局最多 10 分，每種遊戲一天最多計 ${WSC.cap} 分。${k === 'sum' ? '總積分是下面七種加起來，不含挑戰塔。' : ''}</p>`; if (WSU[k]) h += `<button class="btn gold" id="wsPl">現在去玩${WSN[k]}</button>`; if (k === 'tea') h += '<button class="btn gold" id="wsPl">現在去學茶藝</button>'; }
+  $('wsRk').innerHTML = `<div class="wsq wstb" role="tablist">${Object.entries(tabs).map(([x, n]) => `<button class="btn" role="tab" data-b="${x}" aria-pressed="${x === k}">${n}</button>`).join('')}</div>${h}`;
+  $('wsRk').querySelectorAll('[data-b]').forEach(e => e.onclick = () => { WSC.tab = e.dataset.b; wsRank(); }); $('wsRk').querySelectorAll('[data-p]').forEach(e => e.onclick = () => { WSC.per = e.dataset.p; wsRank(); }); if ($('wsHs')) $('wsHs').onclick = () => { wsClose(); openTower(); openHist(); }; if ($('wsPl')) $('wsPl').onclick = () => { const q = WSC.tab; wsClose(); const d = Object.values(WSD).find(d => q === 'tea' ? d.n === '松風茶舍' : (d.gm || []).includes(q)); if (mode === 'interior') leaveInterior(true); enterShop(d.b); };
+}
+$('rankBtn').onclick = () => openRank();
+// ----- 內嵌遊戲 -----
+document.body.insertAdjacentHTML('beforeend', '<div id="wsg" role="dialog" aria-modal="true" aria-label="遊戲"><div id="wsgb"><b></b><span></span><button class="btn" id="wsgx">離開</button></div></div>');
+function wsBar(){ const g = WSC.play; if (!g) return; $('wsgb').firstChild.textContent = WSD_OF(g).n + '・' + WSN[g]; $('wsgb').children[1].textContent = `今天 ${wsSt().dn[g] || 0}／${WSC.cap} 分`; }
+const WSD_OF = g => Object.values(WSD).find(d => (d.gm || []).includes(g));
+function wsPlay(g){
+  if (wsOn()) wsClose(); freeMouse(); if (WSC.play) wsPlayEnd(); WSC.play = g; WS.play = true; const f = document.createElement('iframe'); f.id = 'wsgf'; f.title = WSN[g]; f.allow = 'screen-wake-lock; clipboard-write; autoplay; fullscreen'; f.src = '/toolbox/?from=xianjing#' + WSU[g]; $('wsg').append(f); $('wsg').classList.add('on'); wsBar(); f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
+}
+function wsPlayEnd(){ const f = $('wsgf'); if (f) f.remove(); $('wsg').classList.remove('on'); WSC.play = null; WS.play = false; relock(); }
+$('wsgx').onclick = () => { if (confirm('要離開這一局嗎？還沒結束的局不會計分。')) wsPlayEnd(); };
+addEventListener('message', e => { const f = $('wsgf'), d = e.data; if (e.origin !== location.origin || !f || e.source !== f.contentWindow || !d || d.v !== 1) return; if (d.type === 'ck-game-score'){ if (WSU[d.game]) wsScore(d); } else if (d.type === 'ck-game-exit') wsPlayEnd(); });
+// ----- 三館的店家 -----
+{
+  const add = (id, n, p, s, d, u, b) => { WSG[id] = {id, n, p, s, d, u, b}; }, C = (w, h, d, c, x, y, z, g) => cube(w, h, d, typeof c === 'string' ? mat(c) : c, x, y, z, g, false), cyl = (a, b, h, c, x, y, z, g, n = 14) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, n), typeof c === 'string' ? mat(c) : c); m.position.set(x, y, z); g.add(m); return m; };
+  const face = (t, c, w, h) => { const q = document.createElement('canvas'); q.width = 96; q.height = 128; const g = q.getContext('2d'); g.fillStyle = '#fbf8ee'; g.fillRect(0, 0, 96, 128); g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `bold 84px ${KAI}`; g.fillText(t, 48, 68); return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(q)})); };
+  add('mj1', '大紅中', 14, 'hand', '特大號的麻將牌，拿著走很醒目。', {t:'say', m:'紅中！今天手氣應該不錯。'}, g => { C(0.56, 0.76, 0.2, '#fbf8ee', 0, 0.15, 0.05, g); C(0.56, 0.76, 0.12, '#2f8a5a', 0, 0.15, -0.11, g); const m = face('中', '#c8202a', 0.5, 0.68); m.position.set(0, 0.15, 0.156); g.add(m); });
+  add('mj2', '竹骨摺扇', 16, 'hand', '等牌的時候搧一搧。', {t:'read', h:'搧風會涼，不是因為風的溫度比較低，而是把皮膚旁邊又濕又熱的空氣吹走，汗水蒸發得更快，帶走更多熱。'}, g => { for (let i = 0; i < 9; i++){ const q = new THREE.Group(); q.rotation.z = (i - 4)*0.26; g.add(q); C(0.05, 0.9, 0.02, '#c9a24a', 0, 0.45, 0, q); C(0.19, 0.46, 0.012, i%2 ? '#f6efdc' : '#ece2c8', 0, 0.68, 0.01, q); } });
+  add('fi1', '鯉魚燈籠', 20, 'hand', '提著走，魚會跟著擺尾巴。', {t:'say', m:'鯉魚搖搖尾巴，好像真的在游。'}, g => { C(0.03, 0.9, 0.03, '#8a5a3a', 0, 0.2, 0, g); const q = new THREE.Group(); q.position.set(0, 0.75, 0.3); g.add(q); const b = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 10), new THREE.MeshBasicMaterial({color:'#ff7a3a'})); b.scale.set(0.7, 0.8, 1.4); q.add(b); const t = C(0.05, 0.34, 0.26, '#ffd45a', 0, 0, -0.46, q); for (const s of [-1, 1]) C(0.05, 0.08, 0.08, '#1b1b1b', s*0.17, 0.06, 0.24, q); g.userData.fx = k => { t.rotation.y = Math.sin(k*5)*0.5; }; });
+  add('fi2', '撈魚網', 12, 'hand', '紙網沾水就變軟，動作要輕。', {t:'read', h:'紙網碰到水，纖維會散開、變得沒力。斜著切進水裡，水的阻力比較小，紙比較不會破。'}, g => { C(0.05, 0.7, 0.05, '#e0503c', 0, 0, 0, g); const r = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.03, 8, 24), mat('#e0503c')); r.position.y = 0.6; g.add(r); const m = new THREE.Mesh(new THREE.CircleGeometry(0.25, 24), new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:0.7, side:THREE.DoubleSide})); m.position.y = 0.6; g.add(m); });
+  add('ch1', '雲子棋罐', 18, 'hand', '圍棋的棋子，迎著光看會透出一點綠。', {t:'say', m:'棋子碰棋子，清清脆脆的。'}, g => { cyl(0.3, 0.24, 0.4, '#5a2f1c', 0, 0.05, 0, g, 20); for (let i = 0; i < 7; i++) cyl(0.08, 0.08, 0.05, '#16181c', Math.cos(i)*0.15*(i ? 1 : 0), 0.28, Math.sin(i)*0.15*(i ? 1 : 0), g); });
+  add('ch2', '棋士羽扇', 20, 'hand', '搖一搖，好像什麼都算到了。', {t:'say', m:'一切都在計算之中……大概吧。'}, g => { C(0.06, 0.5, 0.06, '#3a1f12', 0, -0.05, 0, g); for (let i = 0; i < 9; i++){ const q = new THREE.Group(); q.position.y = 0.15; q.rotation.z = (i - 4)*0.2; g.add(q); C(0.15, 0.75 - Math.abs(i - 4)*0.05, 0.02, i%2 ? '#ffffff' : '#e6ebee', 0, 0.38, i*0.003, q); } });
+}
+Object.assign(WSD, {
+  '聽竹軒':{s:'麻將館・聽牌也聽竹', c:'#3f7a4f', gm:['mahjong'], L:3, g:['mj1', 'mj2'], boss:['軒主竹夫人', '女', '#3f7a4f'], clerk:['洗牌書生', '男', '#b8c9a0'], hi:'三缺一，就等你了。', hi2:'牌我都洗好了，請坐。', q:[['店名「聽竹」是什麼意思？', '以前的麻將牌背面是竹子做的，洗牌的聲音像風吹竹林。「聽」又剛好是等最後一張牌的意思。'], ['這裡賭錢嗎？', '不賭錢，只記積分。輸了就當練腦袋，明天再來。'], ['胡牌機率怎麼算？', '數一數還沒出現的牌。你聽兩種牌，各剩三張，外面就有六張能胡，聽得越寬機會越大。'], ['每天可以玩幾次？', '想玩幾次都可以，不過積分一天最多計 30 分。別耽誤了功課。']]},
+  '濠上觀魚':{s:'撈魚・反應快才撈得到', c:'#2f7f9a', gm:['fish'], L:3, g:['fi1', 'fi2'], boss:['濠上漁翁', '男', '#2f7f9a', 1], clerk:['小漁童', '男', '#8fc8d8'], hi:'你又不是魚，怎麼知道魚快不快樂？', hi2:'刀子……我是說網子，準備好了！', q:[['店名是什麼意思？', '莊子和惠子在濠水的橋上看魚，莊子說魚很快樂。惠子問：你不是魚，怎麼知道？兩個人就辯起來了。'], ['為什麼撈魚常常撈不到？', '光從水裡出來會轉彎，你看到的魚比真正的位置淺。要往看到的位置再下面一點撈。'], ['魚怎麼停在水裡不沉下去？', '很多魚有鰾，裡面裝氣體。氣多一點就浮，少一點就沉，調到剛好就停住。'], ['怎麼拿高分？', '一次多切幾條，不要亂揮。扣心少，積分就高。']]},
+  '爛柯棋院':{s:'五子棋・圍棋・象棋・西洋棋', c:'#8a5a2c', gm:['gomoku', 'go', 'xiangqi', 'chess'], L:7, g:['ch1', 'ch2'], boss:['爛柯山人', '男', '#6b4a2e', 1], clerk:['記譜童子', '女', '#d8b88a'], hi:'坐下來下一盤吧，外面的時間不急。', hi2:'觀棋不語喔。', q:[['店名「爛柯」是什麼意思？', '晉朝有個樵夫王質，進山看人下棋，看完一盤，斧頭的木柄都爛了，回家才發現人間已經過了很久。'], ['四種棋先學哪一種？', '先下五子棋，學會看對方想連哪裡。再學象棋，最後下圍棋，格局會越來越大。'], ['電腦下圍棋怎麼那麼強？', '它自己跟自己下很多盤，記住哪些局面容易贏。你下一盤、檢討一盤，也是同樣的道理。'], ['輸了怎麼辦？', '把最後悔的那一手找出來，想想還能怎麼下。輸棋時學到的最多。']]}
+});
+for (const n of ['聽竹軒', '濠上觀魚', '爛柯棋院']){ const d = WSD[n]; d.n = n; WS.shops[n] = d; d.more = d.gm.length > 1 ? ['♟ 選一種棋來下', () => { wsOpen('爛柯棋院・選棋', `<p class="wsr">可以對電腦，也可以開房間和朋友連線。</p><div class="wsg">${d.gm.map(g => `<div class="wsi"><b>${WSN[g]}</b><small>今天 ${wsSt().dn[g] || 0}／${WSC.cap} 分</small><div><button class="btn gold" data-y="${g}">開始</button></div></div>`).join('')}</div>`); $('wsB').querySelectorAll('[data-y]').forEach(e => e.onclick = () => wsPlay(e.dataset.y)); }] : [n === '聽竹軒' ? '🀄 坐下來打麻將' : '🐟 開始撈魚', () => wsPlay(d.gm[0])]; }
+// ----- 館內：棋桌、牌桌、魚池 -----
+function wsTop3(g){                                          // 桌面的圖
+  const c = document.createElement('canvas'); c.width = c.height = 360; const q = c.getContext('2d'), L = (n, a, b) => { q.strokeStyle = '#3a2208'; q.lineWidth = 2; for (let i = 0; i < n; i++){ const p = a + i*(b - a)/(n - 1); q.beginPath(); q.moveTo(a, p); q.lineTo(b, p); q.moveTo(p, a); q.lineTo(p, b); q.stroke(); } }, S = (x, y, r, col) => { q.fillStyle = col; q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); };
+  q.fillStyle = g === 'mahjong' ? '#1f6b47' : g === 'fish' ? '#2f8fb0' : '#d9a860'; q.fillRect(0, 0, 360, 360);
+  if (g === 'gomoku' || g === 'go'){ const n = g === 'go' ? 19 : 15, a = 20, b = 340, s = (b - a)/(n - 1), k = g === 'go' ? 40 : 12; L(n, a, b); for (let i = 0; i < k; i++){ const x = g === 'go' ? (i*7)%19 : 5 + (i*3)%6, y = g === 'go' ? (i*11)%19 : 5 + (i*5)%6; S(a + x*s, a + y*s, s*0.45, i%2 ? '#fafafa' : '#15161a'); } }
+  else if (g === 'chess'){ for (let i = 0; i < 64; i++){ q.fillStyle = (i + (i >> 3))%2 ? '#8a5a34' : '#f2dfba'; q.fillRect(20 + i%8*40, 20 + (i >> 3)*40, 40, 40); } q.font = '36px serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; '♜♞♝♛♚♝♞♜'.split('').forEach((x, i) => { q.fillStyle = '#16181c'; q.fillText(x, 40 + i*40, 42); q.fillText('♟', 40 + i*40, 82); q.fillStyle = '#ffffff'; q.fillText(x, 40 + i*40, 322); q.fillText('♟', 40 + i*40, 282); }); }
+  else if (g === 'xiangqi'){ q.strokeStyle = '#3a2208'; q.lineWidth = 2; for (let i = 0; i < 10; i++){ q.beginPath(); q.moveTo(28, 24 + i*34.7); q.lineTo(332, 24 + i*34.7); q.stroke(); } for (let i = 0; i < 9; i++) for (const [a, b] of i%8 ? [[24, 162.8], [197.5, 336]] : [[24, 336]]){ q.beginPath(); q.moveTo(28 + i*38, a); q.lineTo(28 + i*38, b); q.stroke(); } const P = (t, x, y, c) => { S(28 + x*38, 24 + y*34.7, 16, '#f6e3b8'); q.fillStyle = c; q.font = `bold 22px ${KAI}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(t, 28 + x*38, 25 + y*34.7); }; '車馬象士將士象馬車'.split('').forEach((t, i) => P(t, i, 0, '#16181c')); '俥傌相仕帥仕相傌俥'.split('').forEach((t, i) => P(t, i, 9, '#c8202a')); for (let i = 0; i < 9; i += 2){ P('卒', i, 3, '#16181c'); P('兵', i, 6, '#c8202a'); } for (const x of [1, 7]){ P('包', x, 2, '#16181c'); P('炮', x, 7, '#c8202a'); } }
+  else if (g === 'fish'){ for (let i = 0; i < 9; i++){ const x = 50 + (i*97)%270, y = 50 + (i*61)%260; q.save(); q.translate(x, y); q.rotate(i*1.3); q.fillStyle = ['#ff8a3a', '#ffffff', '#ffd45a'][i%3]; q.beginPath(); q.ellipse(0, 0, 24, 11, 0, 0, 7); q.fill(); q.beginPath(); q.moveTo(-20, 0); q.lineTo(-38, -12); q.lineTo(-38, 12); q.fill(); q.restore(); } }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; ckTex.push(t); return t;
+}
+for (const n of ['聽竹軒', '濠上觀魚', '爛柯棋院']) WSD[n].deco = (L, cz) => {
+  const d = WSD[n], list = d.gm.length > 1 ? d.gm : [d.gm[0], d.gm[0]];
+  list.forEach((g, i) => { const s = i%2 ? 1 : -1, x = s*5.3, z = L/2 - 9.3 - Math.floor(i/2)*3.8, fish = g === 'fish'; cube(2.5, 0.16, 2.5, M.darkWood, x, 1.1, z, inRoot, false); for (const u of [-1, 1]) for (const v of [-1, 1]) cube(0.2, 1.05, 0.2, M.darkWood, x + u*1.05, 0.52, z + v*1.05, inRoot, false); if (fish){ for (const [w, e, a, b] of [[2.5, 0.16, 0, 1.2], [2.5, 0.16, 0, -1.2], [0.16, 2.5, 1.2, 0], [0.16, 2.5, -1.2, 0]]) cube(w, 0.4, e, M.wood, x + a, 1.36, z + b, inRoot, false); }
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(2.24, 2.24), new THREE.MeshBasicMaterial({map:wsTop3(g)})); t.rotation.x = -Math.PI/2; t.rotation.z = -s*Math.PI/2; t.position.set(x, fish ? 1.42 : 1.19, z); inRoot.add(t); if (fish) WS.fx.push(k => { t.rotation.z = -s*Math.PI/2 + Math.sin(k*0.6)*0.05; });
+    if (g === 'mahjong') for (const [dx, dz, r] of [[0, 0.85, 0], [0, -0.85, 0], [0.85, 0, 1], [-0.85, 0, 1]]) for (let k = 0; k < 8; k++){ const o = (k - 3.5)*0.17; cube(r ? 0.1 : 0.15, 0.22, r ? 0.15 : 0.1, mat(k%2 ? '#fbf8ee' : '#f2ecd8'), x + dx + (r ? 0 : o), 1.3, z + dz + (r ? o : 0), inRoot, false); }
+    for (const v of [-1, 1]){ cube(0.9, 0.12, 0.7, M.wood, x, 0.6, z + v*1.75, inRoot, false); cube(0.14, 0.6, 0.14, M.darkWood, x, 0.3, z + v*1.75, inRoot, false); }
+    const lb = wsSign(WSN[g], 2.2, 0.66, s*6.3, 3.3, z - 0.5, -s*0.75, g === 'mahjong' ? '三缺一' : fish ? '撈魚比賽' : '對電腦或連線'); cube(0.1, 2.9, 0.1, M.darkWood, s*6.4, 1.6, z - 0.62, inRoot, false); wsPick(x, z, 2.8, 3, 2.9, {hint:g === 'mahjong' ? '坐下來打麻將' : fish ? '開始撈魚' : '下一盤' + WSN[g], act:() => wsPlay(g)}, lb); });
+};
+// ----- 館外：歇山屋頂、各館的景，和門口的積分榜 -----
+{
+  const L = LAND.g, put = (o, x, y, z, p) => { o.position.set(x, y, z); p.add(o); return o; }, tube = (a, b, h, c, x, y, z, p, n = 14) => put(new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, n), typeof c === 'string' ? mat(c) : c), x, y, z, p), ball = (r, c, x, y, z, p) => put(new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), typeof c === 'string' ? mat(c) : c), x, y, z, p);
+  [['聽竹軒', 158], ['濠上觀魚', 139.5], ['爛柯棋院', 121]].forEach(([n, z]) => {
+    const d = WSD[n], g = new THREE.Group(); g.position.set(-135.4, 0, z); g.rotation.y = -Math.PI/2; L.add(g); const roof = mat(darken(d.c, 0.35), noiseTex), wall = mat('#efe6d2', noiseTex);
+    cube(14.4, 0.4, 11.4, M.stoneLight, 0, 0.2, 0.6, g); cube(12, 4.4, 7.6, wall, 0, 2.6, -0.6, g); solidBox(g, 0, -0.6, 12, 7.6, 8); for (const u of [-6, -2.2, 2.2, 6]){ cube(0.5, 4.6, 0.5, M.pillar, u, 2.5, 4.9, g); solidBox(g, u, 4.9, 0.6, 0.6, 5); } cube(12.9, 0.5, 0.5, M.darkWood, 0, 4.6, 4.9, g, false);
+    for (let i = 0; i < 6; i++) cube(15 - i*1.5 + (i ? 0 : 0.6), 0.42, 12.4 - i*2.05, roof, 0, 5.05 + i*0.42 + i*i*0.03, 0.3, g, i < 2); cube(7.2, 0.5, 0.6, M.gold, 0, 8.3, 0.3, g, false); for (const u of [-1, 1]){ cube(0.5, 0.9, 0.5, M.gold, u*3.6, 8.7, 0.3, g, false); for (const v of [-1, 1]) cube(1.1, 0.34, 1.1, roof, u*7.5, 5.35, 0.3 + v*6.1, g, false); cube(2.3, 2.3, 0.14, mat('#f6dfa8', null, {emissive:'#8a5a20'}), u*4.1, 2.7, 3.25, g, false); for (let k = -1; k < 2; k++){ cube(0.1, 2.3, 0.1, M.darkWood, u*4.1 + k*0.7, 2.7, 3.34, g, false); cube(2.3, 0.1, 0.1, M.darkWood, u*4.1, 2.7 + k*0.7, 3.34, g, false); } cube(0.7, 1, 0.7, M.lantern, u*2.2, 3.6, 5.5, g, false); }
+    cube(2.8, 3.4, 0.14, M.door, 0, 2.1, 3.25, g, false); const pl = plaque(g, 0, 5.6, 6.62, n, d.s); pl.scale.setScalar(1.35);
+    if (n === '聽竹軒') for (let i = 0; i < 16; i++){ const u = i%2 ? 1 : -1, x = u*(7.9 + (i%3)*0.5), zz = -4 + (i >> 1)*1.05, h = 6 + (i*7)%4; tube(0.1, 0.12, h, '#4f9a4a', x, h/2, zz, g, 7); for (let k = 0; k < 4; k++){ const l = cube(0.9, 0.06, 0.22, mat(k%2 ? '#5fae52' : '#3f8a45'), x + Math.cos(k*2 + i)*0.4, h*0.55 + k*h*0.12, zz + Math.sin(k*2 + i)*0.4, g, false); l.rotation.set(0.3, k*2 + i, 0.4); } }
+    if (n === '濠上觀魚'){ cube(5.4, 0.5, 4.4, M.stoneLight, -5.4, 0.25, 9, g, false); waterPlane(g, 4.8, 3.8, -5.4, 9, 0.53); solidBox(g, -5.4, 9, 5.4, 4.4, 0.9); const F = ['#ff7a3a', '#ffffff', '#ffd45a', '#ff9a5a'].map(c => { const q = new THREE.Group(); const b = ball(0.26, c, 0, 0, 0, q); b.scale.set(0.5, 0.4, 1.2); cube(0.06, 0.1, 0.3, mat(c), 0, 0, -0.4, q, false); g.add(q); return q; }); TOWN_FX.push(t => F.forEach((q, i) => { const a = t*(0.5 + i*0.1) + i*1.6; q.position.set(-5.4 + Math.cos(a)*(1.1 + i*0.25), 0.6, 9 + Math.sin(a)*(0.8 + i*0.2)); q.rotation.y = -a; })); }
+    if (n === '爛柯棋院'){ cube(4.2, 0.9, 4.2, M.stoneLight, -5.2, 0.45, 9, g, false); cube(3.9, 0.12, 3.9, mat('#d9a860'), -5.2, 0.96, 9, g, false); for (let i = 0; i < 9; i++){ cube(3.5, 0.02, 0.04, mat('#3a2208'), -5.2, 1.03, 7.25 + i*0.4375, g, false); cube(0.04, 0.02, 3.5, mat('#3a2208'), -6.95 + i*0.4375, 1.03, 9, g, false); } for (const [i, j, c] of [[4, 4, 0], [5, 4, 1], [5, 5, 0], [4, 5, 1], [3, 3, 0], [6, 6, 1], [3, 5, 0], [6, 3, 1]]){ const b = ball(0.19, c ? '#fafafa' : '#15161a', -6.95 + i*0.4375, 1.1, 7.25 + j*0.4375, g); b.scale.y = 0.45; } solidBox(g, -5.2, 9, 4.2, 4.2, 1.4); }
+    { const c = document.createElement('canvas'); c.width = 512; c.height = 416; const t = new THREE.CanvasTexture(c); t.anisotropy = 4; const b = new THREE.Group(); b.position.set(4.9, 0, 8.6); g.add(b); cube(4, 3.3, 0.2, M.darkWood, 0, 2.25, 0, b, false); for (const u of [-1, 1]) cube(0.26, 4, 0.26, M.wood, u*2, 2, 0, b, false); cube(4.6, 0.24, 0.8, M.gold, 0, 4.1, 0, b, false); put(new THREE.Mesh(new THREE.PlaneGeometry(3.75, 3.05), new THREE.MeshBasicMaterial({map:t})), 0, 2.25, 0.11, b); solidBox(g, 4.9, 8.6, 4.2, 0.7, 4); WSC.cv.push({c, t, d, n}); g.updateMatrixWorld(true); INFO.push({p:g.localToWorld(new THREE.Vector3(4.9, 0, 10.6)), r:2.6, title:n + '積分榜', hint:'看完整榜單', act:() => openRank(d.gm.length > 1 ? 'gomoku' : d.gm[0])}); }
+    const b = {name:n, color:d.c, isl:{g}, group:g, lx:0, lz:1, rel:'', shop:d}; d.b = b; scene.updateMatrixWorld(true); INFO.push({p:g.localToWorld(new THREE.Vector3(0, 0, 4.6)), r:3, title:n, hint:'走進「' + n + '」', act:() => enterShop(b)});
+  });
+  { // 茶舍門口也掛一面
+    const s = WSTREET.find(q => q.n === '松風茶舍'), c = document.createElement('canvas'); c.width = 512; c.height = 416; const t = new THREE.CanvasTexture(c); t.anisotropy = 4; const b = new THREE.Group(); b.position.set(s.w*0.2, 0, 6.4); s.g.add(b); cube(3.2, 2.7, 0.2, M.darkWood, 0, 1.85, 0, b, false); for (const u of [-1, 1]) cube(0.22, 3.3, 0.22, M.wood, u*1.6, 1.65, 0, b, false); put(new THREE.Mesh(new THREE.PlaneGeometry(3, 2.44), new THREE.MeshBasicMaterial({map:t})), 0, 1.85, 0.11, b); solidBox(s.g, s.w*0.2, 6.4, 3.4, 0.6, 3); WSC.cv.push({c, t, d:{gm:['tea'], c:'#5f7a4a'}, n:'松風茶舍'}); }
+  scene.updateMatrixWorld(true); COLL.forEach(q => { q.inv = null; });
+  const w = (x, z) => new THREE.Vector3(x, GY, z), p = {name:'雅集三館', note:'聽竹軒打麻將、濠上觀魚撈魚、爛柯棋院下棋，積分上榜', gate:w(-156.5, 148.8), ax:Math.PI/2, land:w(-153.6, 143), see:w(-135, 141)}; p.yaw = Math.atan2(p.land.x - p.see.x, p.land.z - p.see.z); p.go = () => { travel(p.land, false, p.yaw); player.pitch = 0.05; }; PLACES.splice(3, 0, p);
+}
+function wsPaint(){                                          // 門口的榜：門內看前五名，訪客看自己的
+  const mon = Math.floor(wsDay()/100) % 100; for (const {c, t, d, n} of WSC.cv){ const g = c.getContext('2d'); g.fillStyle = '#24140c'; g.fillRect(0, 0, 512, 416); g.strokeStyle = '#c9962f'; g.lineWidth = 8; g.strokeRect(6, 6, 500, 404); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#f2cf73'; g.font = `bold 42px ${KAI}`; g.fillText(`${n}・${mon} 月榜`, 256, 50);
+    const L = wsMem() ? wsTop(d.gm, 'm').slice(0, 5) : []; if (L.length) L.forEach((r, i) => { const y = 116 + i*56; g.textAlign = 'left'; g.fillStyle = i ? '#f3ead8' : '#ffd56a'; g.font = `bold 34px ${KAI}`; g.fillText('一二三四五'[i] + '　' + r.name.slice(0, 7), 40, y); g.textAlign = 'right'; g.fillText(r.p + ' 分', 472, y); });
+    else { const s = wsSt(), me = d.gm.reduce((a, k) => a + (s.mt[k] || 0), 0); g.fillStyle = '#f3ead8'; g.font = `34px ${KAI}`; if (wsMem()){ g.fillText('還沒有人上榜', 256, 190); g.fillText('第一名等你來拿', 256, 244); } else { g.fillText(`我這個月　${me} 分`, 256, 180); g.font = `27px ${KAI}`; g.fillStyle = '#d8c9a8'; g.fillText('登入後可以上榜、看排名', 256, 250); } } t.needsUpdate = true; }
+}
+wsPaint(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(wsPaint);
+TOWN_FX.push(t => { if (t - (WSC.tk || 0) < 5 && t > (WSC.tk || 0)) return; WSC.tk = t; if (!wsMem() || mode === 'overview' || !player.p) return; if (wsSt().pend.length && !WSC.first){ WSC.first = true; wsSync(); } if (Math.abs(player.pos.z - PLZ.z + 30) < 130 && player.pos.x < -20 && player.pos.x > -230) wsLoad(); });
+addEventListener('keydown', e => { if (e.code !== 'KeyL' || e.repeat || WS.play || mode === 'overview' || !player.p || /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) || $('gate').classList.contains('on')) return; wsOn() ? wsClose() : openRank(); });
 // ===== 順暢：靜止的方塊合併繪製、依裝置快慢自動調整畫質 =====
 // 世界有上萬個方塊，一個一個畫會拖垮電腦。站著不動的方塊依材質和位置合併成大塊；原本的方塊留著（移到相機看不到的圖層），
 // 之後只要有誰移動、換材質、隱藏或被拿掉，就把它從大塊裡抽出來改回自己畫，所以遊戲程式不用知道這件事。
@@ -9844,7 +9974,7 @@ const TUI = {on:false, html:null, act:false};
   TUI.start = () => {
     TUI.on = true; const P = $('tpanel'), btn = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = f; P.append(b); return b; };
     for (const [id, t] of [['homeBtn', '🏠 回主頁'], ['photoBtn', '📸 留影'], ['ruleBtn', '📜 門規']]){ $(id).textContent = t; P.append($(id)); }
-    $('tourBtn').textContent = '📖 新手導覽'; P.prepend($('tourBtn')); $('bagBtn').textContent = '🎒 行囊'; P.prepend($('bagBtn')); btn('❔ 操作說明', () => howto(true)); btn('⏸ 暫停設定', () => $('pause').classList.add('on')); P.append($('ckHome'));
+    $('tourBtn').textContent = '📖 新手導覽'; P.prepend($('tourBtn')); $('bagBtn').textContent = '🎒 行囊'; P.prepend($('bagBtn')); $('rankBtn').textContent = '🏆 榜單'; P.prepend($('rankBtn')); btn('❔ 操作說明', () => howto(true)); btn('⏸ 暫停設定', () => $('pause').classList.add('on')); P.append($('ckHome'));
     $('atlasBtn').textContent = '🗺'; $('atlasBtn').setAttribute('aria-label', '開啟全境圖');
     P.addEventListener('click', () => cls('tmenu', false)); $('tlook').addEventListener('touchstart', () => cls('tmenu', false), {passive:true});
     camDist = Math.max(camDist, 7.5);
@@ -9898,7 +10028,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'b6c885ced1', at:0};
+const VER = {id:'19abb40cde', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
@@ -10008,6 +10138,7 @@ if (API){ pollActivity(); loadSkills(); } else if (WEB) loadSkills();
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
+  if (WS.play) return;                                     // 正在玩內嵌的遊戲，仙境先不畫
   const raw = Math.min(clock.getDelta(), 0.3), dt = Math.min(raw, 0.05), t = clock.elapsedTime; player.raw = raw;
   people.forEach(p => updatePerson(p, dt, t)); updateAreas(t); updateFest(dt, t); updateGlow(t); updateGs(t); updateShow(dt, t);
   clouds.forEach(c => { const u = c.userData; u.a += u.sp*dt; c.position.set(Math.sin(u.a)*u.r, u.y, Math.cos(u.a)*u.r); });
