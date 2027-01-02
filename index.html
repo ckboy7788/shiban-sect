@@ -497,6 +497,15 @@ body.fps:not(.touch):not(:has(#gate.on)) #rail>*{position:static;pointer-events:
 /* 睡覺：畫面暗下來 */
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at 50% 50%,rgba(12,16,48,.12) 20%,rgba(8,10,34,.62));opacity:0;transition:opacity .9s}
 body.sleeping::after{opacity:1}
+#svc.rk{width:min(520px,calc(100vw - 32px));text-align:left}
+#svc.rk p{margin:6px 0;font-size:14px;line-height:1.6}
+#svc.rk label{display:block;font-size:13px;margin-top:6px}
+#svc.rk input,#svc.rk textarea{width:100%;box-sizing:border-box;margin:4px 0;padding:6px 8px;background:rgba(0,0,0,.25);color:var(--text);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:14px;line-height:1.5}
+#svc.rk details{margin:6px 0;padding:6px 10px;border:1px solid var(--line);border-radius:6px}
+#svc.rk summary{cursor:pointer;font-size:14px;padding:4px 0}
+#svc.rk .rk2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#svc.rk .rkb{color:#ffb4a2}
+#svc small{color:var(--muted)}
 /* ===== 手機操作（body.touch）：左下移動、右下互動，其餘收起來，中間和上方留給畫面；電腦版不受影響 ===== */
 body.touch.fps #fpsTarget,body.touch.fps #tpause,body.touch.fps:not(.tinfo) #fpsInfo{display:none!important}
 body.touch.fps #fpsInfo{left:12px;top:12px;transform:none;max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#ffe3a0}
@@ -1931,7 +1940,7 @@ for (let i=0;i<9;i++){
 const SKIN = ['#f1c27d','#e0ac69','#ffdbac','#d9a066'];
 const HAIR = ['#1a1a1a','#2b1d14','#3a2a20'];
 const MASTER={no:0,name:'CK生蠔真人',gender:'男',pers:'掌門',title:'掌門'};
-const ROSTER=window.PACK ? PACK.roster : [[1,"阿福","男","話癆","採藥人"],[2,"小滿","女","好學","書僮"],[3,"老葉","男","溫柔","茶博士"],[4,"青禾","女","溫柔","賣花人"],[5,"石生","男","懶散","漁夫"],[6,"墨白","男","神秘","說書人"],[7,"雲娘","女","熱血","鏢師"],[8,"木青","男","嚴肅","木匠"],[9,"知秋","女","神秘","畫師"],[10,"鐵牛","男","熱血","鐵匠"],[11,"半夏","女","傲嬌","藥童"],[12,"長風","男","話癆","旅人"],[13,"白露","女","好學","抄經人"],[14,"阿原","男","懶散","牧童"],[15,"廠長","男","嚴肅","晶圓廠掌事"]];
+const ROSTER=window.PACK ? PACK.roster : [[1,"阿福","男","話癆","採藥人"],[2,"小滿","女","好學","書僮"],[3,"老葉","男","溫柔","茶博士"],[4,"青禾","女","溫柔","賣花人"],[5,"石生","男","懶散","漁夫"],[6,"墨白","男","神秘","說書人"],[7,"雲娘","女","熱血","鏢師"],[8,"木青","男","嚴肅","木匠"],[9,"知秋","女","神秘","畫師"],[10,"鐵牛","男","熱血","鐵匠"],[11,"半夏","女","傲嬌","藥童"],[12,"長風","男","話癆","旅人"],[13,"白露","女","好學","抄經人"],[14,"阿原","男","懶散","牧童"],[15,"阿拓","男","嚴肅","晶圓廠掌事"]];
 const isBoss = p => p.no === (window.PACK ? PACK.boss : 15);
 // ===== 名冊結束 =====
 // 個性：pre 開頭語氣、end 句尾語氣
@@ -1997,8 +2006,8 @@ function makeModel(color, look){
 // ---------- 弟子 AI ----------
 const discPicks = [];
 function plazaPoint(isl){ return new THREE.Vector3(rand(isl.px[0], isl.px[1]), 0, rand(isl.pz[0], isl.pz[1])); }
-// 稱號顏色：掌門金、長老青、首席大弟子紫、掌事橘金、精英淺藍、弟子白
-const titleColor = t => !t ? '#ffffff' : /掌門/.test(t) ? '#ffd56a' : /長老|掃地僧|院長|最愛/.test(t) ? '#7fe0d0' : /首席/.test(t) ? '#e9b8ff' : /掌事/.test(t) ? '#ffb347' : /精英/.test(t) ? '#9fd4ff' : '#e8e2d4';
+// 稱號顏色：掌門金、長老青、首席大弟子紫、掌事橘金、菁英淺藍、弟子白
+const titleColor = t => !t ? '#ffffff' : /掌門/.test(t) ? '#ffd56a' : /長老|掃地僧|院長|最愛/.test(t) ? '#7fe0d0' : /首席/.test(t) ? '#e9b8ff' : /掌事/.test(t) ? '#ffb347' : /菁英/.test(t) ? '#9fd4ff' : '#e8e2d4';
 function nameTag(text, color, title){
   const c = document.createElement('canvas'); c.width = 256; c.height = title ? 104 : 64;
   const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeStyle = 'rgba(0,0,0,.85)';
@@ -2421,7 +2430,7 @@ function openServant(s){
   if (!canTend(c)){ svcButtons('<p>「這裡是' + esc(c.name) + '，我只聽主人的吩咐。」</p>'); $('svc').classList.add('on'); return; }
   if (s.task && s.autoRun){ if (s.cleanup) s.cleanup(); s.task = null; s.autoRun = false; setPose(s.m, 0, 0); }   // 隨從自己在打掃時，有吩咐就先停下來
   if (s.task){ svcButtons('<p>「我正在忙，請稍等一下。」</p>'); $('svc').classList.add('on'); return; }
-  if (s.label === '幕後投資者'){ svcButtons('<p>「歡迎來到探界科技園區！這裡是晶圓參觀線，沿著綠色步道從入口看板走到第 18 站，靠近每一站的站牌按 E，就能看懂一顆晶片是怎麼做出來的。門口的紀念碑也記得去看看台灣晶圓代工的故事。」</p>'); $('svc').classList.add('on'); return; }
+  if (s.fig){ $('svcT').textContent = '黃仁勳・晶圓廠長'; svcButtons('<p>在探界科技園區，他擔任廠長，也是園區的幕後金主（這是仙境的角色設定）。</p><p>真實的黃仁勳 1963 年生於台北，在奧勒岡州立大學和史丹佛大學念電機。1993 年，他和 Chris Malachowsky、Curtis Priem 一起創辦輝達（NVIDIA），點子是在美國聖荷西的一家 Denny’s 餐廳想出來的。他自己高中、大學時期也在 Denny’s 洗過碗、端過盤子。</p><p>輝達設計圖形處理器（GPU），晶片大多交給台積電這樣的晶圓代工廠製造。沿著綠色步道走完 18 站，就能看到晶片怎麼做出來。</p><small>趣味致敬的卡通角色，並非本人，與本人無關。</small>'); $('svc').classList.add('on'); return; }
   if (s.dog) svcButtons('<p>大黑搖著尾巴盯著你看：「汪！」</p><button class="btn gold" data-a="drool">吃我口水</button><button class="btn gold" data-a="lick">舔我的臉</button><button class="btn gold" data-a="bite">咬死我</button>');
   else if (s.label === '隨從') svcButtons('<p>「主人，有什麼吩咐？」</p><button class="btn gold" data-a="tea">煮茶</button><button class="btn gold" data-a="warm">暖被</button><button class="btn gold" data-a="hug">抱抱</button>');
   else if (s.label === '書僮') svcButtons('<button class="btn gold" data-a="sweep">請打掃庭院</button><button class="btn gold" data-a="tea">請泡一壺茶</button>');
@@ -2442,7 +2451,7 @@ function closeServant(){
   if (!touchMode && mode !== 'overview'){ try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { if (mode !== 'overview') resumeControl(); }); } catch (e) { if (mode !== 'overview') resumeControl(); } }
 }
 const rankOf = p => /首席大弟子$/.test(p.title || '') ? 'chief' : /掌事$/.test(p.title || '') ? 'lead' : /[精菁]英$/.test(p.title || '') ? 'elite' : 'reg';
-const RES = [], ESUB = {208:'禪', 209:'院長', 210:'舞'};      // 住所先登記，模型備好之後由 resReady 一次蓋好；ESUB＝長老編號 → 科目（老師告知後填），沒填的先用「書」
+const RES = [], ESUB = {201:'地科', 202:'英文', 203:'生物', 204:'生物2', 205:'數學', 206:'國文', 207:'化學', 208:'禪', 209:'院長', 210:'舞'};      // 住所先登記，模型備好之後由 resReady 一次蓋好；ESUB＝長老編號 → 科目（老師 2027-01-02 15:23 告知），沒填的用「書」
 const ROOM = {reg:{n:4, w:10, d:9, word:'寢'}, elite:{n:2, w:13, d:10, word:'菁英居'}, lead:{n:1, w:22, d:18, word:'掌事居'}, chief:{n:1, w:30, d:21, word:'首席居'}};
 function dormRoom(isl, cx, z, kind, title, ps, color){
   const R = ROOM[kind], g = isl.g, allow = p => !ps.length || ps.includes(p), zf = z - R.d/2 + (kind === 'lead' ? 8.6 : kind === 'chief' ? 11.5 : R.d), z1 = z + R.d/2;
@@ -2459,7 +2468,7 @@ function buildResidences(){
   const slots = Math.max(elders.length, 7), levels = [];
   for (let i = 0; i < slots; i += 2) levels.push({w:76, d:28, items:[i, i + 1].filter(j => j < slots)});
   levels.push({w:60, d:36, master:true});
-  // 弟子居所峰：一般弟子四人一寢（最下層）、精英兩人一間、掌事與首席大弟子一人一間（最高層、房間最大）；同一間只住同性別
+  // 弟子居所峰：一般弟子四人一寢（最下層）、菁英兩人一間、掌事與首席大弟子一人一間（最高層、房間最大）；同一間只住同性別
   const TIER = {reg:'reg', elite:'elite', chief:'chief', lead:'lead'}, rooms = {reg:[], elite:[], lead:[], chief:[]}, full = people.some(p => dormOf(p) === '三才天機');
   for (const grp of full ? ['十方躍龍', '三才天機'] : ['十方躍龍']){
     const ps = people.filter(p => dormOf(p) === grp), short = grp.slice(2);
@@ -2580,7 +2589,7 @@ function danceStep(p, t){
   const p = makeDisciple(center, '#d8b04a', {no:210, name:DANCE.name, gender:'男', pers:'舞者', title:DANCE.title.join(' '), style:'dancer', robe:'#17171b'}); p.home = center; people.push(p); p.dancer = true; styleDancer(p); DANCE.p = p; const base = updatePerson;
   updatePerson = (q, dt, t) => { if (q !== p || q.state !== 'study') return base(q, dt, t); p.chatCD -= dt; const n = p.faceT > 0 ? (p.faceT -= dt, 0) : 1; if (n) p.g.rotation.y = (p.danceR || 0) + danceStep(p, t); else { p.g.rotation.x = p.g.rotation.z = 0; p.tagS.position.set(0, 2.8, 0); resetPose(p); p.g.position.y = p.danceY; } if (Math.random() < dt*0.03) say(p, pick(PERS.舞者.idle), 3); };
 }
-// ===== 首席大弟子（段考各班第一，名單在「段考精英名單.txt」）：紫金法袍、披風、玉冠、全身發光、體型 1.25 倍 =====
+// ===== 首席大弟子（段考各班第一，名單在「段考菁英名單.txt」）：紫金法袍、披風、玉冠、全身發光、體型 1.25 倍 =====
 function styleChief(p){
   const gold = M.gold, cape = mat('#3a1a63'), jade = mat('#a8ffdc', null, {emissive:'#2a9a6c'});
   cube(0.86, 0.1, 0.56, gold, 0, 0.34, 0, p.g, false);                                       // 下擺金邊
@@ -2886,7 +2895,7 @@ function fabStation(i){                               // 第 i 站：機台模�
 function fabOffice(){                                 
   const g = FAB.g, glass = mat('#bfe6ff', null, {transparent:true, opacity:0.25, depthWrite:false}), frame = mat('#8c98a4');
   cube(14, 0.06, 12, mat('#c9b48a', plankTex), 51, 0.1, 18, g, false);
-  cube(0.12, 3.2, 12, glass, 44, 1.6, 18, g, false); cube(14, 3.2, 0.12, glass, 51, 1.6, 12, g, false);
+  cube(0.12, 3.2, 12, glass, 44, 1.6, 18, g, false); cube(1, 3.2, 0.12, glass, 44.5, 1.6, 12, g, false); cube(10.6, 3.2, 0.12, glass, 52.7, 1.6, 12, g, false); for (const px of [45.05, 47.35]) cube(0.12, 3.2, 0.2, frame, px, 1.6, 12, g, false);
   cube(14, 0.15, 0.2, frame, 51, 3.2, 12, g, false); cube(0.2, 0.15, 12, frame, 44, 3.2, 18, g, false);
   fabBoard(g, 51, 3.9, 12.05, [['廠長室', 56, '#ffffff', 70]], 3.2, 0.9, 0, '#1f6fb2', '#bfe8ff');
   cube(4, 0.15, 1.6, M.darkWood, 51, 1.0, 17, g); for (const dx of [-1.8, 1.8]) cube(0.2, 0.95, 1.4, M.darkWood, 51 + dx, 0.5, 17, g, false);
@@ -2986,10 +2995,14 @@ function openFab(o){
 }
 // 幕後投資者：黑皮衣、灰白頭髮、眼鏡；平常在貴賓室，不時到產線各站視察（不屬於門派弟子，不會被傳喚或攻擊）
 function investorTour(s){
-  const i = 1 + Math.floor(Math.random()*(FAB_STEPS.length - 1)), tx = FAB.stepX(i) + rand(-1, 1); let step = 0, T = 0;
+  const i = 1 + Math.floor(Math.random()*(FAB_STEPS.length - 1)), tx = FAB.stepX(i) + rand(-1, 1); let step = 0, T = 0; const D = 46.2;      // D＝廠長室玻璃牆的門
   s.task = (dt, t) => {
-    if (step === 0){ if (svWalk(s, tx, 0.6, dt)){ step = 1; svSay(s, pick([`「${FAB_STEPS[i][0]}」這一站做得很好`, '良率就是競爭力', '每一片晶圓都很珍貴', 'AI 時代需要更多晶片', '這條產線很漂亮！']), 3.5); } return false; }
-    if (step === 1){ T += dt; s.g.rotation.y = Math.PI; s.m.head.rotation.x = 0.15; s.m.armR.rotation.x = Math.sin(T*2) > 0.6 ? -1.2 : -0.2; if (T > 7){ step = 2; s.m.head.rotation.x = 0; setPose(s.m, 0, 0); } return false; }
+    if (step === 0){ if (svWalk(s, D, 15.6, dt)) step = 1; return false; }
+    if (step === 1){ if (svWalk(s, D, 0.6, dt)) step = 2; return false; }
+    if (step === 2){ if (svWalk(s, tx, 0.6, dt)){ step = 3; svSay(s, pick([`（在「${FAB_STEPS[i][0]}」這一站停下來看）`, '（低頭看良率報表）', '（拉了拉黑皮衣的領子）', '（數了數產線上的晶圓）']), 3.5); } return false; }
+    if (step === 3){ T += dt; s.g.rotation.y = Math.PI; s.m.head.rotation.x = 0.15; s.m.armR.rotation.x = Math.sin(T*2) > 0.6 ? -1.2 : -0.2; if (T > 7){ step = 4; s.m.head.rotation.x = 0; setPose(s.m, 0, 0); } return false; }
+    if (step === 4){ if (svWalk(s, D, 0.6, dt)) step = 5; return false; }
+    if (step === 5){ if (svWalk(s, D, 15.6, dt)) step = 6; return false; }
     return svWalk(s, s.home.x, s.home.z, dt);
   };
   s.autoT = rand(15, 35);
@@ -3005,12 +3018,11 @@ function addFabPeople(){
   for (const sx of [-1, 1]) cube(0.17, 0.12, 0.02, fr, sx*0.12, 0.29, 0.272, h, false);
   cube(0.08, 0.02, 0.02, fr, 0, 0.31, 0.272, h, false);
   cube(0.7, 0.16, 0.46, leather, 0, 1.5, 0, m.g, false);                                        // 皮衣領子
-  m.g.position.copy(FAB.vip); FAB.g.add(m.g); m.g.scale.setScalar(0.95);
-  m.g.add(nameTag('幕後投資者', '#ffffff'));
-  const s = {m, g:m.g, isl:FAB.isl, label:'幕後投資者', comp, home:FAB.vip.clone(), rot:Math.PI, ph:rand(0, 6), task:null, auto:investorTour, autoT:rand(5, 15)};
+  m.g.position.copy(FAB.bossSpot); FAB.g.add(m.g); m.g.scale.setScalar(0.95);
+  m.g.add(nameTag('黃仁勳', '#ffffff', '致敬・晶圓廠長'));
+  const s = {m, g:m.g, isl:FAB.isl, label:'黃仁勳', fig:true, comp, home:FAB.bossSpot.clone(), rot:Math.PI, ph:rand(0, 6), task:null, auto:investorTour, autoT:rand(5, 15)};
   SERVANTS.push(s); FAB.investor = s;
   const boss = people.find(p => isBoss(p) && /掌事/.test(p.title || ''));    
-  if (boss){ boss.studySpot = FAB.bossSpot; boss.studyIsl = FAB.isl; boss.fabBoss = true; FAB.boss = boss; }
 }
 buildFab(); buildMonument(); addFabPeople();
 // ===== 遊戲內的學習網頁視窗（物理研究院、Physgram 共用） =====
@@ -3502,13 +3514,14 @@ const SUBJ = {
   物理:{roof:'#3a4a5a', wall:'#eee9dc', pil:'#8a3a2a', cloth:'#3f7ab0', board:['F = ma', 'E = hf'], big:'pendulum', it:['pendulum', 'prism', 'coilmag'], tag:'物理・格物究理'},
   化學:{roof:'#5a3f78', wall:'#f0ecf2', pil:'#4a3a6a', cloth:'#8a62b0', board:['2H₂ + O₂ → 2H₂O', 'pV = nRT'], big:'mole', it:['flask', 'mole', 'tubes'], tag:'化學・變化萬千'},
   生物:{roof:'#2f6b45', wall:'#eef2e6', pil:'#5a4a2a', cloth:'#5fa070', board:['DNA → RNA', '→ 蛋白質'], big:'dna', it:['dna', 'micro', 'fishtank'], tag:'生物・萬物生長'},
+  生物2:{roof:'#4a7a3a', wall:'#f3f0e0', pil:'#6a4a2a', cloth:'#8ab060', board:['生產者 → 消費者', '→ 分解者'], big:'tree', it:['garden', 'specimen', 'tree'], tag:'生物・草木蟲魚'},
   地科:{roof:'#6a4a34', wall:'#efe8da', pil:'#5a4032', cloth:'#b07a4a', board:['天・地・海・氣', '46 億年的地球'], big:'globe', it:['globe', 'scope', 'volcano'], tag:'地球科學・觀天察地'},
   歷史:{roof:'#6b2f26', wall:'#f0e4cc', pil:'#4a2a1e', cloth:'#9a5038', board:['以史為鑑', '可以知興替'], big:'ding', it:['ding', 'scrolls', 'pagoda'], tag:'歷史・鑑往知來'},
   地理:{roof:'#2f6a72', wall:'#ecefe6', pil:'#3a5a5a', cloth:'#4a98a0', board:['經度・緯度', '地形・氣候'], big:'globe', it:['globe', 'island', 'compass'], tag:'地理・走讀山川'},
   公民:{roof:'#4a4a6a', wall:'#f0eee8', pil:'#6a5a2a', cloth:'#7a7ab0', board:['權利與責任', '民主・法治'], big:'scales', it:['scales', 'ballot', 'scrolls'], tag:'公民・明辨是非'},
   書:{roof:'#4f6a5a', wall:'#f0e8d6', pil:'#8a3a2a', cloth:'#6f8f88', board:['溫故知新', '教學相長'], big:'scrolls', it:['scrolls', 'globe', 'brush'], tag:'書香雅居'},
-  禪:{roof:'#56585c', wall:'#ece6d8', pil:'#5a4634', cloth:'#8a8a80', board:['一花一世界', '一葉一菩提'], big:'bell', it:['sutra', 'zen', 'bell'], tag:'藏經掃葉'},
-  院長:{roof:'#2f3540', wall:'#e9ecef', pil:'#b98a2a', cloth:'#3a4048', board:['大膽假設', '小心求證'], big:'kilo', it:['stocks', 'bh', 'sofa'], tag:'研究院院長居'},
+  禪:{roof:'#56585c', wall:'#ece6d8', pil:'#5a4634', cloth:'#8a8a80', board:['f = v / 2L', '鐘聲也是駐波'], big:'bell', it:['sutra', 'standing', 'pendulum'], tag:'物理・藏經掃葉'},
+  院長:{roof:'#2f3540', wall:'#e9ecef', pil:'#b98a2a', cloth:'#3a4048', board:['E = mc²', 'Δx Δp ≥ ħ/2'], big:'bh', it:['crt', 'kilo', 'stocks'], tag:'物理・院長居所'},
   舞:{roof:'#8a2f6a', wall:'#f3e9ee', pil:'#3a2a5a', cloth:'#d8508a', board:['L = Iω', '收手就轉得快'], big:'speaker', it:['speaker', 'dancer', 'motor'], tag:'物理・街舞'},
   掌門:{roof:'#b8862a', wall:'#f4e6c4', pil:'#a8322d', cloth:'#6a3f8a', board:['格物致知', 'F = ma'], big:'orbit', it:['orbit', 'wave', 'tcoil'], tag:'格物致知'}};
 // 補上的陳設模型（底面 y=0，約 1.6 寬、1.5 高）；其餘沿用科學家的家那一套
@@ -3523,6 +3536,8 @@ Object.assign(HMOD, {
   mole(g){ HC(g, 0.45, 0.1, WD, 0, 0.05); HC(g, 0.04, 0.5, IR, 0, 0.35); for (let i = 0; i < 6; i++){ const a = i*Math.PI/3, b = a + Math.PI/3, r = 0.42, y = 1.02; HS(g, 0.13, '#3a3f48', Math.cos(a)*r, y + Math.sin(a)*r); HS(g, 0.08, '#f2f2f2', Math.cos(a)*r*1.6, y + Math.sin(a)*r*1.5); HROD(g, [Math.cos(a)*r, y + Math.sin(a)*r, 0], [Math.cos(b)*r, y + Math.sin(b)*r, 0], 0.03, '#c9ced6'); HROD(g, [Math.cos(a)*r, y + Math.sin(a)*r, 0], [Math.cos(a)*r*1.6, y + Math.sin(a)*r*1.5, 0], 0.025, '#c9ced6'); } },
   tubes(g){ HB(g, 1.5, 0.08, 0.5, WD, 0, 0.04); for (const x of [-0.7, 0.7]) HB(g, 0.08, 0.9, 0.4, WD, x, 0.5); for (const y of [0.35, 0.85]) HB(g, 1.4, 0.06, 0.4, WD, 0, y); ['#e0504a', '#f0a63a', '#f2dc4a', '#5cb85c', '#3f8fd0', '#8a5ac0'].forEach((c, i) => { const x = -0.5 + i*0.2; HC(g, 0.07, 0.5, c, x, 0.5); HC(g, 0.072, 0.35, '#dfeef4', x, 0.92); }); },
   fishtank(g){ HB(g, 1.6, 0.14, 0.8, WD, 0, 0.07); HB(g, 1.5, 0.12, 0.7, '#d8c08a', 0, 0.2); HB(g, 1.5, 0.75, 0.03, '#5fb4d8', 0, 0.62, -0.33); for (const x of [-0.74, 0.74]) for (const z of [-0.34, 0.34]) HB(g, 0.05, 0.95, 0.05, IR, x, 0.62, z); HB(g, 1.55, 0.05, 0.75, IR, 0, 1.1); [[-0.35, 0.7, '#ff8a3a'], [0.25, 0.55, '#ffd24a'], [0.45, 0.85, '#e0504a']].forEach(([x, y, c]) => { HB(g, 0.24, 0.13, 0.08, c, x, y); HB(g, 0.08, 0.16, 0.04, c, x - 0.15, y); }); for (const x of [-0.55, 0.05, 0.6]) HB(g, 0.06, 0.45, 0.06, '#3f9a5a', x, 0.48, -0.15); },
+  specimen(g){ HB(g, 1.5, 0.1, 0.7, WD, 0, 0.05); HB(g, 1.6, 1.2, 0.1, WD, 0, 0.72, -0.1); HB(g, 1.46, 1.06, 0.03, '#f6f0de', 0, 0.72, -0.04); [[-0.45, 0.95, '#f0a03a'], [0, 0.95, '#4a8fd8'], [0.45, 0.95, '#7ab84a'], [-0.22, 0.48, '#d8508a'], [0.25, 0.48, '#3a3f48']].forEach(([x, y, c]) => { for (const s of [-1, 1]){ HB(g, 0.15, 0.17, 0.02, c, x + s*0.09, y + 0.05, 0).rotation.z = s*0.4; HB(g, 0.1, 0.11, 0.02, lighten(c, 0.3), x + s*0.07, y - 0.08, 0).rotation.z = -s*0.4; } HB(g, 0.025, 0.24, 0.03, '#2a2018', x, y, 0.01); }); },
+  garden(g){ HB(g, 1.7, 0.24, 1, WD, 0, 0.12); HB(g, 1.56, 0.06, 0.86, '#5a4028', 0, 0.26); [[-0.6, 0.2, '#f2c53a'], [-0.25, -0.2, '#e86a8a'], [0.1, 0.22, '#ffffff'], [0.42, -0.15, '#b07ad8'], [0.66, 0.24, '#f08a3a']].forEach(([x, z, c], i) => { const h = 0.42 + (i%3)*0.14; HC(g, 0.02, h, '#3f8a3f', x, 0.28 + h/2, z); HB(g, 0.2, 0.02, 0.08, '#4fa04a', x + 0.08, 0.4, z); for (let k = 0; k < 5; k++) HS(g, 0.055, c, x + Math.cos(k*1.257)*0.085, 0.3 + h + Math.sin(k*1.257)*0.085, z); HS(g, 0.05, '#7a4a1a', x, 0.3 + h, z + 0.03); }); for (const s of [-1, 1]) HB(g, 0.16, 0.14, 0.015, '#f0a03a', -0.05 + s*0.08, 1.14, 0.1).rotation.y = s*0.6; HB(g, 0.02, 0.16, 0.02, '#2a2018', -0.05, 1.14, 0.1); },
   globe(g){ HC(g, 0.4, 0.1, WD, 0, 0.05); HC(g, 0.05, 0.4, BR, 0, 0.3); const e = new THREE.Group(); e.position.y = 0.98; e.rotation.z = -0.41; g.add(e); HS(e, 0.46, '#3f86c0'); [[0.5, 0.4, 0.34], [0.1, -0.25, 0.26], [2.2, 0.5, 0.4], [2.9, 0.1, 0.24], [4.1, 0.35, 0.3], [4.5, -0.35, 0.28], [5.4, 0.7, 0.2]].forEach(([a, b, s]) => { const o = HS(e, s, '#5fa35a', Math.cos(a)*Math.cos(b)*(0.475 - s*0.93), Math.sin(b)*(0.475 - s*0.93), Math.sin(a)*Math.cos(b)*(0.475 - s*0.93)); o.castShadow = false; }); HT(e, 0.54, 0.025, BR, 0, 0, 0); },
   volcano(g){ HB(g, 1.6, 0.1, 1.2, WD, 0, 0.05); HC(g, 0.75, 0.9, '#6a4a3a', 0, 0.55, 0, null, 0.2, 9); HC(g, 0.2, 0.06, '#ff7a2a', 0, 1.01, 0, '#c03a00'); for (const a of [0.4, 2.3, 4.4]){ const o = HB(g, 0.1, 0.85, 0.05, '#ff6a1a', Math.cos(a)*0.47, 0.58, Math.sin(a)*0.47, '#b03000'); o.rotation.order = 'YXZ'; o.rotation.y = Math.PI/2 - a; o.rotation.x = -0.55; } HS(g, 0.2, '#b8b4b0', 0.05, 1.3); HS(g, 0.14, '#d0ccc8', -0.15, 1.5); },
   ding(g){ HC(g, 0.55, 0.1, WD, 0, 0.05); for (const a of [0.5, 2.6, 4.7]) HC(g, 0.08, 0.55, '#4f7a62', Math.cos(a)*0.34, 0.37, Math.sin(a)*0.34); HC(g, 0.42, 0.5, '#5a8a6e', 0, 0.85, 0, null, 0.5); HC(g, 0.54, 0.08, '#6a9a7e', 0, 1.12); HC(g, 0.44, 0.02, '#2a3a30', 0, 1.17); for (const s of [-1, 1]) HT(g, 0.13, 0.04, '#6a9a7e', s*0.42, 1.28, 0, 0, Math.PI/2); HT(g, 0.47, 0.025, '#b89a4a', 0, 0.9, 0, Math.PI/2); },
@@ -5293,7 +5308,7 @@ function updateFPS(dt){
   if (mode === 'fps'){
     const b = nearDoor(), n = nearNPC(), hints = [];
     if (b) hints.push(sealed(b) ? `⛔「${esc(b.name)}」是禁地，不得擅入` : b.forbidden ? `${kE} 以掌門身分進入禁地「${esc(b.name)}」` : `${kE} ${b.tower ? "搭" + esc(b.dept) + "大樓的電梯" : "進入「" + esc(b.name) + "」"}`);
-    if (!b && mode === 'fps' && !RIT.on && !player.boat){ const sv = homeDoor() ? null : nearServant(); const fb = sv ? null : nearFab(); if (sv) hints.push(`${kE} 與${sv.label}說話`); else if (fb) hints.push(fb.history ? `${kE} 看台灣晶圓代工的歷史` : `${kE} 看「${FAB_STEPS[fb.i][0]}」介紹`); else if (nearLearn()) hints.push(`${kE} ${nearLearn().hint}`); else if (nearInfo()) hints.push(`${kE} ${nearInfo().hint}`); else if (nearStatue()) hints.push(`${kE} 與愛因斯坦像合影`); }
+    if (!b && mode === 'fps' && !RIT.on && !player.boat){ const sv = homeDoor() ? null : nearServant(); const fb = sv ? null : nearFab(); if (sv) hints.push(sv.fig ? `${kE} 認識${sv.label}` : `${kE} 與${sv.label}說話`); else if (fb) hints.push(fb.history ? `${kE} 看台灣晶圓代工的歷史` : `${kE} 看「${FAB_STEPS[fb.i][0]}」介紹`); else if (nearLearn()) hints.push(`${kE} ${nearLearn().hint}`); else if (nearInfo()) hints.push(`${kE} ${nearInfo().hint}`); else if (nearStatue()) hints.push(`${kE} 與愛因斯坦像合影`); }
     if (!b && mode === 'fps' && !RIT.on){ if (nearBurner()) hints.push(`${kE} 上香`); else if (nearWenchang()) hints.push(`${kE} 參拜（三鞠躬／念經／祈願）`); }
     if (player.boat) hints.push(FISH.on ? (FISH.win > 0 ? `‼ 有魚上鉤！${kE} 收竿` : `🎣 釣魚中……浮標往下沉時 ${kE} 收竿`) : nearInfo() ? `${kE} ${nearInfo().hint}` : landSpot() ? `${kE} 靠岸下船` : `${kE} 拋竿釣魚・W A S D 划船`);
     else if (!b && nearBoat()) hints.push(`${kE} 上船出海`);
@@ -6326,7 +6341,7 @@ function resize(){
 // ===== 人物索引：點人物，鏡頭飛過去並一路跟著 =====
 let followP = null;
 const STATE_TXT = {walk:'散步', meditate:'打坐', idle:'閒晃', fly:'御劍中', chat:'聊天', talk:'交談', hit:'被打', summon:'趕去幫忙', toDoor:'趕去幫忙', enter:'進樓閣', inside:'在樓閣裡', watch:'看演武', watchGo:'去演武台', player:'被操控中', down:'暈倒中', rest:'回居所休息', study:'苦讀中', toStudy:'去苦讀', summoned:'被傳喚', copy:'罰抄門規', cliff:'思過中'};
-function personGroup(p){ return p.master ? '掌門' : (p.title ? p.title.replace(/(首席大弟子|掌事|精英|弟子)$/, '') : p.isl.name); }
+function personGroup(p){ return p.master ? '掌門' : (p.title ? p.title.replace(/(首席大弟子|掌事|菁英|弟子)$/, '') : p.isl.name); }
 function renderPeopleIndex(){
   const q = $('pq').value.trim(), list = $('plist'); list.innerHTML = '';
   const ps = people.slice().sort((a, b) => (b.master - a.master) || (a.no - b.no));
@@ -6341,7 +6356,7 @@ function renderPeopleIndex(){
     const h = document.createElement('h4'); h.textContent = `${g}（${arr.length}）`; list.appendChild(h);
     arr.forEach(p => {
       const r = document.createElement('button'); r.className = 'row' + (p === followP ? ' on' : '');
-      const sub = p.master ? '掌門' : (p.title ? p.title.replace(/^.*?(首席大弟子|掌事|精英|弟子|長老)$/, '$1') : `座號 ${p.no}`);
+      const sub = p.master ? '掌門' : (p.title ? p.title.replace(/^.*?(首席大弟子|掌事|菁英|弟子|長老)$/, '$1') : `座號 ${p.no}`);
       r.innerHTML = `<span>${p.gender === '女' ? '👩' : '🧑'}</span><span class="nm">${esc(p.name)}</span><span class="sz">${esc(sub)}・${esc(STATE_TXT[p.state] || '')}</span>`;
       r.onclick = () => { followPerson(p); if (innerWidth < 700) $('pidx').classList.remove('on'); else renderPeopleIndex(); };
       list.appendChild(r);
@@ -10884,7 +10899,7 @@ function feySolid(x, y, z){                                   // 飛行時撞得
   const isle = (x, y, z, r, deep, o = {}) => { const g = grp(x, y, z, rnd(0, 6)); cyl(r - 0.1, r, 0.7, o.top || moss, 0, -0.35, 0, g, 18); let w = r - 0.3, yy = -0.7; const n = Math.max(3, Math.round(deep/3.4)); for (let i = 0; i < n; i++){ const h = deep/n, w2 = (r - 0.3)*Math.pow(1 - (i + 1)/(n + 0.25), 0.8); const q = cyl(w2, w*0.97, h, rock[i%3], rnd(-0.5, 0.5), yy - h/2, rnd(-0.5, 0.5), g, 9); q.rotation.y = rnd(0, 6); for (let k = 0; k < 3; k++){ const u = rnd(0, 6.28), s = w*rnd(0.28, 0.45), b = cube(s, h*rnd(0.9, 1.5), s, rock[(i + k)%3], Math.sin(u)*w*0.8, yy - h*0.5, Math.cos(u)*w*0.8, g); b.rotation.y = u; } w = w2; yy -= h; }
     for (let k = 0; k < r*2; k++){ const u = rnd(0, 6.28), h = rnd(1.2, 4.2); cube(0.5, h, 0.24, k%3 ? leaf : vio, Math.sin(u)*(r + 0.05), -0.2 - h/2, Math.cos(u)*(r + 0.05), g, false).rotation.y = u; } FY.pl.push({x, y, z, r, d:Math.min(deep*0.5, 9)}); bridgeSegs.push({a:W(x, y, z), b:W(x, y, z + 0.1), w:r*2, solid:true, th:Math.min(deep*0.5, 9)}); return g; };
   // 翹角屋頂：一圈斜瓦，角上往上翹、掛燈
-  const roof = (g, n, r, y, m, lamp, h = 1.5) => { const o = cyl(r, r*0.34, h, m, 0, y + h/2, 0, g, n); o.rotation.y = Math.PI/n; const e = cyl(r + 0.12, r + 0.02, 0.2, M.gold, 0, y, 0, g, n); e.rotation.y = Math.PI/n; for (let i = 0; i < n; i++){ const u = Math.PI/n + i*2*Math.PI/n, q = grp(Math.sin(u)*r, y, Math.cos(u)*r, u, g); let t = cube(0.34, 0.3, 1.5, m, 0, 0.3, 0.3, q); t.rotation.x = -0.45; t = cube(0.24, 0.24, 0.8, M.gold, 0, 0.95, 1.1, q, false); t.rotation.x = -0.95; if (lamp) { cube(0.05, 0.6, 0.05, M.gold, 0, -0.35, 0.1, q, false); cube(0.42, 0.56, 0.42, warm, 0, -0.9, 0.1, q, false); } } };
+  const roof = (g, n, r, y, m, lamp, h = 1.5) => { const o = cyl(r, r*0.34, h, m, 0, y + h/2, 0, g, n); o.rotation.y = Math.PI/n; const e = cyl(r + 0.12, r + 0.02, 0.2, M.gold, 0, y, 0, g, n); e.rotation.y = Math.PI/n; for (let i = 0; i < n; i++){ const u = Math.PI/n + i*2*Math.PI/n, q = grp(Math.sin(u)*r, y, Math.cos(u)*r, u, g); let t = cube(0.34, 0.3, 1.5, m, 0, 0.3, 0.3, q); t.rotation.x = -0.45; t = cube(0.24, 0.24, 0.8, M.gold, 0, 0.95, 1.1, q, false); t.rotation.x = -0.95; if (lamp) { cube(0.05, 0.3, 0.05, M.gold, 0, -0.2, 0.1, q, false); cube(0.34, 0.4, 0.34, warm, 0, -0.5, 0.1, q, false); } } };
   const rail = (a, b, w, c) => { const d = b.clone().sub(a), l = Math.hypot(d.x, d.z), g = new THREE.Group(); g.position.copy(a); g.rotation.y = Math.atan2(d.x, d.z); scene.add(g); return {g, l, h:d.y}; };
   // 階梯或拱橋：白玉石板、金欄杆
   const path = (a, b, w, n) => { const R = rail(a, b), {g, l, h} = R; for (let i = 0; i < n; i++){ const z = l*(i + 0.5)/n, y = h*(i + 1)/n; cube(w, 0.42, l/n + 0.05, i%2 ? white : M.stoneLight, 0, y - 0.21, z, g); if (i%3 === 1){ cube(w*0.5, 1, l/n, rock[1], 0, y - 0.9, z, g, false); for (const s of [-1, 1]){ cube(0.24, 1.25, 0.24, M.gold, s*(w/2 - 0.1), y + 0.5, z, g, false); cube(0.3, 0.26, 0.3, warm, s*(w/2 - 0.1), y + 1.24, z, g, false); } } }
@@ -10914,14 +10929,14 @@ function feySolid(x, y, z){                                   // 飛行時撞得
     N.forEach((n, i) => {
       isle(n.x, n.y, n.z, n.r, 9 + (i*5)%4); const arm = cube(5.4, 3.4, 9, rock[i%3], p.x + Math.sin(n.a)*9.5 - p.x, n.y - 2.6, Math.cos(n.a)*9.5, g); arm.rotation.y = n.a;
       const q = grp(n.x, n.y, n.z, n.a), e = Math.round(per*(i + 1)) - Math.round(per*i); cyl(6, 6, 0.1, M.stoneLight, 0, 0.05, 0, q, 24); cyl(4.9, 4.9, 0.34, white, 0, 0.2, 0, q, 6).rotation.y = Math.PI/6;
-      // 六角樓閣：柱、燈、兩層翹角屋頂，柱間掛書卷
-      for (let j = 0; j < 6; j++){ const u = Math.PI/6 + j*Math.PI/3; cyl(0.24, 0.24, 4.5, col, Math.sin(u)*4.1, 2.55, Math.cos(u)*4.1, q, 8); } roof(q, 6, 5.9, 4.9, i%2 ? T2 : T, true); cyl(2, 2, 1.1, white, 0, 6.5, 0, q, 6).rotation.y = Math.PI/6; for (let j = 0; j < 6; j++){ const u = j*Math.PI/3; cube(1.2, 0.7, 0.1, warm, Math.sin(u)*1.78, 6.55, Math.cos(u)*1.78, q, false).rotation.y = u; } roof(q, 6, 3.2, 7, i%2 ? T2 : T, false, 1.3); const o = new THREE.Mesh(new THREE.OctahedronGeometry(0.5), lit(p.g)); o.position.y = 8.9; q.add(o); cyl(0.9, 1.1, 0.8, white, 0, 0.7, 0, q, 8); const cr = new THREE.Mesh(new THREE.OctahedronGeometry(0.62), lit(p.g)); cr.scale.y = 1.7; cr.position.y = 2.5; q.add(cr); glowS(q, p.g, 5, 0, 2.5, 0, 0.55); FY.fx.push(t => { cr.rotation.y = t*0.8 + i; cr.position.y = 2.5 + Math.sin(t*1.3 + i)*0.16; }); solidBox(q, 0, 0, 2.2, 2.2, 3);
+      // 六角樓閣：兩層翹角屋頂，書卷掛在屋簷下；柱子都藏在書卷正後方，不可以擋到章名（老師 2027-01-02 15:31）
+      for (let j = 0; j < e; j++){ const u = Math.PI + (j - (e - 1)/2)*Math.PI/3; cyl(0.2, 0.2, 4.5, col, Math.sin(u)*3.55, 2.55, Math.cos(u)*3.55, q, 8); } roof(q, 6, 5.9, 4.9, i%2 ? T2 : T, true); cyl(2, 2, 1.1, white, 0, 6.5, 0, q, 6).rotation.y = Math.PI/6; for (let j = 0; j < 6; j++){ const u = j*Math.PI/3; cube(1.2, 0.7, 0.1, warm, Math.sin(u)*1.78, 6.55, Math.cos(u)*1.78, q, false).rotation.y = u; } roof(q, 6, 3.2, 7, i%2 ? T2 : T, false, 1.3); const o = new THREE.Mesh(new THREE.OctahedronGeometry(0.5), lit(p.g)); o.position.y = 8.9; q.add(o); cyl(0.9, 1.1, 0.8, white, 0, 0.7, 0, q, 8); const cr = new THREE.Mesh(new THREE.OctahedronGeometry(0.62), lit(p.g)); cr.scale.y = 1.7; cr.position.y = 2.5; q.add(cr); glowS(q, p.g, 5, 0, 2.5, 0, 0.55); FY.fx.push(t => { cr.rotation.y = t*0.8 + i; cr.position.y = 2.5 + Math.sin(t*1.3 + i)*0.16; }); solidBox(q, 0, 0, 2.2, 2.2, 3);
       for (let j = 0; j < e && k < CH.length; j++, k++){ const c = CH[k], u = Math.PI + (j - (e - 1)/2)*Math.PI/3, r = 4.05, sx = Math.sin(u + n.a), cz = Math.cos(u + n.a), sl = Math.sin(u), cl = Math.cos(u), b = idx.length/6*4, w = 0.85, F = r + 0.1, X = Math.sin(u)*r, Z = Math.cos(u)*r;
         for (const [dx, yy] of [[-w, 0.95], [w, 0.95], [w, 4.1], [-w, 4.1]]) pos.push(n.x + sx*F + cz*dx, GY + n.y + yy, n.z + cz*F - sx*dx); const U = k%gx/gx, V = 1 - Math.floor(k/gx)/gy; uv.push(U, V - 1/gy, U + 1/gx, V - 1/gy, U + 1/gx, V, U, V); idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
         const s = grp(X, 0, Z, u, q); cube(1.72, 3.18, 0.06, white, 0, 2.52, 0, s); for (const y of [0.9, 4.16]){ const d = cyl(0.11, 0.11, 2.1, M.gold, 0, y, 0.03, s, 8); d.rotation.z = Math.PI/2; } cube(0.05, 0.5, 0.05, M.gold, 0, 4.5, 0, s, false); for (const t of [-0.7, 0.7]) cube(0.1, 0.5, 0.1, mat('#c8202a'), t, 0.6, 0.03, s, false); void sl; void cl;
-        c.w = W(n.x + sx*6.5, n.y, n.z + cz*6.5); c.r = Math.atan2(sx, cz); INFO.push({p:c.w, r:1.9, title:`第${c[1]}章 ${c[2]}`, hint:`讀《${c[2]}》`, act:() => fyRead(c)}); }
+        c.w = W(n.x + sx*6.5, n.y, n.z + cz*6.5); c.r = Math.atan2(sx, cz); INFO.push({p:c.w, r:1.9, title:`第${c[1]}章 ${c[2]}`, hint:`讀《${c[2]}》`, scroll:true, act:() => fyRead(c)}); }
       // 花樹靠山壁、瀑布在外側
-      const side = i%2 ? 1 : -1, bu = Math.PI*0.5*side + 0.45*side; blossom(q, Math.sin(Math.PI*0.5*0 + side*0.42)*7.1, Math.cos(side*0.42)*7.1, 0.62, i%3 === 1 ? [vio, pink[1]] : pink); shrub(q, Math.sin(bu)*7.2, 0, Math.cos(bu)*7.2, 1.2, i%2 ? vio : pink[1]); if (i%2 === 0 || p.N < 5) fall(q, 0, -0.1, 7.95, 0, 2.6, 13 + (i%3)*4, i%4 ? '#d79cff' : p.g);
+      const side = i%2 ? 1 : -1, bu = Math.PI*0.5*side + 0.45*side; const fu = side*Math.PI/(e%2 ? 6 : 3); blossom(q, Math.sin(fu)*7.1, Math.cos(fu)*7.1, 0.62, i%3 === 1 ? [vio, pink[1]] : pink); shrub(q, Math.sin(bu)*7.2, 0, Math.cos(bu)*7.2, 1.2, i%2 ? vio : pink[1]); if (i%2 === 0 || p.N < 5) fall(q, 0, -0.1, 7.95, 0, 2.6, 13 + (i%3)*4, i%4 ? '#d79cff' : p.g);
       if (i) path(edge(N[i - 1], n), edge(n, N[i - 1]), 4.2, 11); });
     { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); b.setIndex(idx); scene.add(new THREE.Mesh(b, new THREE.MeshBasicMaterial({map:tex}))); }
     p.N0 = N; p.nodes = N; path(edge(from, N[0]), edge(N[0], from), 5, p.v === 3 ? 12 : 10); if (p.v === 1) path(edge(N[0], M0), edge(M0, N[0]), 5, 10);
@@ -10952,7 +10967,7 @@ function fyRead(c){
 }
 function fyList(v = FY.v || 1){
   FY.v = v; const p = FY.P[v - 1], L = FYL.filter(c => c[0] === v); wsOpen('費曼物理學講義', `<p class="wsr">長屹老師依費曼講義寫的導讀筆記，已獲授權在這裡閱讀。每章末都註明不是原書譯本。★ 是適合先讀的章。</p><div class="wsq">${FY.P.map(q => `<button class="btn" data-v="${q.v}" aria-pressed="${q.v === v}">${q.n}　${q.t}</button>`).join('')}</div><input id="fyQ" type="search" placeholder="找章名，例如：波" aria-label="找章名" autocomplete="off"><div class="fyl" id="fyL"></div>`, 'rank');
-  const draw = () => { const k = $('fyQ').value.trim(), A = k ? FYL.filter(c => c[2].includes(k)) : L; $('fyL').innerHTML = A.length ? A.map(c => `<div><button class="btn" data-c="${FYL.indexOf(c)}"><b>${k ? FY.P[c[0] - 1].n + ' ' : ''}${c[1]}　${esc(c[2])}${c[3] ? ' ★' : ''}</b>${c[3] ? `<small>${esc(c[3])}</small>` : ''}</button><button class="btn go" data-g="${FYL.indexOf(c)}" aria-label="走到第${c[1]}章的書卷">到書卷前</button></div>`).join('') : '<p class="wsr">找不到這個章名，換個詞試試。</p>'; $('fyL').querySelectorAll('[data-c]').forEach(e => e.onclick = () => fyRead(FYL[+e.dataset.c])); $('fyL').querySelectorAll('[data-g]').forEach(e => e.onclick = () => { const c = FYL[+e.dataset.g]; wsClose(); if (mode === 'interior') leaveInterior(true); travel(c.w.clone(), false, c.r); }); };
+  const draw = () => { const k = $('fyQ').value.trim(), A = k ? FYL.filter(c => c[2].includes(k)) : L; $('fyL').innerHTML = A.length ? A.map(c => `<div><button class="btn" data-c="${FYL.indexOf(c)}"><b>${k ? FY.P[c[0] - 1].n + ' ' : ''}${c[1]}　${esc(c[2])}${c[3] ? ' ★' : ''}</b>${c[3] ? `<small>${esc(c[3])}</small>` : ''}</button><button class="btn go" data-g="${FYL.indexOf(c)}" aria-label="走到第${c[1]}章的書卷">到書卷前</button></div>`).join('') : '<p class="wsr">找不到這個章名，換個詞試試。</p>'; $('fyL').querySelectorAll('[data-c]').forEach(e => e.onclick = () => fyRead(FYL[+e.dataset.c])); $('fyL').querySelectorAll('[data-g]').forEach(e => e.onclick = () => { const c = FYL[+e.dataset.g]; wsClose(); if (mode === 'interior') leaveInterior(true); travel(new THREE.Vector3(c.w.x - Math.cos(c.r)*1.5, c.w.y, c.w.z + Math.sin(c.r)*1.5), false, c.r); }); };      // 站在書卷左前方，人不擋章名
   draw(); $('fyQ').oninput = draw; $('wsB').querySelectorAll('[data-v]').forEach(e => e.onclick = () => fyList(+e.dataset.v));
 }
 const FYT = {n:'費曼仙山', g:[], clerk:['', '', ''], boss:[DANCE.name, '男', ''], hi:'來得正好，音樂剛下。想聊哪一段？', q:[['費曼講義是什麼？', '費曼 1961 到 1963 年在加州理工教大一、大二物理，上課內容整理成三冊。我依它寫了導讀筆記，一章一卷書，都掛在山上的樓閣裡。'], ['高中生看得懂嗎？', '挑著看就好。先找金色的書卷：能量守恆、月亮一直在往下掉、光走最省時間的路，這幾章高中生就能讀。'], ['街舞跟物理有關嗎？', '關係可大了。轉的時候手腳收進來，轉動慣量變小，角速度就變大；單手定格，重心要剛好落在手掌上面。'], ['想研究更難的物理怎麼辦？', '先把一個小問題問到底。你講得出「我哪裡不懂」，我們就能開始研究了。']], more:['📖 看三冊目錄', () => fyList()]};
@@ -10962,6 +10977,8 @@ function fyAcct(){                                          // 掌門自己輸�
   $('fyA').onsubmit = async e => { e.preventDefault(); const m = $('fyQ').value.trim().toLowerCase(), t = s => { const o = $('fyM'); if (o) o.textContent = s; }; t('處理中……'); try { const r = AUTH.db.collection('members').doc(m), d = await r.get(); if (d.exists && d.data().no !== 210) return t(`這個帳號已經是編號 ${d.data().no} 的人物，沒有更動。`); await r.set({no:210}); t('開通了，江老師現在就可以登入。'); } catch (x) { t('沒有寫入，請確認網路後再按一次。' + rulesHint(x)); } };
 }
 { const base = updateFPS; updateFPS = dt => { const p = player.p; base(dt); if (!p || !p.dancer) return; p.stillT = player.moving || player.flying || player.swim || player.boat || player.downT > 0 || combat.castT > 0 ? 0 : (p.stillT || 0) + dt; if (p.stillT > 4){ const y = p.g.position.y, r = p.g.rotation.y; p.danceY = 0; p.g.rotation.y = r; const tw = danceStep(p, clock.elapsedTime); p.g.position.y += y; p.g.rotation.y = player.yaw + Math.PI + tw; p.dz = true; } else if (p.dz){ p.dz = false; p.tagS.position.set(0, 2.8, 0); p.g.rotation.x = p.g.rotation.z = 0; resetPose(p); } }; }      // 江老師本人登入後，站著不動四秒就開始跳
+
+{ const base = updateFPS; updateFPS = dt => { base(dt); const p = player.p, T = p && (p.tagS || p.tag || p.g.children.find(o => o.isSprite && o.center.y === 0)); if (!T) return; const o = player.pos.x < -180 && nearInfo(), h = !!(o && o.scroll); if (h !== !!p.tagHid){ p.tagHid = h; T.visible = !h; } }; }      // 站在書卷前，自己的名牌先收起來
 // ===== 週考榜首的人物虛影：站在學測塔南門的斜前方，展示一週（老師 2027-01-02）。登入看得到名字；訪客只看得到哪一峰 =====
 const WQV = {g:[], t:0, sig:''};
 {
@@ -11162,7 +11179,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'96934daf59', at:0};
+const VER = {id:'fdf8b2f5e6', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
@@ -11176,14 +11193,14 @@ const TOUR = {el:null, seen:false, been:new Set(), t:0, pic:{"hs":"data:image/jp
 try { TOUR.seen = !!localStorage.getItem('gewu-tour'); (localStorage.getItem('gewu-been') || '').split(',').forEach(k => k && TOUR.been.add(k)); } catch (e) {}
 const gateOf = n => GATES.find(s => s.name === n), goGate = n => () => gateOf(n).go();
 const goInst = n => () => { const g = INST.isl.g, d = INST.doors.find(o => o.name === n), a = at(g, d.p.x, d.p.z + 0.6), b = at(g, d.p.x, d.p.z - 4); travel(a, false, Math.atan2(a.x - b.x, a.z - b.z)); };
-const goWho = f => { const p = people.find(f); return p && (() => {                       // 走到這個人面前：挑站得住、鏡頭也不會卡牆的方向，人稍微偏一邊才不會被自己擋住
+const goWho = (f, who) => { const p = who || people.find(f); return p && (() => {                       // 走到這個人面前：挑站得住、鏡頭也不會卡牆的方向，人稍微偏一邊才不會被自己擋住
   const w = p.g.getWorldPosition(new THREE.Vector3()), r = p.size ? 4.4 : 3, d = new THREE.Vector3(0, 0, 1).applyQuaternion(p.g.parent.getWorldQuaternion(new THREE.Quaternion())), base = Math.atan2(d.x, d.z) + (p.state === 'study' ? 0 : p.g.rotation.y); w.y = w.y - p.g.position.y;
   const ok = (x, z) => { const g = groundAt(x, z, w.y + 1); return g !== null && Math.abs(g - w.y) < 1 && !COLL.some(c => insideBox(c, x, g, z)); };
   const ray = new THREE.Raycaster(), free = (x, z, y) => { ray.set(new THREE.Vector3(x, w.y + 2, z), new THREE.Vector3(Math.sin(y), 0.14, Math.cos(y)).normalize()); ray.far = 6.5; ray.camera = camera; return !ray.intersectObjects(scene.children, true).some(h => !h.object.isSprite && h.object.visible && !h.object.material.transparent); };      // 身後的鏡頭位置不能被樹或房子擋住
   let a = base; for (let k = 0; k < 16; k++){ const b = base + (k % 2 ? 1 : -1)*Math.ceil(k/2)*0.4; if ([r, r + 1.5, r + 3, r + 4.5].every(q => ok(w.x + Math.sin(b)*q, w.z + Math.cos(b)*q)) && [-0.5, 0, 0.5].every(e => free(w.x + Math.sin(b)*r, w.z + Math.cos(b)*r, b - 0.3 + e*0.4))){ a = b; break; } }
   travel(new THREE.Vector3(w.x + Math.sin(a)*r, w.y, w.z + Math.cos(a)*r), false, a - 0.3); }); };
-if (!window.PACK){                                           // 訪客也遇得到掌門、掃地僧、廠長、研究院院長（老師 2026-12-29）
-  for (const p of people){ if (p.master || p.title === '掃地僧' || p.fabBoss || p.dean){ p.stay = true; if (p.studySpot){ p.isl = p.home = p.studyIsl; p.studyIsl.g.add(p.g); p.g.position.copy(p.studySpot); p.state = 'study'; p.timer = 1e9; } } }
+if (!window.PACK){                                           // 訪客也遇得到掌門、掃地僧、研究院院長（老師 2026-12-29）
+  for (const p of people){ if (p.master || p.title === '掃地僧' || p.dean){ p.stay = true; if (p.studySpot){ p.isl = p.home = p.studyIsl; p.studyIsl.g.add(p.g); p.g.position.copy(p.studySpot); p.state = 'study'; p.timer = 1e9; } } }
 }
 const goSign = t => () => { const o = INFO.find(i => i.title === t), c = UNI_SEE[t]; travel(o.p, false, c ? Math.atan2(o.p.x - c.x, o.p.z - c.z) : undefined); };
 const UNI_SEE = {};
@@ -11209,7 +11226,7 @@ function tourAreas(){                                      // 內容從場景和
         ['諾貝爾獎殿堂', '六個獎項的精選得主，以及他們的發現怎麼改變生活。', goGate('諾貝爾獎殿堂')],
         ['探界科技園區', '半導體、光電、能源、醫學影像、科系與職業五個館連成一座園區，巨型器材都可以自己動手調；走到底就是晶圓廠，沿著參觀線看一顆晶片怎麼做出來。', goGate('探界科技園區')],
         ['滄海', '坐船、釣魚，靠近鯨魚、海豚就能認識牠們。', goGate('觀海碼頭')]]],
-        ['找人聊天', [['掌門', SECT + '的掌門，平常在宗門大殿附近走動。', goWho(p => p.master)], ['掃地僧', '身形高大，拿著掃把，在宗門大殿前掃地。', goWho(p => p.title === '掃地僧')], ['廠長', '在探界科技園區的廠長室看報表、指揮產線。', goWho(p => p.fabBoss)], ['研究院院長', '躺在物理研究院門口的露天院長室。', goWho(p => p.dean)], [window.PACK ? '江老師' : '街舞老師', '在費曼仙山的舞台上跳街舞，喜歡帶人研究高階物理。', goWho(p => p.dancer)]].filter(r => r[2])]]},
+        ['找人聊天', [['掌門', SECT + '的掌門，平常在宗門大殿附近走動。', goWho(p => p.master)], ['掃地僧', '身形高大，拿著掃把，在宗門大殿前掃地。', goWho(p => p.title === '掃地僧')], ['晶圓廠長', '黃仁勳（趣味致敬的卡通角色，並非本人），在探界科技園區的廠長室和產線之間走動。', goWho(null, FAB.investor)], ['研究院院長', '躺在物理研究院門口的露天院長室。', goWho(p => p.dean)], [window.PACK ? '江老師' : '街舞老師', '在費曼仙山的舞台上跳街舞，喜歡帶人研究高階物理。', goWho(p => p.dancer)]].filter(r => r[2])]]},
     {id:'inst', n:'物理研究院', lv:'進階・想挑戰的人', c:'#4f4a9c', d:'學長做的教學網站：動手模擬、競賽題目、虛擬實驗和大學數學。', first:['從院區大門開始', goGate('物理研究院')],
       how:'走到大樓門口，' + useKey() + '就會打開那一棟的內容。模擬大樓從國中程度就能玩，其他幾棟比較深，高中課程熟了再來。',
       secs:[['每棟樓教什麼', [['模擬大樓', '一百多間可以動手操作的模擬，1 樓國中、2 樓基礎物理、3 到 7 樓選修物理、頂樓競賽。第一次來先逛這棟。'],
@@ -11270,6 +11287,44 @@ function updateTour(dt, t){
 if (!document.body.classList.contains('touch')){
   const R = document.createElement('div'); R.id = 'rail'; document.body.append(R);
   for (const id of ['musicBtn', 'ruleBtn', 'photoBtn', 'atlasBtn', 'tourBtn', 'homeBtn', 'bagBtn', 'rankBtn', 'ckHome']) if ($(id)) R.append($(id));
+}
+// ===== 弟子階級（老師 2027-01-02 15:23）：首席＝該次段考物理各班第一名，菁英＝該次段考物理頂標以上；掌事不變 =====
+// 只存「編號＋階級」到 towercfg/ranks（門人登入後讀得到，只有掌門能寫）；分數只在這個視窗裡算，不會存。套用的地方在 boot.js 的 ranked()
+if (AUTH && AUTH.role === 'master' && AUTH.db){
+  const RK = {cls:[['3', 100, '三才天機'], ['10', 0, '十方躍龍']], doc:() => AUTH.db.collection('towercfg').doc('ranks')};
+  const byNo = n => people.find(p => p.no === n), seat = n => n > 100 ? n - 100 : n, lead = p => /掌事$/.test(p.title || '');
+  RK.text = (t, c, e) => t + '\n' + RK.cls.map(([k, b]) => { const f = L => L.filter(n => b ? n > 100 && n < 200 : n < 100).map(seat).sort((x, y) => x - y).join('、') || '無'; return `${k}班首席：${f(c)}\n${k}班菁英：${f(e)}`; }).join('\n');
+  RK.parse = s => {                                         // 名單文字 → {t, c, e, bad, note}
+    const R = {t:'', c:[], e:[], bad:[], note:[]}, half = s.replace(/[０-９]/g, x => String.fromCharCode(x.charCodeAt(0) - 65248));
+    for (const raw of half.split(/\n+/)){ const line = raw.trim(); if (!line) continue;
+      const m = line.match(/^(?:高二)?\s*(3|10|三|十)\s*班\s*(首席|菁英|菁英)[^：:]*[：:](.*)$/); if (!m){ if (!R.t && !/[：:]/.test(line)) R.t = line.slice(0, 30); else R.bad.push(`看不懂這一行：「${line}」`); continue; }
+      const b = /3|三/.test(m[1]) ? 100 : 0, k = m[2] === '首席' ? 'c' : 'e';
+      for (const q of m[3].match(/\d+/g) || []){ const n = +q + b, p = +q > 0 && +q < 100 && byNo(n); if (!p){ R.bad.push(`${m[1]}班沒有 ${q} 號`); continue; } if (lead(p)){ R.note.push(`${m[1]}班 ${q} 號是掌事，維持掌事`); continue; } if (!R[k].includes(n)) R[k].push(n); } }
+    R.e = R.e.filter(n => !R.c.includes(n)); if (!R.t) R.bad.unshift('第一行請寫考試名稱，例如：115-1 第二次段考'); if (!R.c.length && !R.e.length) R.bad.push('名單是空的'); return R;
+  };
+  RK.calc = (top, a) => {                                   // 座號＋分數 → 名單；同分第一名並列首席
+    const c = [], e = [], bad = []; a.forEach((s, i) => { const [k, b] = RK.cls[i], L = []; for (const line of s.split(/\n+/)){ const q = line.match(/\d+(?:\.\d+)?/g); if (!q) continue; if (q.length < 2) bad.push(`${k}班「${line.trim()}」少了座號或分數`); else L.push([+q[0] + b, +q[q.length - 1]]); }
+      if (!L.length) return; const mx = Math.max(...L.map(x => x[1])); for (const [n, v] of L) v === mx ? c.push(n) : v >= top && e.push(n); }); return {c, e, bad};
+  };
+  RK.open = async () => {
+    if (document.pointerLockElement) document.exitPointerLock(); $('rule').classList.remove('on'); $('pause').classList.remove('on'); for (const k in keys) keys[k] = false;
+    $('svcT').textContent = '🎖️ 弟子階級'; $('svc').classList.add('on', 'rk'); svcButtons('<p>讀取中…</p>');
+    let d = null; try { const s = await RK.doc().get(); if (s.exists) d = s.data(); } catch (e) {}
+    const now = people.filter(p => p.no > 0 && p.no < 200), C = d ? d.c : now.filter(p => rankOf(p) === 'chief').map(p => p.no), E = d ? d.e : now.filter(p => rankOf(p) === 'elite').map(p => p.no);
+    svcButtons(`<p>目前依據：<b>${esc(d ? d.t : '電腦裡的「段考菁英名單」')}</b>。首席是各班段考物理第一名（同分並列），菁英是物理頂標以上；掌事不變。</p><label for="rkL">名單（填座號，可以整段貼上）</label><textarea id="rkL" rows="6"></textarea>
+<details><summary>用成績算名單</summary><p>從 Excel 複製「座號、分數」兩欄貼上。分數只在這裡計算，不會存起來。</p><label>考試名稱<input id="rkT" maxlength="30" placeholder="115-1 期末考"></label><label>年級物理頂標<input id="rkV" inputmode="decimal"></label><div class="rk2"><label>3班<textarea id="rkA" rows="4" placeholder="1　88"></textarea></label><label>10班<textarea id="rkB" rows="4" placeholder="1　80"></textarea></label></div><button class="btn" id="rkC">算出名單</button></details>
+<div id="rkM" role="status"></div><button class="btn" id="rkP">核對名單</button><button class="btn gold" id="rkS" disabled>儲存並套用</button>${d ? '<button class="btn" id="rkD">改回電腦名單</button>' : ''}`);
+    const L = $('rkL'), M = $('rkM'), S = $('rkS'); let R = null; L.value = RK.text(d ? d.t : '', C, E).trim(); L.oninput = () => { S.disabled = true; M.textContent = ''; };
+    const nm = L => L.map(n => `${n > 100 ? '3班' : '10班'}${seat(n)}號 ${byNo(n).name}`).join('、') || '無';
+    $('rkP').onclick = () => { R = RK.parse(L.value); S.disabled = R.bad.length > 0; M.innerHTML = R.bad.length ? '<p class="rkb">' + R.bad.map(esc).join('<br>') + '</p>' : `<p><b>首席 ${R.c.length} 位</b>：${esc(nm(R.c))}</p><p><b>菁英 ${R.e.length} 位</b>：${esc(nm(R.e))}</p>` + R.note.map(x => `<p>${esc(x)}</p>`).join(''); };
+    $('rkC').onclick = () => { const top = parseFloat($('rkV').value), t = $('rkT').value.trim(); if (!t || !(top > 0)){ M.innerHTML = '<p class="rkb">請先填考試名稱和頂標。</p>'; return; } const q = RK.calc(top, [$('rkA').value, $('rkB').value]); if (q.bad.length){ M.innerHTML = '<p class="rkb">' + q.bad.map(esc).join('<br>') + '</p>'; return; } L.value = RK.text(t, q.c, q.e); $('rkP').onclick(); };
+    const put = async (f, ok) => { S.disabled = true; try { await f(); M.innerHTML = `<p>${ok}</p><button class="btn gold" id="rkR">重新進入仙境</button>`; $('rkR').onclick = () => location.reload(); } catch (e) { S.disabled = false; M.innerHTML = '<p class="rkb">沒有存成功：' + esc(e.message) + '</p>'; } };
+    S.onclick = () => put(() => RK.doc().set({t:R.t, c:R.c, e:R.e, at:Date.now()}), '存好了。大家下次進仙境就會看到新的稱號和住所。');
+    if ($('rkD')) $('rkD').onclick = () => put(() => RK.doc().delete(), '已改回電腦裡的名單。');
+  };
+  const base = renderRule; renderRule = function(){ base.apply(this, arguments); const b = document.createElement('button'); b.className = 'btn gold'; b.id = 'rkBtn'; b.textContent = '🎖️ 弟子階級（段考後更新）'; b.onclick = RK.open; $('rbody').prepend(b); };
+  new MutationObserver(() => { if (!$('svc').classList.contains('on')) $('svc').classList.remove('rk'); }).observe($('svc'), {attributes:true, attributeFilter:['class']});
+  window.RK = RK;
 }
 
 addEventListener('resize', resize); resize();
@@ -11349,16 +11404,21 @@ window.GW = {live: location.hostname === 'ckboy7788.github.io', fb:null, booted:
     const b = html.match(/people\.find\(p => \/([^/$]+)\$\/\.test\(p\.name\) && \/掌事/), boss = b && roster.find(r => r[1].endsWith(b[1]) && /掌事/.test(r[4]));
     return {roster, monks:list('MONKS'), deans:list('DEANS'), warriors:list('WARRIORS'), boss:boss ? boss[0] : null, skills:web.skills, sutras:web.sutras};
   }
+  function ranked(pack, d){                              // 階級：掌門存在資料庫的名單優先（只有編號和階級），沒有就照名冊；掌事不變
+    for (const r of pack.roster){ if (r[0] < 1 || r[0] > 199 || /掌事$/.test(r[4]) || !/(首席大弟子|[精菁]英|弟子)$/.test(r[4])) continue;
+      const base = r[4].replace(/(首席大弟子|[精菁]英|弟子)$/, ''), k = d ? (d.c || []).includes(r[0]) ? '首席大弟子' : (d.e || []).includes(r[0]) ? '菁英' : '弟子' : r[4].slice(base.length); r[4] = base + (k[1] === '英' ? '菁英' : k); }
+  }
   async function identify(user){                          // 名冊上有這個帳號 → 拿到金鑰、解開名冊
     const {auth, db} = GW.fb, email = (user.email || '').toLowerCase();
     const deny = () => { const e = new Error(`「${email}」不在門派名冊上，請改用學校帳號登入`); e.deny = true; return e; };
     const isMaster = db.collection('vault').doc('key').get().then(() => true, e => { if (e.code === 'permission-denied') return false; throw e; });   // 掌門金鑰只有掌門讀得到（資料庫規則），用它認掌門，頁面就不必寫出信箱
-    let me, sec, master;
-    try { [me, master] = await Promise.all([db.collection('members').doc(email).get(), isMaster]); if (!me.exists && !master) throw deny(); sec = await db.collection('secrets').doc('site').get(); }
+    let me, sec, master, rk;
+    try { [me, master] = await Promise.all([db.collection('members').doc(email).get(), isMaster]); if (!me.exists && !master) throw deny(); [sec, rk] = await Promise.all([db.collection('secrets').doc('site').get(), db.collection('towercfg').doc('ranks').get().catch(() => null)]); }
     catch (e) { throw e.code === 'permission-denied' ? deny() : e; }
     if (!sec.exists) throw new Error('掌門還沒有把金鑰同步到 Firebase');
     const key = await crypto.subtle.importKey('raw', b64(sec.data().k), 'AES-GCM', false, ['decrypt']), P = await sealed();
     const pack = unpack(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(P.i)}, key, b64(P.d))));
+    ranked(pack, rk && rk.exists ? rk.data() : null);
     return {pack, who:{role:master ? 'master' : 'member', no:me.exists ? me.data().no : 0, uid:user.uid, db, auth, firebase, key}};
   }
   const UA = navigator.userAgent, IN_APP = ['Line/', 'FBAN', 'FBAV', 'FB_IAB', 'Instagram', 'MicroMessenger', '; wv)'].some(k => UA.includes(k));
