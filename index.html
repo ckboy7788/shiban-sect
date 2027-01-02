@@ -459,6 +459,7 @@ body:has(#fab.rig.on) #tzoomIn,body:has(#fab.rig.on) #tzoomOut,body:has(#fab.rig
 #tvw{position:fixed;inset:0;overflow:hidden;visibility:hidden;background:#000}#c{position:relative}#tvc{position:absolute;left:0;top:0;transform-style:preserve-3d;transform-origin:50% 50%}#tvo{position:absolute;left:0;top:0;width:960px;height:540px;transform-style:preserve-3d}#tvo iframe{display:block;border:0;width:100%;height:100%}
 #tvb{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:16;display:none;gap:8px}#tvb.on{display:flex}body:not(.fps) #tvb{display:none}#tvb .btn{min-height:40px;padding:6px 14px;background:rgba(24,18,14,.86)}body.touch #tvb{bottom:auto;top:76px}
 #tvx{display:none}body.tvbig #tvw{z-index:40;visibility:visible;background:rgba(0,0,0,.9)}body.tvbig #tvc{inset:0;width:auto!important;height:auto!important}body.tvbig #tvo{left:50%;top:calc(50% - 26px);transform:translate(-50%,-50%)!important;width:min(1200px,calc(100vw - 24px),calc((100vh - 110px)*1.7778));height:auto;aspect-ratio:16/9}body.tvbig #tvx{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:41;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;color:#fff;font-size:15px}#tvx .btn{min-height:40px;padding:6px 16px;display:inline-flex;align-items:center}
+#fyQ{width:100%;box-sizing:border-box;min-height:42px;margin:4px 0 10px;padding:6px 12px;font-size:16px;border-radius:8px;border:1px solid var(--line);background:#fffaf0;color:#2b1a12}.fyl>div{display:flex;gap:6px;margin-bottom:6px}.fyl .btn:first-child{flex:1;text-align:left;min-height:44px;line-height:1.45;padding:6px 12px}.fyl small{display:block;color:#d8c9a8;font-weight:400}.fyl .go{flex:none;min-height:44px;font-size:13px}
 /* ===== 手機操作（body.touch）：左下移動、右下互動，其餘收起來，中間和上方留給畫面；電腦版不受影響 ===== */
 body.touch.fps #fpsTarget,body.touch.fps #tpause,body.touch.fps:not(.tinfo) #fpsInfo{display:none!important}
 body.touch.fps #fpsInfo{left:12px;top:12px;transform:none;max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#ffe3a0}
@@ -1079,7 +1080,7 @@ function buildGround(){                             // 地面：大圓盤草地�
     const a = 0, r = 0, x = rand(-398, 398), z = rand(-120, LIMZ - 6); if (z < coastZ(x) + 6 || onRoad(x, z, 4) || NOTREE.some(([a, b, c, d]) => x > a && x < b && z > c && z < d)) continue;
     if (Math.abs(x) < ROAD.w/2 + 6 && z > ROAD.z0 - 4) continue;
     if (inDist(x, z) || (Math.abs(x) < 30 && Math.abs(z) < 30)) continue;
-                                   // 晶圓廠與紀念碑的空地
+    if ((x > 222 && x < 372 && z > -32 && z < 100) || (x > 146 && x < 230 && Math.abs(z - 36) < 7)) continue;      // 費曼仙山和步道                                   // 晶圓廠與紀念碑的空地
                                   // 物理研究院與步道
     if (x > -264 && x < -20 && z > 98 && z < 238) continue;                                 // 科學城（含大學區、電波望遠鏡）與聯外步道
     if (inLake(x, z, -16)) continue;                                                        // 天湖與湖岸
@@ -1932,7 +1933,7 @@ function makeModel(color, look){
 const discPicks = [];
 function plazaPoint(isl){ return new THREE.Vector3(rand(isl.px[0], isl.px[1]), 0, rand(isl.pz[0], isl.pz[1])); }
 // 稱號顏色：掌門金、長老青、首席大弟子紫、掌事橘金、精英淺藍、弟子白
-const titleColor = t => !t ? '#ffffff' : /掌門/.test(t) ? '#ffd56a' : /長老|掃地僧|院長/.test(t) ? '#7fe0d0' : /首席/.test(t) ? '#e9b8ff' : /掌事/.test(t) ? '#ffb347' : /精英/.test(t) ? '#9fd4ff' : '#e8e2d4';
+const titleColor = t => !t ? '#ffffff' : /掌門/.test(t) ? '#ffd56a' : /長老|掃地僧|院長|最愛/.test(t) ? '#7fe0d0' : /首席/.test(t) ? '#e9b8ff' : /掌事/.test(t) ? '#ffb347' : /精英/.test(t) ? '#9fd4ff' : '#e8e2d4';
 function nameTag(text, color, title){
   const c = document.createElement('canvas'); c.width = 256; c.height = title ? 104 : 64;
   const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeStyle = 'rgba(0,0,0,.85)';
@@ -1943,7 +1944,7 @@ function nameTag(text, color, title){
   sp.scale.set(2.2, 2.2*c.height/256, 1); sp.center.set(0.5, 0); sp.position.y = 2.75; return sp;      // 抬高到頭髮、髮髻上方
 }
 function makeDisciple(isl, color, rec){
-  const master = rec.pers === '掌門', elder = /長老|掃地僧|院長/.test(rec.title || '');
+  const master = rec.pers === '掌門', elder = /長老|掃地僧|院長|最愛/.test(rec.title || '');
   const robe = rec.robe || (master ? '#3d2a5c' : elder ? '#2e5d6b' : /首席大弟子/.test(rec.title || '') ? '#5e3596' : /三才/.test(rec.title || '') ? (rec.no % 2 ? '#e8e4f4' : '#cfc6ea') : (rec.no % 2 ? '#f2efe6' : lighten(color, 0.55)));
   const look = {gender:rec.gender, master, robe, skin:SKIN[rec.no % SKIN.length], hair:HAIR[rec.no % HAIR.length]};
   const m = makeModel(master ? '#d9a63a' : elder ? '#7fe0d0' : color, look);
@@ -1983,7 +1984,7 @@ let masterP = null;
 // ===== 弟子寢舍（大陸下層，依職位分寢）與後山長老居所（每位長老一間，只有本人與掌門能進） =====
 const DORM = {isl:null, halls:[]}, BACK = {isl:null, homes:[]}, ZONES = [];
 const ELDER_HOME_NAMES = ['聽松軒', '觀雲居', '竹影齋', '鶴鳴苑', '寒梅閣', '星垂廬', '清泉精舍', '問月樓', '松濤館', '臥雪廬'];
-const dormOf = p => p.master || /長老|掃地僧|院長|三八/.test(p.title || '') ? null : /三才/.test(p.title || '') ? '三才天機' : '十方躍龍';
+const dormOf = p => p.master || /長老|掃地僧|院長|最愛|三八/.test(p.title || '') ? null : /三才/.test(p.title || '') ? '三才天機' : '十方躍龍';
 function specialIsland(name, w, d, pos, color){
   const g = buildIsland(w, d, pos, 0);
   const isl = {g, w, d, name, color, files:0, px:[-w/2 + 3, w/2 - 3], pz:[d/2 - 8, d/2 - 3], buildings:[], special:true};
@@ -2507,6 +2508,35 @@ DEANS.forEach(([no, name, gender, pers, title]) => {
   const p = makeDisciple(center, '#5d6168', {no, name:WEB ? name.slice(1) : name, gender, pers, title, style:'dean', robe:'#6b6f76'});
   p.home = center; people.push(p); styleDean(p); p.g.position.set(8, 0, 14); p.dean = true;
 });
+// ===== 費曼仙山的江老師（編號 210，權限和研究院院長相同，不是掌門）：黑帽、茶色墨鏡、黑底白紋襯衫、白 T 恤、黑長褲，會跳街舞（老師 2027-01-02） =====
+PERS.舞者 = {desc:'愛跳街舞、愛帶高手一起研究物理', pre:'', end:'。', greet:['來啦？先跟我數拍子：五、六、七、八！', '要練舞還是要算物理？兩個我都奉陪。', '想挑戰難一點的？走，上山看費曼。'], idle:['這個 wave，就是一個波傳過手臂。', '地板動作靠的是摩擦力，剛剛好最重要。', '手收進來就轉得快，角動量守恆嘛。', '再一遍，這次對到拍子。', '題目越怪，我越有興趣。'], hit:['欸，帽子別弄掉！', '反應不錯，可以學 breaking。', '好，這下重心有壓低。'], react:['漂亮！', '這個節奏對了。', '有料喔。', '再難一點也可以。'], bye:'上山挑一章來讀，讀完來找我聊', feel:'音樂一下，全身都醒了', like:'跳街舞，還有帶人研究高階物理'};
+const DANCE = {name:window.PACK ? '長屹' : '街舞老師', title:['曾經的明道TYPT老師', '教務主任的最愛'], t:0};
+function styleDancer(p){
+  removeHair(p); p.head.children.slice().forEach(o => { if (o.isMesh && o.position.y > 0.6) p.head.remove(o); }); p.back.visible = false; const h = p.head, K = '#141416', cap = mat('#17171a', noiseTex), skin = mat('#f0cda8'), white = mat('#f6f6f2'), black = mat(K), gold = mat('#c9a050'), lens = mat('#8a4a1e', null, {emissive:'#3a1c08'}), C = (w, a, d, m, x, y, z, g) => cube(w, a, d, m, x, y, z, g, false);
+  const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'); q.fillStyle = '#17171b'; q.fillRect(0, 0, 128, 128); q.strokeStyle = '#eceae2'; q.lineWidth = 4; q.lineCap = 'round'; for (let i = 0; i < 20; i++){ const x = 10 + (i%5)*26 + (i > 9 ? 6 : 0), y = 14 + Math.floor(i/5)*31, a = i*2.1; q.beginPath(); q.moveTo(x - Math.cos(a)*9, y - Math.sin(a)*9); q.lineTo(x + Math.cos(a)*9, y + Math.sin(a)*9); q.stroke(); } const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; const shirt = new THREE.MeshLambertMaterial({map:t});
+  p.g.children.slice().forEach(o => { if (!o.isMesh) return; const y = o.position.y; if (Math.abs(y - 0.62) < 0.01){ o.material = black; o.scale.set(0.84, 0.5, 0.8); o.position.y = 0.76; } else if (Math.abs(y - 1.15) < 0.01) o.material = shirt; else if (Math.abs(y - 0.88) < 0.01 || Math.abs(y - 1.25) < 0.01) p.g.remove(o); });
+  C(0.24, 0.78, 0.03, white, 0, 1.15, 0.205, p.g); for (const s of [-1, 1]){ const e = C(0.14, 0.3, 0.05, shirt, s*0.16, 1.43, 0.22, p.g); e.rotation.z = s*0.35; C(0.02, 0.3, 0.02, M.silver, s*0.05, 1.36, 0.23, p.g).rotation.z = s*0.25; } C(0.05, 0.07, 0.03, M.silver, 0, 1.2, 0.235, p.g);
+  for (const A of [p.armL, p.armR]){ A.children.filter(o => o.isMesh && o.position.y > -0.7).forEach(o => { o.material = shirt; o.scale.y = 0.6; o.position.y = -0.2; }); C(0.22, 0.4, 0.22, skin, 0, -0.56, 0, A); } C(0.25, 0.06, 0.25, mat('#2a3f9a'), 0, -0.66, 0, p.armL); C(0.25, 0.07, 0.25, black, 0, -0.66, 0, p.armR);
+  for (const L of [p.legL, p.legR]){ L.children.forEach(o => { if (o.isMesh){ o.material = black; o.scale.x = o.scale.z = 1.2; } }); C(0.32, 0.14, 0.46, white, 0, -0.74, 0.07, L); }
+  C(0.58, 0.2, 0.58, cap, 0, 0.56, 0, h); C(0.48, 0.12, 0.48, cap, 0, 0.7, -0.02, h); C(0.52, 0.05, 0.32, cap, 0, 0.49, 0.4, h); C(0.56, 0.05, 0.56, mat('#d8d4ca'), 0, 0.455, 0, h); for (const s of [-1, 1]) C(0.05, 0.22, 0.3, mat('#1c1816'), s*0.265, 0.34, -0.06, h);
+  for (const s of [-1, 1]){ C(0.22, 0.15, 0.03, gold, s*0.125, 0.28, 0.27, h); C(0.19, 0.12, 0.035, lens, s*0.125, 0.28, 0.275, h); C(0.02, 0.03, 0.28, gold, s*0.265, 0.31, 0.14, h); } C(0.07, 0.025, 0.03, gold, 0, 0.32, 0.28, h); C(0.16, 0.035, 0.02, mat('#b5655a'), 0, 0.08, 0.265, h);
+  p.g.children.filter(o => o.isSprite && o.center.y === 0).forEach(o => p.g.remove(o)); const n = document.createElement('canvas'); n.width = 384; n.height = 168; const g = n.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeStyle = 'rgba(0,0,0,.85)'; g.lineWidth = 7; const W = (s, y, px, col) => { g.font = `bold ${px}px ${KAI}`; g.strokeText(s, 192, y); g.fillStyle = col; g.fillText(s, 192, y); }; W(DANCE.title[0], 22, 31, '#7fe0d0'); W(DANCE.title[1], 62, 31, '#7fe0d0'); W(DANCE.name, 124, 50, '#ffffff');
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(n), transparent:true})); sp.scale.set(3.3, 3.3*168/384, 1); sp.center.set(0.5, 0); sp.position.y = 2.8; p.g.add(sp); p.tagS = sp;
+}
+// 一段 32 拍：搖滾步、電流、機器人、地板大風車、單手定格
+function danceStep(p, t){
+  const b = t*1.9, k = b % 32, s = Math.sin(b*Math.PI), c = Math.cos(b*Math.PI), g = p.g, L = p.legL.rotation, R = p.legR.rotation, A = p.armL.rotation, B = p.armR.rotation, H = p.head.rotation, e = x => x < 0 ? 0 : x > 1 ? 1 : x*x*(3 - 2*x); g.rotation.x = g.rotation.z = 0; L.set(0, 0, 0); R.set(0, 0, 0); A.set(0, 0, 0); B.set(0, 0, 0); H.set(0, 0, 0); let y = 0, tw = 0;
+  if (k < 8){ L.x = Math.max(0, s)*-0.95; R.x = Math.max(0, -s)*-0.95; L.z = Math.max(0, s)*0.35; R.z = -Math.max(0, -s)*0.35; A.x = -0.9 + s*0.8; B.x = -0.9 - s*0.8; A.z = -0.4; B.z = 0.4; tw = s*0.4; y = Math.abs(c)*0.14; H.x = c*0.14; }
+  else if (k < 14){ const w = k*1.9; A.z = -1.45 + Math.sin(w)*0.45; B.z = 1.45 + Math.sin(w - 2.2)*0.45; A.x = Math.sin(w)*0.25; B.x = Math.sin(w - 2.2)*0.25; H.z = Math.sin(w - 1.1)*0.25; g.rotation.z = Math.sin(w - 1.1)*0.07; L.z = 0.14; R.z = -0.14; y = Math.sin(w)*0.03; }
+  else if (k < 20){ const q = Math.floor(k*2), P = [[-1.57, 0, 0, 0.5], [-1.57, -1.57, 0.5, -0.5], [0, -1.57, -0.5, 0.2], [-2.8, 0.3, 0, 0.6], [0.3, -2.8, 0, -0.6], [-1.57, -1.57, 0, 0]][q % 6]; A.x = P[0]; B.x = P[1]; H.y = P[2]; tw = P[3]; L.x = q % 2 ? -0.25 : 0; R.x = q % 2 ? 0 : -0.25; }
+  else if (k < 27){ const u = e((k - 20)*1.2)*e((27 - k)*1.2), v = (k - 20)*Math.PI*0.9; g.rotation.x = -Math.PI*0.5*u; y = 0.34*u; tw = v*2; L.x = -0.5*u + Math.sin(v*2)*0.9*u; R.x = -0.5*u - Math.sin(v*2)*0.9*u; L.z = 0.85*u; R.z = -0.85*u; A.z = -1.2*u; B.z = 1.2*u; }
+  else { const u = e((k - 27)*1.4)*e((32 - k)*1.4); g.rotation.x = Math.PI*u; y = 2.05*u; A.x = -2.9*u; B.x = -2.9*u; A.z = -0.25*u; B.z = 0.25*u; L.x = 0.9*u; R.x = -0.7*u; L.z = 0.3*u; R.z = -0.4*u; H.x = -0.3*u; }
+  g.position.y = (p.danceY || 0) + y; const a = g.rotation.x, h = 2.8 - y + Math.max(0, y - 0.5)*0.35; p.tagS.position.set(0, h*Math.cos(a), -h*Math.sin(a)); return tw;
+}
+{
+  const p = makeDisciple(center, '#d8b04a', {no:210, name:DANCE.name, gender:'男', pers:'舞者', title:DANCE.title.join(' '), style:'dancer', robe:'#17171b'}); p.home = center; people.push(p); p.dancer = true; styleDancer(p); DANCE.p = p; const base = updatePerson;
+  updatePerson = (q, dt, t) => { if (q !== p || q.state !== 'study') return base(q, dt, t); p.chatCD -= dt; const n = p.faceT > 0 ? (p.faceT -= dt, 0) : 1; if (n) p.g.rotation.y = (p.danceR || 0) + danceStep(p, t); else { p.g.rotation.x = p.g.rotation.z = 0; p.tagS.position.set(0, 2.8, 0); resetPose(p); p.g.position.y = p.danceY; } if (Math.random() < dt*0.03) say(p, pick(PERS.舞者.idle), 3); };
+}
 // ===== 首席大弟子（段考各班第一，名單在「段考精英名單.txt」）：紫金法袍、披風、玉冠、全身發光、體型 1.25 倍 =====
 function styleChief(p){
   const gold = M.gold, cape = mat('#3a1a63'), jade = mat('#a8ffdc', null, {emissive:'#2a9a6c'});
@@ -4473,7 +4503,7 @@ const player = {p:null, pos:new THREE.Vector3(), yaw:0, pitch:0, flying:false, b
 const keys = {};
 // 這個點是不是在實心的地方：島面以下的土石（越往下越窄的倒金字塔）、或樓閣裡面
 function solidAt(x, y, z){
-  if (townSolid(x, y, z) || gsSolid(x, y, z) || y < mtTop(x, z) + 0.15 || Math.abs(x) > LIM || z > LIMZ || z < -seaReach()) return true;
+  if (townSolid(x, y, z) || gsSolid(x, y, z) || feySolid(x, y, z) || y < mtTop(x, z) + 0.15 || Math.abs(x) > LIM || z > LIMZ || z < -seaReach()) return true;
   if ((landR(x, z) < GROUND_R || inLake(x, z)) && y < (inLake(x, z) ? LAKE.bed : GY + 0.15) && y > GY - 8) return true;
   for (const isl of islands){
     const l = isl.g.worldToLocal(tmpV2.set(x, y, z));
@@ -5378,7 +5408,7 @@ function popNumber(pos, text, color, big){
 }
 // ===== 生命值：等級越高上限越高；掌門、長老直接滿值；沒挨打幾秒後慢慢回復；歸零就倒地暈眩，一陣子後爬起來
 const HP_TOP = 1000;
-const hpMaxOf = p => p.master || /長老|掃地僧|院長/.test(p.title || '') ? HP_TOP : 120 + p.realmIdx * 55;   // 練氣初期 120 … 元嬰後期 725
+const hpMaxOf = p => p.master || /長老|掃地僧|院長|最愛/.test(p.title || '') ? HP_TOP : 120 + p.realmIdx * 55;   // 練氣初期 120 … 元嬰後期 725
 people.forEach(p => { p.hpMax = hpMaxOf(p); p.hp = p.hpMax; p.hurtT = 99; });
 const hpTmp = new THREE.Vector3();
 const STAR_TEX = (() => {
@@ -5427,7 +5457,7 @@ function counterHit(q){                             // 挨打的人有時會還�
   if (qp.distanceTo(player.pos) > 7) return;
   say(q, pick(['看招！', '吃我一掌！', '換我了！', '接招！']), 1.6);
   q.armR.rotation.x = -1.8;
-  const strong = q.master || /長老|掃地僧|院長/.test(q.title || '');
+  const strong = q.master || /長老|掃地僧|院長|最愛/.test(q.title || '');
   if (isSenior(player.p) && !canHitSenior(q)) return say(q, '弟子不敢對師長出手……', 2);
   hurtPlayer(Math.round((6 + q.realmIdx * 2.5) * (strong ? 2 : 1) * rand(0.85, 1.15)));
 }
@@ -5495,7 +5525,7 @@ function knock(q, dir){
   q.kbFrom = q.g.position.clone().setY(0); q.kbTo = l; q.kbK = 0; q.state = 'hit'; q.timer = 1.6;
 }
 // 師長（掌門、長老）只有師長本人或「首席大弟子」打得到；一般弟子打上去紋風不動
-const isSenior = p => !!p && (p.master || /長老|掃地僧|院長/.test(p.title || ''));
+const isSenior = p => !!p && (p.master || /長老|掃地僧|院長|最愛/.test(p.title || ''));
 const canHitSenior = p => isSenior(p) || /首席大弟子/.test((p && p.title) || '');
 function damage(t, base, dir){
   if (t.kind === 'npc' && isSenior(t.ref) && !canHitSenior(player.p)){ popNumber(t.pos.clone().setY(t.pos.y + 2.6), '紋風不動', '#cfd8dc'); return; }
@@ -7046,7 +7076,7 @@ $('sstop').onclick = () => endRitual(false);
 const RULE = {cliff:{}, target:null, notes:[], seen:0};
 const RULE_STATES = {summoned:1, copy:1, cliff:1, rest:1, study:1, toStudy:1};
 const canRule = () => !AUTH || AUTH.role === 'master' || (AUTH.role === 'member' && AUTH.no >= 201 && AUTH.no < 300);   // 201～299＝傳功長老
-const ruleable = q => q && !q.master && !/長老|掃地僧|院長/.test(q.title || '') && q !== player.p;
+const ruleable = q => q && !q.master && !/長老|掃地僧|院長|最愛/.test(q.title || '') && q !== player.p;
 function buildCliff(isl){                            // 思過崖：後方一整面岩壁，前面一排石座
   const g = isl.g, rock = mat('#6f7378', noiseTex), rock2 = mat('#585c61', noiseTex);
   for (let i = 0; i < 9; i++){
@@ -9803,7 +9833,7 @@ function wsPlay(g){
   if (wsOn()) wsClose(); freeMouse(); if (WSC.play) wsPlayEnd(); WSC.play = g; WS.play = true; const f = document.createElement('iframe'); f.id = 'wsgf'; f.title = WSN[g]; f.allow = 'screen-wake-lock; clipboard-write; autoplay; fullscreen'; f.src = '/toolbox/?from=xianjing#' + WSU[g]; $('wsg').append(f); $('wsg').classList.add('on'); wsBar(); f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
 }
 function wsPlayEnd(){ const f = $('wsgf'); if (f) f.remove(); $('wsg').classList.remove('on'); WSC.play = null; WS.play = false; relock(); }
-$('wsgx').onclick = () => { if (confirm('要離開這一局嗎？還沒結束的局不會計分。')) wsPlayEnd(); };
+$('wsgx').onclick = () => { if (WSC.play === 'book' || confirm('要離開這一局嗎？還沒結束的局不會計分。')) wsPlayEnd(); };
 addEventListener('message', e => { const f = $('wsgf'), d = e.data; if (e.origin !== location.origin || !f || e.source !== f.contentWindow || !d || d.v !== 1) return; if (d.type === 'ck-game-score'){ if (WSU[d.game]) wsScore(d); } else if (d.type === 'ck-game-exit') wsPlayEnd(); });
 // ----- 三館的店家 -----
 {
@@ -10011,6 +10041,82 @@ function tvPlace(){                                          // 把播放器擺�
   o.style.transform = `translate(-50%,-50%) matrix3d(${[b[0], b[1], b[2], b[3], -b[4], -b[5], -b[6], -b[7], b[8], b[9], b[10], b[11], b[12], b[13], b[14], b[15]].map(e)}) scale(${s})`;
 }
 tvIdle(); setInterval(tvTick, 500);
+const FYL = [[1,1,"運動中的原子","原子怎麼動，冰、水和水蒸氣差在哪裡"],[1,2,"基本物理"],[1,3,"物理與其他科學的關係"],[1,4,"能量守恆","用小孩的積木說明能量守恆"],[1,5,"時間與距離"],[1,6,"機率"],[1,7,"萬有引力理論","月亮也一直在往下掉"],[1,8,"運動"],[1,9,"牛頓的動力學定律"],[1,10,"動量守恆"],[1,11,"向量"],[1,12,"力的特性"],[1,13,"功與位能（上）"],[1,14,"功與位能（下）"],[1,15,"狹義相對論"],[1,16,"相對論性能量與動量"],[1,17,"時空"],[1,18,"二維轉動"],[1,19,"質心與轉動慣量"],[1,20,"空間中的轉動"],[1,21,"諧振子"],[1,22,"代數"],[1,23,"共振"],[1,24,"暫態"],[1,25,"線性系統與複習"],[1,26,"光學：最小時間原理","光走的是最省時間的路"],[1,27,"幾何光學"],[1,28,"電磁輻射"],[1,29,"干涉"],[1,30,"繞射"],[1,31,"折射率的來源"],[1,32,"輻射阻尼與光的散射"],[1,33,"偏振"],[1,34,"輻射的相對論效應"],[1,35,"色彩視覺","眼睛怎麼看到顏色，找出自己的盲點"],[1,36,"視覺的機制"],[1,37,"量子行為","電子通過兩道狹縫，會發生什麼事"],[1,38,"波動與粒子觀點的關係"],[1,39,"氣體動力論"],[1,40,"統計力學原理"],[1,41,"布朗運動"],[1,42,"動力論的應用"],[1,43,"擴散"],[1,44,"熱力學定律"],[1,45,"熱力學的例子"],[1,46,"棘輪與棘爪","一台看起來可行的永動機，為什麼失敗"],[1,47,"聲音與波動方程式"],[1,48,"拍"],[1,49,"模態"],[1,50,"諧波"],[1,51,"波"],[1,52,"物理定律的對稱性","怎麼在電話裡教火星人分左右"],[2,1,"電磁學"],[2,2,"向量場的微分"],[2,3,"向量場的積分"],[2,4,"靜電學"],[2,5,"高斯定律的應用"],[2,6,"各種情況下的電場"],[2,7,"各種情況下的電場（續）"],[2,8,"靜電能量"],[2,9,"大氣中的電","晴天時，頭和腳之間差兩百伏特"],[2,10,"介電質"],[2,11,"介電質的內部"],[2,12,"靜電學的類比"],[2,13,"靜磁學"],[2,14,"各種情況下的磁場"],[2,15,"向量位"],[2,16,"感應電流"],[2,17,"感應的定律"],[2,18,"馬克士威方程式"],[2,19,"最小作用量原理"],[2,20,"馬克士威方程式在自由空間的解"],[2,21,"馬克士威方程式的解：有電流和電荷"],[2,22,"交流電路"],[2,23,"共振腔"],[2,24,"波導"],[2,25,"用相對論的記號寫電動力學"],[2,26,"場的勞侖茲轉換"],[2,27,"場的能量和動量"],[2,28,"電磁質量"],[2,29,"電荷在電場和磁場裡的運動"],[2,30,"晶體的內部幾何"],[2,31,"張量"],[2,32,"緻密材料的折射率"],[2,33,"表面的反射"],[2,34,"物質的磁性"],[2,35,"順磁性與磁共振"],[2,36,"鐵磁性"],[2,37,"磁性材料"],[2,38,"彈性"],[2,39,"彈性材料"],[2,40,"乾水的流動"],[2,41,"濕水的流動"],[2,42,"彎曲的空間","三隻蟲怎麼發現自己的世界是彎的"],[3,1,"量子行為"],[3,2,"波的觀點和粒子的觀點"],[3,3,"機率幅"],[3,4,"相同的粒子"],[3,5,"自旋一"],[3,6,"自旋二分之一"],[3,7,"機率幅怎麼隨時間變"],[3,8,"哈密頓矩陣"],[3,9,"氨的邁射"],[3,10,"其他兩個狀態的系統"],[3,11,"更多兩個狀態的系統"],[3,12,"氫的超精細分裂"],[3,13,"電子在晶格裡怎麼跑"],[3,14,"半導體"],[3,15,"獨立粒子近似"],[3,16,"機率幅隨位置變"],[3,17,"對稱和守恆定律"],[3,18,"角動量"],[3,19,"氫原子和週期表"],[3,20,"算符"],[3,21,"薛丁格方程式碰上看得見的世界：超導"]];
+// ===== 費曼仙山：三座山峰＝三冊，一章一塊石碑，點了在仙境裡讀長屹老師的導讀筆記（老師 2027-01-02；已授權，開放對象比照物理研究院） =====
+// 內容在 ckuphy/feynman/（費曼討論串維護），這裡只放章名和連結。清單 FYL 由 build.py 從 list.json 帶入。
+const FY = {x:245, z:36, mk:[], fx:[], P:[
+  {v:1, n:'第一冊', t:'力學、光、熱、波', s:'力學峰', c:'#3f7fd6', x:300, z:4, R:[26, 18.5, 11], row:[24, 16, 12]},
+  {v:2, n:'第二冊', t:'電磁學與物質', s:'電磁峰', c:'#c8642a', x:296, z:68, R:[22, 15, 8.4], row:[20, 14, 8]},
+  {v:3, n:'第三冊', t:'量子力學', s:'量子峰', c:'#8a4ad0', x:349, z:36, R:[15, 8.2], row:[13, 8]}], H:6};
+const fyNum = n => { const d = '〇一二三四五六七八九'; return n < 10 ? d[n] : n < 20 ? '十' + (n%10 ? d[n%10] : '') : d[Math.floor(n/10)] + '十' + (n%10 ? d[n%10] : ''); };
+function feySolid(x, y, z){ const h = y - GY; if (x < 262 || x > 372 || z < -30 || z > 98 || h > 46) return false; return FY.P.some(p => { const d = Math.hypot(x - p.x, z - p.z); return p.R.some((r, i) => h < (i + 1)*FY.H + 0.15 && d < r + 0.3); }); }
+{
+  const L = LAND.g, rock = [mat('#6f7d78', stoneTex), mat('#7f8c86', stoneTex), mat('#5f6e6a', stoneTex)], moss = mat('#5f8f52', noiseTex), moss2 = mat('#74a562', noiseTex), stele = mat('#4a5560', stoneTex), H = FY.H, rnd = (() => { let s = 77; return (a, b) => { s = (s*1664525 + 1013904223) >>> 0; return a + (b - a)*s/4294967296; }; })();
+  const grp = (x, y, z, r, p = L) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = r; p.add(g); return g; }, cyl = (r0, r1, h, m, x, y, z, g, n = 22) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, h, n), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  const plate = (g, w, h, px, draw, x, y, z, ry = 0) => { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px*h/w); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; const f = () => { draw(c.getContext('2d'), c.width, c.height); t.needsUpdate = true; }; f(); FY.mk.push(f); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:t})); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; };
+  const text = (q, s, x, y, px, col) => { q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = `bold ${px}px ${KAI}`; q.fillStyle = col; q.fillText(s, x, y); };
+  // ----- 山腳廣場與步道 -----
+  cyl(17, 17, 0.1, M.stoneLight, FY.x, 0.06, FY.z, L, 40); cyl(15.6, 15.6, 0.02, M.tile, FY.x, 0.12, FY.z, L, 40); cube(84, 0.1, 7, M.tile, 188, 0.03, FY.z, L, false); for (const z of [-1, 1]) cube(84, 0.14, 0.5, M.stoneLight, 188, 0.05, FY.z + z*3.7, L, false); for (let x = 156; x < 226; x += 12) for (const s of [-1, 1]) lantern(L, x, FY.z + s*5);
+  cube(62, 0.1, 6, M.tile, 302, 0.035, FY.z, L, false);
+  { const g = grp(226, 0, FY.z, -Math.PI/2); for (const s of [-1, 1]){ cube(1.7, 10, 1.7, rock[0], s*6, 5, 0, g); cube(2.6, 1.2, 2.6, rock[2], s*6, 0.6, 0, g); solidBox(g, s*6, 0, 2.2, 2.2, 10); } cube(17, 1.6, 1.9, rock[1], 0, 10.4, 0, g); cube(19, 0.6, 2.8, mat('#2b3a4a', noiseTex), 0, 11.6, 0, g); cube(15, 0.5, 2, mat('#2b3a4a', noiseTex), 0, 12.1, 0, g, false); for (const k of [0, Math.PI]) plate(g, 9, 2.3, 768, (q, W, h) => { q.fillStyle = '#1e2a30'; q.fillRect(0, 0, W, h); q.strokeStyle = '#d8b04a'; q.lineWidth = 8; q.strokeRect(8, 8, W - 16, h - 16); text(q, '費曼仙山', W/2, h/2 + 4, 128, '#ffe08a'); }, 0, 8.3, k ? -0.98 : 0.98, k); }
+  { const g = grp(FY.x - 7, 0, FY.z - 12.5, -Math.PI/2 + 0.9); cube(7.4, 4.6, 0.5, stele, 0, 2.7, 0, g); cube(8.4, 0.8, 1.5, rock[2], 0, 0.4, 0, g); solidBox(g, 0, 0, 8, 1.4, 5); plate(g, 6.8, 4.1, 1024, (q, W, h) => { q.fillStyle = '#26323a'; q.fillRect(0, 0, W, h); text(q, '費曼物理學講義', W/2, 88, 88, '#ffe08a'); text(q, '長屹老師依費曼講義寫的導讀筆記', W/2, 178, 46, '#ffffff'); FY.P.forEach((p, i) => { q.fillStyle = p.c; q.fillRect(70, 244 + i*94, 18, 66); q.textAlign = 'left'; q.font = `bold 44px ${KAI}`; q.fillStyle = '#ffffff'; q.fillText(`${p.s}　${p.n}　${p.t}`, 112, 278 + i*94); q.textAlign = 'right'; q.fillStyle = '#ffe08a'; q.fillText(FYL.filter(c => c[0] === p.v).length + ' 章', W - 60, 278 + i*94); }); text(q, '山上一塊石碑就是一章，走近就能讀', W/2, h - 50, 38, '#bcd0da'); }, 0, 2.9, 0.27); g.updateMatrixWorld(true); INFO.push({p:g.localToWorld(new THREE.Vector3(0, 0, 3)), r:3.2, title:'費曼仙山目錄', hint:'看三冊目錄', act:() => fyList()}); }
+  // ----- 三座山峰 -----
+  const S = [], stairs = []; let I = 0;
+  for (const p of FY.P){
+    const a = p.a = Math.atan2(FY.x - p.x, p.v === 3 ? 0 : FY.z - p.z), g = p.g = grp(p.x, 0, p.z, a), at = (ang, r, y) => new THREE.Vector3(p.x + Math.sin(a + ang)*r, GY + y, p.z + Math.cos(a + ang)*r), CH = FYL.filter(c => c[0] === p.v); let k = 0;
+    const gx = p.row.length > 2 ? 13 : 7, gy = Math.ceil(CH.length/gx), cw = 160, chh = 256, cv = document.createElement('canvas'); cv.width = gx*cw; cv.height = gy*chh; const tex = new THREE.CanvasTexture(cv), pos = [], uv = [], nor = [], idx = []; tex.anisotropy = 8;
+    const draw = () => { const q = cv.getContext('2d'); CH.forEach((c, i) => { const X = i%gx*cw, Y = Math.floor(i/gx)*chh, t = c[2].replace(/（.*?）/g, '').replace(/[：，、]/g, '　'), s = [...t], hot = !!c[3]; q.fillStyle = hot ? '#5a2f1c' : '#2c3840'; q.fillRect(X, Y, cw, chh); q.strokeStyle = hot ? '#ffd45a' : p.c; q.lineWidth = 6; q.strokeRect(X + 5, Y + 5, cw - 10, chh - 10); text(q, `第${fyNum(c[1])}章`, X + cw/2, Y + 30, 27, '#ffe08a'); const n = s.length <= 6 ? 1 : 2, m = Math.ceil(s.length/n), px = Math.min(38, 200/m, n > 1 ? 44 : 50); for (let u = 0; u < n; u++) s.slice(u*m, (u + 1)*m).forEach((ch, j) => text(q, ch, X + cw/2 + (n > 1 ? (u ? -1 : 1)*px*0.66 : 0), Y + 62 + (chh - 76)/m*(j + 0.5), px, '#ffffff')); }); tex.needsUpdate = true; }; draw(); FY.mk.push(draw);
+    p.R.forEach((r, i) => {
+      const y = i*H, top = y + H; cyl(r + 0.5, r - 0.1, H - 0.5, rock[i%3], 0, y + (H - 0.5)/2, 0, g, 20); cyl(r + 0.1, r, 0.5, i%2 ? moss2 : moss, 0, top - 0.25, 0, g, 20); bridgeSegs.push({a:at(0, 0, top), b:at(0, 0.1, top), w:r*2, solid:true});
+      for (let j = 0; j < Math.round(r*1.1); j++){ const u = rnd(0.35, Math.PI*2 - 0.35), s = rnd(1.1, 2.7), o = cube(s*1.3, s*rnd(0.9, 1.7), s, rock[j%3], Math.sin(u)*(r - 0.35), y + rnd(H*0.62, H*0.84), Math.cos(u)*(r - 0.35), g); o.rotation.y = u + rnd(-0.3, 0.3); }
+      // 石階：從下一層直上這一層
+      const n = 15, r0 = r + 6.3, W = 4.6; for (let j = 0; j < n; j++){ const q = r0 - (j + 0.5)*(r0 - r + 0.6)/n; cube(W, (j + 1)*H/n, (r0 - r + 0.6)/n + 0.02, j%2 ? M.stoneLight : M.stone, 0, y + (j + 1)*H/n/2, q, g, j === n - 1); } bridgeSegs.push({a:at(0, r0, y), b:at(0, r - 0.6, top), w:W, n, rect:true, solid:true}); for (const s of [-1, 1]) cube(0.4, 1, 0.4, M.gold, s*(W/2 + 0.3), top + 0.5, r - 0.5, g, false);
+      // 一章一塊碑，圍著這一層的山壁
+      const N = p.row[i], e = (3.9 + 0.9)/(r + 0.6); for (let j = 0; j < N && k < CH.length; j++, k++){
+        const c = CH[k], u = -(e + (Math.PI*2 - e*2)*(j + 0.5)/N), R = r + 0.95, x = Math.sin(u)*R, z = Math.cos(u)*R, sx = Math.sin(u), cz = Math.cos(u); S.push([p, u, R, y]); const b = idx.length/6*4, w = 0.98, y0 = y + 0.62, y1 = y + 3.76, F = R + 0.27; for (const [dx, yy] of [[-w, y0], [w, y0], [w, y1], [-w, y1]]){ pos.push(sx*F + cz*dx, yy, cz*F - sx*dx); nor.push(sx, 0, cz); } const U = k%gx/gx, V = 1 - Math.floor(k/gx)/gy; uv.push(U, V - 1/gy, U + 1/gx, V - 1/gy, U + 1/gx, V, U, V); idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+        c.w = at(u, R + 2.5, y); c.r = Math.atan2(c.w.x - p.x, c.w.z - p.z); INFO.push({p:c.w, r:1.75, title:`第${c[1]}章 ${c[2]}`, hint:`讀《${c[2]}》`, act:() => fyRead(c)}); }
+      // 崖邊的松樹
+      if (i < p.R.length - 1){ const q = grp(0, top, 0, 0, g), m = i ? 3 : 5; for (let j = 0; j < m; j++){ const u = 0.9 + j*(Math.PI*2 - 1.8)/(m - 1); pine(q, Math.sin(u)*(r - 1.4), Math.cos(u)*(r - 1.4), 0.5); } }
+    });
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); G.setIndex(idx); const mm = new THREE.Mesh(G, new THREE.MeshBasicMaterial({map:tex})); g.add(mm);
+    // 山頂：往北的奇峰、瀑布和一座亭子
+    const top = p.R.length*H, rt = p.R[p.R.length - 1], big = p.v === 3 ? 0.72 : p.v === 2 ? 0.86 : 1; for (const [x, z, w, h] of [[0, -rt*0.62, 8, 26], [-rt*0.5, -rt*0.5, 5, 15], [rt*0.52, -rt*0.46, 5.4, 18], [-rt*0.2, -rt*0.85, 5, 20]]){ let yy = top, ww = w*big, hh = h*big; for (let j = 0; j < 5; j++){ const q = hh*(0.3 - j*0.05); const o = cube(ww, q + 0.5, ww*rnd(0.85, 1.1), j === 4 ? M.snow : rock[(j + 1)%3], x + rnd(-0.4, 0.4), yy + q/2, z + rnd(-0.4, 0.4), g); o.rotation.y = rnd(-0.35, 0.35); if (j === 1 || j === 2) cube(ww*1.06, 0.3, ww*1.02, moss, x, yy + q, z, g, false); yy += q; ww *= 0.76; } solidBox(g, x, z, w*big*0.9, w*big*0.9, 60); }
+    { const q = grp(0, top, rt*0.28, 0, g), T = mat(darken(p.c, 0.2), noiseTex), w = Math.min(2.7, rt*0.33); cube(w*2 + 1.4, 0.3, w*2 + 1.4, M.stoneLight, 0, 0.15, 0, q); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cube(0.32, 3.4, 0.32, M.pillar, sx*w, 1.9, sz*w, q); for (let j = 0; j < 5; j++) cube((w*2 + 2)*(1 - j*0.18), 0.36, (w*2 + 2)*(1 - j*0.18), T, 0, 3.7 + j*0.36, 0, q, !j); cube(0.4, 1, 0.4, M.gold, 0, 5.8, 0, q, false); plate(q, 3, 0.9, 384, (c, W, h) => { c.fillStyle = '#2b1a12'; c.fillRect(0, 0, W, h); c.strokeStyle = '#d8b04a'; c.lineWidth = 6; c.strokeRect(5, 5, W - 10, h - 10); text(c, p.s, W/2, h/2 + 3, 74, '#ffe08a'); }, 0, 3.15, w + 0.2); p.core = grp(0, 1.7, 0, 0, q); q.updateWorldMatrix(true, false); INFO.push({p:q.localToWorld(new THREE.Vector3(0, 0, w + 1.2)), r:2.3, title:p.s + '頂', hint:`看${p.n}目錄`, act:() => fyList(p.v)}); }
+    { const c = document.createElement('canvas'); c.width = 32; c.height = 128; const q = c.getContext('2d'); q.fillStyle = 'rgba(170,225,250,.55)'; q.fillRect(0, 0, 32, 128); for (let i = 0; i < 46; i++){ q.fillStyle = `rgba(255,255,255,${0.25 + (i%4)*0.15})`; q.fillRect((i*11)%32, (i*29)%128, 2, 14 + (i%5)*6); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; const m = new THREE.MeshBasicMaterial({map:t, transparent:true, opacity:0.85, side:THREE.DoubleSide, depthWrite:false}); for (let i = p.R.length - 1; i >= 0; i--){ const o = new THREE.Mesh(new THREE.PlaneGeometry(2.6, H + 0.2), m), u = 2.55; o.position.set(Math.sin(u)*(p.R[i] + 1.7), i*H + H/2, Math.cos(u)*(p.R[i] + 1.7)); o.rotation.y = u; g.add(o); } FY.fx.push(t2 => { t.offset.y = t2*0.7 % 1; }); }
+    for (let i = 0; i < 9; i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:'#f4f8ff', transparent:true, opacity:0.24, depthWrite:false})), u = i*0.7, r = p.R[0] + 1 - (i%3)*5, y = 8 + (i%4)*5; s.scale.set(17, 5.5, 1); g.add(s); FY.fx.push(t => { const q = u + t*0.02*(i%2 ? 1 : -1); s.position.set(Math.sin(q)*r, y + Math.sin(t*0.3 + i)*0.6, Math.cos(q)*r); }); }
+  }
+  // 碑身和碑座
+  { const q = new THREE.Object3D(), A = new THREE.InstancedMesh(new THREE.BoxGeometry(2.3, 3.5, 0.5), stele, S.length); S.forEach(([p, u, R, y], i) => { q.position.set(p.x + Math.sin(p.a + u)*R, y + 2.1, p.z + Math.cos(p.a + u)*R); q.rotation.y = p.a + u; q.updateMatrix(); A.setMatrixAt(i, q.matrix); }); const B = new THREE.InstancedMesh(new THREE.BoxGeometry(2.7, 0.5, 1), rock[2], S.length); S.forEach(([p, u, R, y], i) => { q.position.set(p.x + Math.sin(p.a + u)*R, y + 0.25, p.z + Math.cos(p.a + u)*R); q.rotation.y = p.a + u; q.updateMatrix(); B.setMatrixAt(i, q.matrix); }); A.frustumCulled = B.frustumCulled = false; L.add(A, B); }
+  // 三座亭子裡的東西：單擺、線圈與磁力線、機率波
+  { const [a, b, c] = FY.P.map(p => p.core), basic = x => new THREE.MeshBasicMaterial({color:x}), tor = (r, w, m, g) => { const o = new THREE.Mesh(new THREE.TorusGeometry(r, w, 6, 30), m); g.add(o); return o; };
+    const pd = new THREE.Group(); pd.position.y = 1.5; a.add(pd); cube(0.03, 1.6, 0.03, M.silver, 0, -0.8, 0, pd, false); const bo = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 10), M.gold); bo.position.y = -1.7; pd.add(bo); FY.fx.push(t => { pd.rotation.z = Math.sin(t*2.3)*0.6; });
+    for (let i = 0; i < 6; i++) tor(0.5, 0.06, mat('#d9843a'), b).position.z = -0.6 + i*0.24; for (let i = 0; i < 6; i++){ const o = tor(0.85, 0.025, basic(i%2 ? '#8ad0ff' : '#ff9a6a'), b); const h = new THREE.Group(); h.add(o); o.position.x = 0.85; o.rotation.x = Math.PI/2; h.rotation.z = i*Math.PI/3; b.add(h); } FY.fx.push(t => { b.rotation.y = t*0.5; });
+    const bars = [...Array(21)].map((_, i) => cube(0.1, 1, 0.1, basic('#c79aff'), (i - 10)*0.16, 0, 0, c, false)); FY.fx.push(t => bars.forEach((o, i) => { const x = (i - 10)*0.36, h = Math.pow(Math.cos(x*1.9 + Math.sin(t*0.6)*0.6), 2)*Math.exp(-x*x*0.07)*1.7 + 0.05; o.scale.y = h; o.position.y = -0.8 + h/2; })); }
+  // ----- 舞台：江老師在這裡跳街舞 -----
+  { const X = FY.x - 1, Z = FY.z + 11.5, g = grp(X, 0, Z, -Math.PI*0.72); cube(8.4, 0.36, 6.4, mat('#1b1b22'), 0, 0.2, 0, g); const T = [...Array(24)].map((_, i) => { const m = new THREE.MeshBasicMaterial({color:'#333'}); const o = new THREE.Mesh(new THREE.PlaneGeometry(1.28, 1.46), m); o.rotation.x = -Math.PI/2; o.position.set(-3.35 + (i%6)*1.34, 0.395, -2.3 + Math.floor(i/6)*1.53); g.add(o); return m; }), col = new THREE.Color(); FY.fx.push(t => { const b = Math.floor(t*1.9); if (b === FY.bt) return; FY.bt = b; T.forEach((m, i) => m.color.copy(col.setHSL(((i*7 + b*5)%24)/24, 0.75, (i + b)%2 ? 0.5 : 0.2))); });
+    { const q = grp(4.9, 0, -1.6, -0.5, g); cube(2.4, 1.2, 0.8, mat('#22252b'), 0, 0.95, 0, q); cube(2, 0.1, 0.1, M.silver, 0, 1.8, 0, q, false); for (const s of [-1, 1]){ const o = cyl(0.42, 0.42, 0.12, mat('#4a5058'), s*0.7, 0.95, 0.42, q, 18); o.rotation.x = Math.PI/2; FY.fx.push(t => { const k = 1 + Math.pow(Math.max(0, Math.cos(t*1.9*Math.PI*2)), 6)*0.16; o.scale.set(k, 1, k); }); cube(0.1, 0.3, 0.1, M.silver, s*0.95, 1.65, 0, q, false); } cube(0.5, 0.3, 0.05, mat('#e0503c'), 0, 1.1, 0.42, q, false); solidBox(q, 0, 0, 2.6, 1.1, 2); }
+    const p = DANCE.p; if (p && p !== meP && p !== player.p){ p.stay = true; p.isl = p.home = p.studyIsl = Object.assign(Object.create(center), {g, name:'費曼仙山', buildings:[]}); p.studySpot = new THREE.Vector3(0, 0, 0); g.add(p.g); p.g.position.set(0, 0.4, 0); p.danceY = 0.4; p.danceR = 0; p.state = 'study'; p.timer = 1e9; } g.updateMatrixWorld(true); FY.stage = g; bridgeSegs.push({a:g.localToWorld(new THREE.Vector3(0, 0.38, -3.2)), b:g.localToWorld(new THREE.Vector3(0, 0.38, 3.2)), w:8.4, rect:true}); INFO.push({p:g.localToWorld(new THREE.Vector3(0, 0, 4.6)), r:2.8, title:`${DANCE.name}${window.PACK ? '老師' : ''}的舞台`, hint:`找${DANCE.name}${window.PACK ? '老師' : ''}聊費曼`, act:() => p === player.p ? fyList() : fyTalk()}); }
+  scene.updateMatrixWorld(true); COLL.forEach(q => { q.inv = null; });
+  TOWN_FX.push(t => { if (mode === 'interior' || mode === 'fps' && Math.hypot(player.pos.x - 290, player.pos.z - 36) > 260) return; for (const f of FY.fx) f(t); });
+  { const w = (x, z) => new THREE.Vector3(x, GY, z), p = {name:'費曼仙山', note:'三座山峰、115 塊石碑，讀長屹老師的費曼講義導讀筆記', gate:w(FY.x - 9, FY.z + 5.5), ax:Math.PI/2, land:w(FY.x - 11, FY.z), see:w(FY.x + 30, FY.z)}; p.yaw = Math.atan2(p.land.x - p.see.x, p.land.z - p.see.z); p.go = () => { travel(p.land, false, p.yaw); player.pitch = -0.02; }; PLACES.push(p); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => FY.mk.forEach(f => f()));
+}
+// ----- 讀筆記、目錄 -----
+function fyRead(c){
+  const p = FY.P[c[0] - 1]; if (wsOn()) wsClose(); freeMouse(); if (WSC.play) wsPlayEnd(); WSC.play = 'book'; WS.play = true; const f = document.createElement('iframe'); f.id = 'wsgf'; f.title = c[2]; f.allow = 'fullscreen'; f.src = `/ckuphy/feynman/read.html?c=${c[0]}-${String(c[1]).padStart(2, '0')}`; $('wsg').append(f); $('wsg').classList.add('on'); $('wsgb').firstChild.textContent = '費曼仙山・' + p.s; $('wsgb').children[1].textContent = '長屹老師的導讀筆記'; f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
+}
+function fyList(v = FY.v || 1){
+  FY.v = v; const p = FY.P[v - 1], L = FYL.filter(c => c[0] === v); wsOpen('費曼物理學講義', `<p class="wsr">長屹老師依費曼講義寫的導讀筆記，已獲授權在這裡閱讀。每章末都註明不是原書譯本。★ 是適合先讀的章。</p><div class="wsq">${FY.P.map(q => `<button class="btn" data-v="${q.v}" aria-pressed="${q.v === v}">${q.n}　${q.t}</button>`).join('')}</div><input id="fyQ" type="search" placeholder="找章名，例如：波" aria-label="找章名" autocomplete="off"><div class="fyl" id="fyL"></div>`, 'rank');
+  const draw = () => { const k = $('fyQ').value.trim(), A = k ? FYL.filter(c => c[2].includes(k)) : L; $('fyL').innerHTML = A.length ? A.map(c => `<div><button class="btn" data-c="${FYL.indexOf(c)}"><b>${k ? FY.P[c[0] - 1].n + ' ' : ''}${c[1]}　${esc(c[2])}${c[3] ? ' ★' : ''}</b>${c[3] ? `<small>${esc(c[3])}</small>` : ''}</button><button class="btn go" data-g="${FYL.indexOf(c)}" aria-label="走到第${c[1]}章的石碑">到碑前</button></div>`).join('') : '<p class="wsr">找不到這個章名，換個詞試試。</p>'; $('fyL').querySelectorAll('[data-c]').forEach(e => e.onclick = () => fyRead(FYL[+e.dataset.c])); $('fyL').querySelectorAll('[data-g]').forEach(e => e.onclick = () => { const c = FYL[+e.dataset.g]; wsClose(); if (mode === 'interior') leaveInterior(true); travel(c.w.clone(), false, c.r); }); };
+  draw(); $('fyQ').oninput = draw; $('wsB').querySelectorAll('[data-v]').forEach(e => e.onclick = () => fyList(+e.dataset.v));
+}
+const FYT = {n:'費曼仙山', g:[], clerk:['', '', ''], boss:[DANCE.name, '男', ''], hi:'來得正好，音樂剛下。想聊哪一段？', q:[['費曼講義是什麼？', '費曼 1961 到 1963 年在加州理工教大一、大二物理，上課內容整理成三冊。我依它寫了導讀筆記，一章一塊碑，都在山上。'], ['高中生看得懂嗎？', '挑著看就好。先找有金框的石碑：能量守恆、月亮一直在往下掉、光走最省時間的路，這幾章高中生就能讀。'], ['街舞跟物理有關嗎？', '關係可大了。轉的時候手腳收進來，轉動慣量變小，角速度就變大；單手定格，重心要剛好落在手掌上面。'], ['想研究更難的物理怎麼辦？', '先把一個小問題問到底。你講得出「我哪裡不懂」，我們就能開始研究了。']], more:['📖 看三冊目錄', () => fyList()]};
+function fyTalk(){ const p = DANCE.p; if (p && p !== player.p){ p.faceT = 6; p.g.rotation.y = Math.atan2(player.pos.x - FY.stage.position.x, player.pos.z - FY.stage.position.z) - FY.stage.rotation.y; } wsTalk(null, FYT); const v = $('wsV'); if (!v) return; if (!towerBoss()) return v.remove(); v.textContent = '🔑 開通江老師的帳號（只有掌門看得到）'; v.onclick = () => fyAcct(); }
+function fyAcct(){                                          // 掌門自己輸入 Google 帳號；信箱只存進資料庫的名冊，網頁裡不寫
+  wsOpen('開通江老師的帳號', '<p class="wsr">填江老師登入用的 Google 帳號。開通後，對方在入口選「師生登入」，就會變成跳街舞的江老師，權限和研究院院長相同，不是掌門。</p><form id="fyA"><input id="fyQ" type="email" required autocomplete="off" placeholder="Gmail" aria-label="江老師的 Google 帳號"><button class="btn gold">開通</button></form><p class="wsr" id="fyM" role="status"></p>', 'talk');
+  $('fyA').onsubmit = async e => { e.preventDefault(); const m = $('fyQ').value.trim().toLowerCase(), t = s => { const o = $('fyM'); if (o) o.textContent = s; }; t('處理中……'); try { const r = AUTH.db.collection('members').doc(m), d = await r.get(); if (d.exists && d.data().no !== 210) return t(`這個帳號已經是編號 ${d.data().no} 的人物，沒有更動。`); await r.set({no:210}); t('開通了，江老師現在就可以登入。'); } catch (x) { t('沒有寫入，請確認網路後再按一次。' + rulesHint(x)); } };
+}
+{ const base = updateFPS; updateFPS = dt => { const p = player.p; base(dt); if (!p || !p.dancer) return; p.stillT = player.moving || player.flying || player.swim || player.boat || player.downT > 0 || combat.castT > 0 ? 0 : (p.stillT || 0) + dt; if (p.stillT > 4){ const y = p.g.position.y, r = p.g.rotation.y; p.danceY = 0; p.g.rotation.y = r; const tw = danceStep(p, clock.elapsedTime); p.g.position.y += y; p.g.rotation.y = player.yaw + Math.PI + tw; p.dz = true; } else if (p.dz){ p.dz = false; p.tagS.position.set(0, 2.8, 0); p.g.rotation.x = p.g.rotation.z = 0; resetPose(p); } }; }      // 江老師本人登入後，站著不動四秒就開始跳
 // ===== 順暢：靜止的方塊合併繪製、依裝置快慢自動調整畫質 =====
 // 世界有上萬個方塊，一個一個畫會拖垮電腦。站著不動的方塊依材質和位置合併成大塊；原本的方塊留著（移到相機看不到的圖層），
 // 之後只要有誰移動、換材質、隱藏或被拿掉，就把它從大塊裡抽出來改回自己畫，所以遊戲程式不用知道這件事。
@@ -10175,7 +10281,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'6183192e3f', at:0};
+const VER = {id:'54d26f1481', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
@@ -10222,14 +10328,14 @@ function tourAreas(){                                      // 內容從場景和
         ['諾貝爾獎殿堂', '六個獎項的精選得主，以及他們的發現怎麼改變生活。', goGate('諾貝爾獎殿堂')],
         ['探界科技園區', '半導體、光電、能源、醫學影像、科系與職業五個館，巨型器材都可以自己動手調；對面的參觀線看一顆晶片怎麼做出來。', goGate('探界科技園區')],
         ['滄海', '坐船、釣魚，靠近鯨魚、海豚就能認識牠們。', goGate('觀海碼頭')]]],
-        ['找人聊天', [['掌門', SECT + '的掌門，平常在宗門大殿附近走動。', goWho(p => p.master)], ['掃地僧', '身形高大，拿著掃把，在宗門大殿前掃地。', goWho(p => p.title === '掃地僧')], ['廠長', '在探界科技園區的廠長室看報表、指揮產線。', goWho(p => p.fabBoss)], ['研究院院長', '躺在物理研究院門口的露天院長室。', goWho(p => p.dean)]].filter(r => r[2])]]},
+        ['找人聊天', [['掌門', SECT + '的掌門，平常在宗門大殿附近走動。', goWho(p => p.master)], ['掃地僧', '身形高大，拿著掃把，在宗門大殿前掃地。', goWho(p => p.title === '掃地僧')], ['廠長', '在探界科技園區的廠長室看報表、指揮產線。', goWho(p => p.fabBoss)], ['研究院院長', '躺在物理研究院門口的露天院長室。', goWho(p => p.dean)], [window.PACK ? '江老師' : '街舞老師', '在費曼仙山的舞台上跳街舞，喜歡帶人研究高階物理。', goWho(p => p.dancer)]].filter(r => r[2])]]},
     {id:'inst', n:'物理研究院', lv:'進階・想挑戰的人', c:'#4f4a9c', d:'學長做的教學網站：動手模擬、競賽題目、虛擬實驗和大學數學。', first:['從院區大門開始', goGate('物理研究院')],
       how:'走到大樓門口，' + useKey() + '就會打開那一棟的內容。模擬大樓從國中程度就能玩，其他幾棟比較深，高中課程熟了再來。',
       secs:[['每棟樓教什麼', [['模擬大樓', '一百多間可以動手操作的模擬，1 樓國中、2 樓基礎物理、3 到 7 樓選修物理、頂樓競賽。第一次來先逛這棟。'],
           ['競賽大樓 A 棟', '物理奧林匹亞初選：12 層物理主題加頂樓的數學方法，每間教室放一個概念的題目。'], ['競賽大樓 B 棟', '學科能力競賽的理論題，約 500 題，一層一個主題。'],
           ['實驗大樓', '學科能力競賽實驗題的虛擬實驗室，還有誤差、作圖和實驗報告的講義。'], ['數學大樓', '大學的數學物理方法：複變函數、數理方程、特殊函數，共 14 層。'],
           ['二階資料庫', '申請入學第二階段物理筆試：18 章普通物理銜接講義和歷屆試題。'], ['物理藏經閣', '國際物理奧林匹亞國家代表隊的選訓教材，目前可以看第一冊的力學和熱學。'],
-          ['休閒中心', '六款物理小遊戲：科學家格鬥、炸彈超人、卡牌對決、塔防等。']].map(([n, d]) => [n, d, goInst(n)])]]}
+          ['休閒中心', '六款物理小遊戲：科學家格鬥、炸彈超人、卡牌對決、塔防等。']].map(([n, d]) => [n, d, goInst(n)])], ['費曼仙山', [['費曼仙山', '三座山峰、115 塊石碑，一塊就是一章費曼物理學講義，讀的是長屹老師寫的導讀筆記。先找有金框的碑。', goGate('費曼仙山')]]]]}
   ];
 }
 function tourBeen(id){ if (TOUR.been.has(id)) return; TOUR.been.add(id); try { localStorage.setItem('gewu-been', [...TOUR.been].join(',')); } catch (e) {} }
