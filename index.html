@@ -4068,7 +4068,7 @@ function buildUni(){
   }
   uniSign(cg, 3.5, 28.5, 'atom');
   // 外圍一圈松樹當邊界（東北角留給從廣場過來的步道）
-  for (const [x0, z0, x1, z1] of [[-388, 103, -326, 103], [-314, 103, -174.5, 103], [-388, 232, -320, 232], [-388, 103, -388, 232], [-174.5, 118, -174.5, 218]]){
+  for (const [x0, z0, x1, z1] of [[-388, 103, -326, 103], [-314, 103, -174.5, 103], [-388, 233, -174.5, 233], [-388, 109, -388, 227], [-174.5, 118, -174.5, 227]]){
     const n = Math.round(Math.hypot(x1 - x0, z1 - z0)/6);
     for (let i = 0; i <= n; i++){ const x = x0 + (x1 - x0)*i/n, z = z0 + (z1 - z0)*i/n; if (landR(x, z) > GROUND_R - 6) continue; pine(LAND.g, x + rand(-0.5, 0.5), z + rand(-0.5, 0.5), rand(0.8, 1.1)); }
   }
@@ -10611,7 +10611,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'b6f277c106', at:0};
+const VER = {id:'2c46ad163b', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
