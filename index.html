@@ -433,6 +433,18 @@ body:has(#fab.rig.on) #tzoomIn,body:has(#fab.rig.on) #tzoomOut,body:has(#fab.rig
 #gate .gask{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:rgba(20,12,30,.72);border:1px dashed #e2b552;color:#ffe9b8;font-size:14px;line-height:1.7}
 
 #gate .gask a{color:#ffd76a;font-weight:700;text-decoration:underline;word-break:break-all}
+/* 西大街：店裡的面板、行囊、榜單 */
+#west{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:29;display:none;flex-direction:column;box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;color:var(--text)}
+#west.on{display:flex}
+#west header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+#west h3{margin:0;flex:1;font-size:20px;color:var(--gold);font-family:"DFKai-SB","BiauKai","標楷體","KaiTi",serif}
+#west #wsC{font-size:14px;color:#ffe3a0;white-space:nowrap}#wsB{padding:14px;overflow:auto;font-size:16px;line-height:1.7}
+#wsB .btn{min-height:42px;margin:4px 6px 4px 0;font-size:15px}#wsB p{margin:0 0 10px}#wsB .wsp{color:#ffe3a0}#wsB .wse{color:#ffb4a0;min-height:1.7em;margin:6px 0 0}#wsB a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;padding:9px 14px}
+#wsB .wsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+#wsB .wsi{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.22)}#wsB .wsi.on{border-color:#e2b552}#wsB .wsi b{font-size:16px}#wsB .wsi small{flex:1;color:var(--muted);font-size:14px;line-height:1.5}
+#wsB .wsl{height:min(210px,30vh);overflow:auto;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.28);margin-bottom:10px}#wsB .wsl p{margin:0 0 8px}#wsB .wsl b{color:#ffe3a0;margin-right:8px}#wsB .wsl .me b{color:#9fe0ff}
+#wsB .wsq .btn{text-align:left}#wsF{display:flex;gap:8px;margin:8px 0}#wsF input{flex:1;min-width:0;padding:9px 12px;font-size:16px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--text)}#wsF .btn{margin:0}
+#bagBtn{position:fixed;right:12px;top:56px;padding:8px 12px;font-size:13px;color:var(--text);cursor:pointer;display:none;z-index:16}body.fps #bagBtn{display:block;top:234px}body.fps:not(.touch) #ckHome{top:280px}body.touch.fps:not(.tmenu) #bagBtn{display:none}body:has(#tower.on) #bagBtn,body:has(#gate.on) #bagBtn{display:none}
 /* ===== 手機操作（body.touch）：左下移動、右下互動，其餘收起來，中間和上方留給畫面；電腦版不受影響 ===== */
 body.touch.fps #fpsTarget,body.touch.fps #tpause,body.touch.fps:not(.tinfo) #fpsInfo{display:none!important}
 body.touch.fps #fpsInfo{left:12px;top:12px;transform:none;max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#ffe3a0}
@@ -4556,7 +4568,7 @@ document.addEventListener('pointerlockchange', () => {
   const locked = document.pointerLockElement === canvas;
   if (touchMode) return;
   $('pause').classList.toggle('on', !locked && mode !== 'overview' && !$('viewer').classList.contains('on') && !$('dialog').classList.contains('on') && !$('learn').classList.contains('on') && !$('tower').classList.contains('on') && !$('altar').classList.contains('on')
-    && !['rule', 'svc', 'photo', 'notice', 'fab', 'web', 'gate', 'atlas', 'ckv', 'tour'].some(id => $(id) && $(id).classList.contains('on')));   // 門規、書僮侍女、合影面板開著時不要蓋上暫停畫面
+    && !['rule', 'svc', 'photo', 'notice', 'fab', 'web', 'gate', 'atlas', 'ckv', 'tour', 'west'].some(id => $(id) && $(id).classList.contains('on')));   // 門規、書僮侍女、合影面板開著時不要蓋上暫停畫面
 });
 document.addEventListener('mousemove', e => {
   if (ctl.free && mode !== 'overview' && e.buttons && ctl.down && e.target === canvas){ ctl.down.moved += Math.abs(e.movementX) + Math.abs(e.movementY); }
@@ -4657,6 +4669,7 @@ function interact(){
     else if (it.kind === 'up') enterInterior(player.b, player.rel.split('/').slice(0, -1).join('/'));
     else if (it.kind === 'dir' && banned(joinRel(player.rel, it.name))) toast('⛔ 此乃禁地，不得擅入');
     else if (it.kind === 'dir') enterInterior(player.b, joinRel(player.rel, it.name));
+    else if (it.kind === 'west') it.act();
     else if (it.kind === 'ck') openCk(it.id);
     else if (it.kind === 'lesson') openLesson(it.k, it.id, it.at);
     else if (it.kind === 'tower') goTower(it.u);
@@ -4670,7 +4683,7 @@ function updateFPS(dt){
   const p = player.p;
   const run = keys.ShiftLeft || keys.ShiftRight || (touch.joy && !player.flying && Math.hypot(touch.joy.x, touch.joy.y) > 0.85);
   const wdt = player.raw || dt; player.raw = 0;      // 走路用真正經過的時間
-  const want = player.boat ? (run ? 15 : 10) : player.flying ? 28 : player.swim ? 5 : mode !== 'fps' ? (run ? 14 : 7) : run ? 18 : 9;
+  const want = player.boat ? (run ? 15 : 10) : player.flying ? 28 : player.swim ? 5 : mode !== 'fps' ? (run ? 14 : 7) : wsRiding() ? (run ? 24 : 16) : run ? 18 : 9;
   const push = touch.joy && !run && !player.flying ? Math.max(0.4, Math.min(1, Math.hypot(touch.joy.x, touch.joy.y) / 0.7)) : 1;      // 搖桿輕推就慢慢走
   player.spd = player.moving ? Math.min(want, Math.max(player.spd || 0, 6) + wdt*40) : 6;                                          // 起步稍微加速，不會一按就衝出去
   const sp = (player.boat || player.flying ? want : Math.min(want, player.spd)) * push;
@@ -4750,7 +4763,7 @@ function updateFPS(dt){
   document.body.classList.toggle('interior', mode === 'interior');
   // 第三人稱鏡頭：在人物後上方
   const head = tmpV.set(player.pos.x, player.pos.y + 1.6*(p.size || 1), player.pos.z), cp = Math.cos(player.pitch);
-  const cd = mode === 'interior' ? Math.min(camDist, player.b.unit ? 6 : 4.5) : camDist;
+  const cd = mode === 'interior' ? Math.min(camDist, player.b.unit || player.b.shop ? 6 : 4.5) : camDist;
   camera.position.set(head.x + Math.sin(player.yaw)*cp*cd, head.y - Math.sin(player.pitch)*cd, head.z + Math.cos(player.yaw)*cp*cd);
   if (mode === 'fps'){ const h = mtTop(camera.position.x, camera.position.z) + 0.7; if (h > camera.position.y) camera.position.y = h; if (camera.position.y < GY + 0.35 && player.pos.y > GY - 0.5 && !inLake(camera.position.x, camera.position.z)) camera.position.y = GY + 0.35; }     // 鏡頭不要插進山壁、地面
   if (mode === 'fps' && !player.flying && !player.boat && !player.swim && player.pitch > 0 && player.pos.y > GY + 2){ const f = groundAt(camera.position.x, camera.position.z, player.pos.y + 1); if (f !== null && f < head.y - 0.6 && camera.position.y < f + 0.35) camera.position.lerpVectors(head, camera.position, Math.max(0.2, (head.y - f - 0.35)/(head.y - camera.position.y))); }     // 在浮空島、高處抬頭看：鏡頭靠近一點，不要鑽到地板底下
@@ -4790,9 +4803,9 @@ function updateFPS(dt){
     inHover = hit && hit.distance < 4.5 ? hit.object.userData.item : hallNear();
     inPicks.forEach(pk => pk.userData.label.material.color.set(pk.userData.item === inHover ? '#ffffff' : '#c8bfae'));
     if (inHover){
-      const t = inHover.kind === 'lift' ? '搭電梯到其他樓層' : inHover.kind === 'tower' ? '去挑戰「' + inHover.name + '」' : inHover.kind === 'room' ? (inHover.r ? '走進「' + inHover.name + '」' : '回大廳') : inHover.who ? '請' + inHover.who + '教「' + inHover.name + '」' : /^(ck|lesson)$/.test(inHover.kind) ? '看「' + inHover.name + '」' : inHover.kind === 'exit' ? '離開樓閣' : inHover.kind === 'up' ? '回到上一層' : inHover.kind === 'dir' ? `進入書架「${inHover.name}」` : inHover.kind === 'skill' ? `觀看「${inHover.name}」的虛影演示` : `翻閱「${inHover.name}」`;
+      const t = inHover.kind === 'west' ? inHover.hint : inHover.kind === 'exit' && player.b.shop ? '回到街上' : inHover.kind === 'lift' ? '搭電梯到其他樓層' : inHover.kind === 'tower' ? '去挑戰「' + inHover.name + '」' : inHover.kind === 'room' ? (inHover.r ? '走進「' + inHover.name + '」' : '回大廳') : inHover.who ? '請' + inHover.who + '教「' + inHover.name + '」' : /^(ck|lesson)$/.test(inHover.kind) ? '看「' + inHover.name + '」' : inHover.kind === 'exit' ? '離開樓閣' : inHover.kind === 'up' ? '回到上一層' : inHover.kind === 'dir' ? `進入書架「${inHover.name}」` : inHover.kind === 'skill' ? `觀看「${inHover.name}」的虛影演示` : `翻閱「${inHover.name}」`;
       tgt.innerHTML = `${kE} 或點擊：${esc(t)}`; tgt.style.display = 'block';
-    } else if (player.pos.z > inL/2 - 3.5){ tgt.innerHTML = kE + (player.b.unit && player.room ? ' 回大廳' : ' 離開樓閣'); tgt.style.display = 'block'; }
+    } else if (player.pos.z > inL/2 - 3.5){ tgt.innerHTML = kE + (player.b.unit && player.room ? ' 回大廳' : player.b.shop ? ' 回到街上' : ' 離開樓閣'); tgt.style.display = 'block'; }
     else tgt.style.display = 'none';
   }
 }
@@ -7668,7 +7681,7 @@ function roomShell(b, L, carpet, back){                    // 地板、牆、梁
   const ex = new THREE.Group(); ex.position.set(0, 0, L/2 - 0.4); inRoot.add(ex);
   for (const sx of [-1, 1]) cube(0.4, 4, 0.4, M.gold, sx*2.5, 2, 0, ex, false); cube(5.4, 0.4, 0.4, M.gold, 0, 4.1, 0, ex, false);
   const gl = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.9), new THREE.MeshBasicMaterial({color:'#fff2c8'})); gl.position.set(0, 1.95, 0.1); gl.rotation.y = Math.PI; ex.add(gl);
-  const el = wallSign([[back ? '回大廳' : '離開樓閣', 56, '#f2cf73', 60]], 512, 120, 3.4, 0.8, 4.8, 0.05, ex); el.rotation.y = Math.PI;
+  const el = wallSign([[back ? '回大廳' : b.shop ? '回到街上' : '離開樓閣', 56, '#f2cf73', 60]], 512, 120, 3.4, 0.8, 4.8, 0.05, ex); el.rotation.y = Math.PI;
   hallPick(ex, 5, 4.4, 1.5, -0.5, back ? {kind:'room', r:'', name:'大廳'} : {kind:'exit'}, el);
 }
 function hallDoor(b, k, x, z, w){                          // 大廳的一扇門：上面掛房名，門裡透出那間房的光
@@ -7773,7 +7786,7 @@ function hallLift(b, x, z){                              // 大廳左邊的電�
 function hallGo(r){ if (r && ROOMS[r] && hallDoors.some(d => d.k === r && d.shut)) return toast(player.b.math ? `「${player.b.name}」的${ROOMS[r].n}建置中，寫好後會自己開門` : `「${player.b.name}」的${ROOMS[r].n}還在準備中，先到多媒體區看動畫與影片`); enterHall(player.b, r); }
 const hallBack = () => player.b.unit && player.room ? hallGo('') : leaveInterior();
 function hallNear(){                                       // 沒有正對著東西時，挑身邊最近的一個（手機比較好按）
-  if (!player.b || !player.b.unit) return null; let best = null, bd = 3.4; const v = new THREE.Vector3();
+  if (!player.b || !(player.b.unit || player.b.shop)) return null; let best = null, bd = 3.4; const v = new THREE.Vector3();
   for (const k of inPicks){ k.getWorldPosition(v); const d = Math.hypot(v.x - player.pos.x, v.z - player.pos.z) - (Math.abs(v.x) > 7 ? 1 : 0); if (d < bd && k.userData.item.kind !== 'exit'){ bd = d; best = k.userData.item; } }
   return best;
 }
@@ -8176,6 +8189,7 @@ if (MEMBER){                                             // 門人：不經過�
 } else if (GW.err) $('gnote').textContent = GW.err;
 $('asMaster').onclick = () => meP ? enterFPS(meP) : openGate();
 // ===== 五個小鎮的鎮門、中庭和街燈（位置見 build.py 的 TS，回字形排法見 layout.js）；市區的店面、諾貝爾廣場、林蔭大道 =====
+const WSTREET = [];                                         // 可以走進去的店面（店裡的東西在 west.js）
 const SCI_IN = k => CITY.sci.filter(s => (s.town || 'c') === k && !s.trip).map(s => s.label);
 {
   const L = LAND.g, stone = mat('#8b939b', stoneTex), wood = M.darkWood, basic = c => new THREE.MeshBasicMaterial({color:c}), shiny = (c, e) => new THREE.MeshPhongMaterial({color:c, emissive:e || '#000000', shininess:90}), put = (o, x, y, z, p) => { o.position.set(x, y, z); p.add(o); return o; };
@@ -8256,9 +8270,9 @@ const bm = {j:mat('#7a5634', plankTex), m:mat('#3f6fb8'), g:mat('#dfe5ea'), v:ma
   }
   // ----- 市區：格物廣場兩旁的店面 -----
   const shop = (x, z, w, h, c, name, sub, aw) => { const g = grp(x, z, z < PLZ.z ? 0 : Math.PI); cube(w, h, 9, mat(c, noiseTex), 0, h/2, 0, g); solidBox(g, 0, 0, w, 9, h); cube(w + 0.8, 0.4, 9.8, mat(darken(c, 0.4)), 0, h + 0.2, 0, g, false); cube(2, 2.6, 0.12, M.door, -w*0.28, 1.3, 4.55, g, false); cube(w*0.42, 1.9, 0.12, mat('#bfe3f5', null, {emissive:FEST ? '#a06a28' : '#1a3a55'}), w*0.18, 1.6, 4.55, g, false);
-    for (let i = 0; i < 6; i++) cube(w/6 - 0.04, 0.16, 1.7, i%2 ? M.stoneLight : mat(aw), -w/2 + w/12 + i*w/6, 3, 5.3, g, false).rotation.x = 0.22; for (const u of [-1, 1]) if (h > 6) cube(1.6, 1.4, 0.1, mat('#bfe3f5', null, {emissive:FEST ? '#a06a28' : '#1a3a55'}), u*w*0.25, h - 1.5, 4.55, g, false); plaque(g, 0, 4.1, 4.65, name, sub); };
-  [['格物書局', '科普・小說・文具', '#8a5a3a', '#2f6b4f'], ['慢慢茶館', '喝杯茶再出發', '#5f7a4a', '#c9a24a'], ['古早味麵攤', '乾麵・貢丸湯', '#b5503c', '#e0503c'], ['冰果室', '紅豆牛奶冰', '#3f8a9a', '#5cc7ff'], ['單車行', '修車・打氣', '#4a5a7a', '#f2b632']].forEach(([n, s, c, a], i) => shop(-64 - i*16.5, PLZ.z - 14.4, 13, i%2 ? 5.4 : 7.6, c, n, s, a));
-  [['照相館', '留下今天的樣子', '#7a4a6a', '#e88aa8'], ['樂器行', '二胡・古箏・吉他', '#6a4a3a', '#c9762a'], ['花店', '當季鮮花', '#4f8a5e', '#f29ab0'], ['麵包坊', '每天早上出爐', '#c98a3a', '#fff0cf'], ['玩具店', '陀螺・積木・磁鐵', '#3f6fa8', '#ff7a5a']].forEach(([n, s, c, a], i) => shop(-64 - i*16.5, PLZ.z + 14.4, 13, i%2 ? 7.6 : 5.4, c, n, s, a));
+    for (let i = 0; i < 6; i++) cube(w/6 - 0.04, 0.16, 1.7, i%2 ? M.stoneLight : mat(aw), -w/2 + w/12 + i*w/6, 3, 5.3, g, false).rotation.x = 0.22; for (const u of [-1, 1]) if (h > 6) cube(1.6, 1.4, 0.1, mat('#bfe3f5', null, {emissive:FEST ? '#a06a28' : '#1a3a55'}), u*w*0.25, h - 1.5, 4.55, g, false); plaque(g, 0, 4.1, 4.65, name, sub); WSTREET.push({g, n:name, w, h, c}); };
+  [['琅嬛書肆', '書局・科普・古籍', '#8a5a3a', '#2f6b4f'], ['松風茶舍', '茶館・學古代茶藝', '#5f7a4a', '#c9a24a'], ['古早味麵攤', '乾麵・貢丸湯', '#b5503c', '#e0503c'], ['冰果室', '紅豆牛奶冰', '#3f8a9a', '#5cc7ff'], ['單車行', '修車・打氣', '#4a5a7a', '#f2b632']].forEach(([n, s, c, a], i) => shop(-64 - i*16.5, PLZ.z - 14.4, 13, i%2 ? 5.4 : 7.6, c, n, s, a));
+  [['留影軒', '照相館・換濾鏡', '#7a4a6a', '#e88aa8'], ['樂器行', '二胡・古箏・吉他', '#6a4a3a', '#c9762a'], ['花店', '當季鮮花', '#4f8a5e', '#f29ab0'], ['麵包坊', '每天早上出爐', '#c98a3a', '#fff0cf'], ['玩具店', '陀螺・積木・磁鐵', '#3f6fa8', '#ff7a5a']].forEach(([n, s, c, a], i) => shop(-64 - i*16.5, PLZ.z + 14.4, 13, i%2 ? 7.6 : 5.4, c, n, s, a));
   [['文具行', '筆記本・圓規・量角器', '#3f6a8a', '#ffd45a'], ['天文用品', '望遠鏡・星座盤', '#2f3f6a', '#8fb8f0'], ['豆花店', '傳統豆花', '#a8763a', '#ffffff'], ['郵局', '寄一張明信片', '#2f6b4f', '#5dbb7a']].forEach(([n, s, c, a], i) => shop(68 + i*17.5, PLZ.z - 15, 13, i%2 ? 5.4 : 7.6, c, n, s, a));
   // ----- 廣場往南的林蔭大道，和諾貝爾廣場 -----
   for (let z = 232, i = 0; z < 342; z += 12, i++) for (const s of [-1, 1]) if (Math.abs(z - 318) > 8){ (i%2 ? cherry : pine)(L, s*14, z, 1); if (i%3 === 1) bench(L, s*10.6, z + 6, -s*Math.PI/2); }
@@ -9288,6 +9302,257 @@ function trTick(){ if (!towerOn() || TR.run || document.hidden) return; watchDay
 setInterval(trTick, 6e4); document.addEventListener('visibilitychange', trTick);
 // 訪客：每分鐘看一次有沒有新的過塔消息
 setInterval(() => { if (!document.hidden && (!AUTH || AUTH.no == null) && PASS.ok) loadPass(); }, 6e4);
+// ===== 西大街：每間店都能進去，有老闆、店員和貨物；買到的東西會帶在人物身上 =====
+// 靈石和行囊只存在這個瀏覽器；店面外殼在 towns.js（WSTREET），雅集三館的外殼在 west-hall.js
+const WS = {geo:[], shops:{}, who:null, anc:{}, bag:null, near:null, tk:0, fx:[]};
+const WSG = {};                                                              // 貨物：id → {n 名稱, p 價錢, s 拿在哪裡, d 說明, u 用途, b 模型}
+{
+  const C = (w, h, d, c, x, y, z, g) => cube(w, h, d, typeof c === 'string' ? mat(c) : c, x, y, z, g, false);
+  const cyl = (a, b, h, c, x, y, z, g, n = 14) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, n), typeof c === 'string' ? mat(c) : c); m.position.set(x, y, z); g.add(m); return m; };
+  const ball = (r, c, x, y, z, g) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), typeof c === 'string' ? mat(c) : c); m.position.set(x, y, z); g.add(m); return m; };
+  const ring = (r, w, c, x, y, z, g) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, w, 8, 26), typeof c === 'string' ? mat(c) : c); m.position.set(x, y, z); g.add(m); return m; };
+  const book = (c, c2) => g => { C(0.62, 0.82, 0.16, '#f6efdc', 0.02, 0.1, 0, g); C(0.66, 0.88, 0.04, c, 0, 0.1, 0.1, g); C(0.66, 0.88, 0.04, c, 0, 0.1, -0.1, g); C(0.05, 0.88, 0.24, c, -0.33, 0.1, 0, g); C(0.18, 0.56, 0.02, c2 || '#f6e7b8', -0.14, 0.14, 0.13, g); };
+  const bowl = (soup, f) => g => { cyl(0.36, 0.2, 0.3, '#f4f0e6', 0, 0, 0, g); cyl(0.37, 0.36, 0.05, '#3f6fb8', 0, 0.13, 0, g); cyl(0.32, 0.32, 0.02, soup, 0, 0.165, 0, g); if (f) f(g); };
+  const glass = (c, top) => g => { cyl(0.22, 0.17, 0.52, new THREE.MeshPhongMaterial({color:c, transparent:true, opacity:0.9, shininess:80}), 0, 0.05, 0, g); ball(0.19, top, 0, 0.33, 0, g); const s = cyl(0.025, 0.025, 0.5, '#e0503c', 0.08, 0.5, 0, g, 8); s.rotation.z = -0.2; };
+  const stick = (len, c, g, y = 0) => cyl(0.04, 0.045, len, c, 0, y, 0, g, 8);
+  const flower = (c, x, y, z, r, g) => { for (let i = 0; i < 5; i++) ball(r*0.62, c, x + Math.cos(i*1.257)*r*0.7, y, z + Math.sin(i*1.257)*r*0.7, g); ball(r*0.5, '#ffe08a', x, y + r*0.3, z, g); };
+  const bunch = (cs, wrap) => g => { const w = cyl(0.34, 0.1, 0.6, wrap, 0, -0.05, 0, g, 10); w.castShadow = false; cs.forEach((c, i) => { const a = i*2.4, r = i ? 0.2 : 0; flower(c, Math.cos(a)*r, 0.36 + (i%2)*0.1, Math.sin(a)*r, 0.14, g); }); };
+  const add = (id, n, p, s, d, u, b) => { WSG[id] = {id, n, p, s, d, u, b}; };
+  // 書局
+  add('bk1', '《自然哲學的數學原理》導讀', 30, 'hand', '牛頓 1687 年出版的名著，運動定律和萬有引力都寫在裡面。', {t:'read', h:'牛頓在書裡先定義質量、動量和力，再寫出三條運動定律，最後用同一條萬有引力定律，同時解釋蘋果落地、月球繞地球和潮汐。他用的是幾何證明，不是現在課本的微積分寫法，所以原文很難讀。', l:['看「高中物理教材」', 'https://ckboy7788.github.io/ckphy/']}, book('#8a2b22'));
+  add('bk2', '《夢溪筆談》', 20, 'hand', '北宋沈括的筆記，記了磁針、小孔成像和各種觀察。', {t:'read', h:'沈括記下用磁石磨針、讓針指南的做法，還發現針尖「常微偏東」，不是正指南方。這就是現在說的磁偏角：地磁的兩極和地理的兩極沒有重合。'}, book('#2f6b4f'));
+  add('bk3', '《天工開物》', 20, 'hand', '明末宋應星寫的工藝百科，從種田、織布到冶鐵都有圖。', {t:'read', h:'宋應星在 1637 年刊行這本書，把農業和手工業的做法一項一項畫出來。看圖時可以找找看：哪裡用了槓桿、滑輪和水力？'}, book('#b9772a'));
+  add('bk4', '《九章算術》', 18, 'hand', '漢代成書的數學書，共 246 題，包括解聯立方程式。', {t:'read', h:'書裡的「方程」章，用算籌排成一格一格來消去未知數，做法和現在的高斯消去法很像；「盈不足」則是用兩次假設求答案。', l:['看「高中數學教材」', 'https://ckboy7788.github.io/ckmath/']}, book('#3f6fa8'));
+  add('bk5', '《相對論入門》', 30, 'hand', '為什麼光速不變，時間和長度就得改變？', {t:'read', h:'愛因斯坦在 1905 年提出狹義相對論，只用兩個前提：所有等速運動的人看到的物理定律都一樣，而且大家量到的真空光速都相同。從這兩句話就能推出時鐘變慢、長度變短。'}, book('#3a2f6a', '#ffd45a'));
+  add('bk6', '空白手札', 8, 'hand', '拿來記自己的觀察和想法。', {t:'read', h:'沒有人一開始就懂。把「我以為會怎樣」和「結果怎樣」寫在同一頁，兩邊不一樣的地方，就是最值得想的地方。'}, book('#6b4a2e', '#e8dcc0'));
+  // 茶館
+  add('te1', '建盞（黑釉茶盞）', 26, 'hand', '宋人點茶愛用黑色的盞，襯出白色的茶沫。', {t:'read', h:'宋徽宗《大觀茶論》說盞色以青黑為貴。釉色深，白色茶沫看得最清楚；胎厚，熱散得慢，茶沫也撐得久。'}, g => { cyl(0.36, 0.13, 0.28, '#1d1a22', 0, 0, 0, g); cyl(0.31, 0.3, 0.02, '#eef3e6', 0, 0.135, 0, g); });
+  add('te2', '竹茶筅', 16, 'hand', '用竹子剖成細絲，點茶時用來打出茶沫。', {t:'read', h:'茶筅快速來回，把空氣打進茶湯。泡泡越細，茶沫越白、撐得越久。'}, g => { cyl(0.07, 0.07, 0.34, '#d9b878', 0, -0.1, 0, g); for (let i = 0; i < 14; i++){ const a = i/14*6.283, m = cyl(0.012, 0.012, 0.36, '#ecd39a', Math.cos(a)*0.1, 0.24, Math.sin(a)*0.1, g, 5); m.rotation.set(Math.sin(a)*0.25, 0, -Math.cos(a)*0.25); } });
+  add('te3', '綠豆糕', 10, 'hand', '一口一個，配茶剛好。', {t:'eat', m:'綠豆糕入口就化開，配茶不膩。'}, g => { cyl(0.38, 0.34, 0.05, '#f4f0e6', 0, -0.05, 0, g, 20); for (const [x, z] of [[-0.14, 0], [0.14, 0.1], [0.05, -0.17]]) C(0.2, 0.14, 0.2, '#c9d27a', x, 0.05, z, g); });
+  add('te4', '桂花糕', 10, 'hand', '透明的糕裡看得到桂花。', {t:'eat', m:'桂花的香味慢慢散出來。'}, g => { cyl(0.38, 0.34, 0.05, '#f4f0e6', 0, -0.05, 0, g, 20); for (const [x, z] of [[-0.14, 0.05], [0.14, -0.05]]){ C(0.24, 0.18, 0.24, '#f6e3a8', x, 0.07, z, g); C(0.06, 0.03, 0.06, '#e8932a', x, 0.17, z, g); } });
+  // 麵攤
+  add('nd1', '陽春麵', 12, 'hand', '清湯、細麵、蔥花，最簡單也最考功夫。', {t:'eat', m:'熱湯下肚，整個人都暖起來了。'}, bowl('#d9a85a', g => { for (let i = 0; i < 5; i++) C(0.5, 0.03, 0.05, '#f6e7b8', 0, 0.19, -0.16 + i*0.08, g); for (let i = 0; i < 5; i++) C(0.05, 0.02, 0.05, '#4f9a4a', Math.cos(i*2)*0.15, 0.22, Math.sin(i*2)*0.15, g); }));
+  add('nd2', '貢丸湯', 12, 'hand', '貢丸會浮起來，就是熟了。', {t:'eat', m:'貢丸又彈又燙，小心別噴到衣服。'}, bowl('#e8d9a8', g => { for (const [x, z] of [[-0.12, 0], [0.12, 0.08], [0.02, -0.15]]) ball(0.1, '#b98a6a', x, 0.19, z, g); }));
+  add('nd3', '滷味拼盤', 18, 'hand', '豆干、海帶、滷蛋。', {t:'eat', m:'滷得很入味，越嚼越香。'}, g => { cyl(0.42, 0.36, 0.06, '#f4f0e6', 0, 0, 0, g, 20); C(0.2, 0.1, 0.2, '#6b4226', -0.16, 0.08, 0.06, g); C(0.24, 0.07, 0.14, '#2f3f2a', 0.1, 0.07, 0.17, g); ball(0.12, '#a8703a', 0.12, 0.12, -0.1, g); });
+  // 冰果室
+  add('ic1', '紅豆牛奶冰', 15, 'hand', '刨冰淋上紅豆和煉乳。', {t:'eat', m:'冰得頭有點痛，可是停不下來。'}, bowl('#ffffff', g => { const m = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.42, 12), mat('#f6fbff')); m.position.y = 0.36; g.add(m); for (let i = 0; i < 9; i++) ball(0.045, '#7a1f2a', Math.cos(i*1.4)*(0.1 + i*0.02), 0.5 - i*0.03, Math.sin(i*1.4)*(0.1 + i*0.02), g); }));
+  add('ic2', '芒果冰', 18, 'hand', '滿滿的芒果丁。', {t:'eat', m:'芒果又香又甜，夏天都來了。'}, bowl('#ffffff', g => { const m = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.4, 12), mat('#f6fbff')); m.position.y = 0.35; g.add(m); for (let i = 0; i < 10; i++) C(0.1, 0.1, 0.1, '#ffb52e', Math.cos(i*1.9)*(0.06 + i*0.02), 0.52 - i*0.03, Math.sin(i*1.9)*(0.06 + i*0.02), g); }));
+  add('ic3', '木瓜牛奶', 12, 'hand', '現打的，上面有一層細泡。', {t:'eat', m:'咕嚕咕嚕，一下子就喝完了。'}, glass('#f2a65a', '#ffe3c0'));
+  // 單車行
+  add('bi1', '淑女車', 60, 'ride', '騎上去，路上跑得比較快。', {t:'ride'}, null);
+  add('bi2', '安全帽', 15, 'head', '騎車一定要戴。', {t:'read', h:'安全帽裡的泡棉被壓扁時，會把停下來的時間拉長。動量變化一樣大，時間越長，頭受到的平均力就越小。'}, g => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.44, 16, 9, 0, 6.3, 0, 1.6), mat('#e0503c')); m.position.y = 0.42; g.add(m); C(0.08, 0.04, 0.7, '#ffffff', 0, 0.85, 0, g); C(0.6, 0.05, 0.2, '#a02f22', 0, 0.44, 0.42, g); });
+  add('bi3', '打氣筒', 14, 'hand', '打一打，筒身會變熱。', {t:'read', h:'快速壓縮時，空氣來不及把熱傳出去，你做的功變成氣體的內能，所以溫度升高，筒身摸起來熱熱的。'}, g => { cyl(0.09, 0.09, 0.8, '#3f6fa8', 0, 0.05, 0, g); cyl(0.03, 0.03, 0.4, M.silver, 0, 0.6, 0, g); C(0.5, 0.08, 0.1, '#22252b', 0, 0.82, 0, g); C(0.44, 0.05, 0.16, '#22252b', 0, -0.37, 0, g); });
+  // 樂器行
+  const tune = (w, a) => ({t:'play', w, a});
+  add('mu1', '竹笛', 20, 'hand', '一開一合，改變管子裡空氣振動的長度。', tune('flute', [7, 9, 12, 14, 12, 9, 7, 4, 7]), g => { const m = cyl(0.05, 0.05, 1.3, '#c9a24a', 0, 0.1, 0, g); m.rotation.z = Math.PI/2; for (let i = 0; i < 6; i++) C(0.04, 0.02, 0.04, '#2b1a12', -0.1 + i*0.1, 0.15, 0, g); C(0.06, 0.12, 0.12, '#a02f22', -0.6, 0.1, 0, g); });
+  add('mu2', '二胡', 36, 'hand', '兩根弦，弓夾在中間拉。', tune('bow', [0, 4, 7, 9, 7, 4, 2, 0]), g => { cyl(0.16, 0.16, 0.3, '#5a2f1c', 0, -0.3, 0, g, 6).rotation.x = Math.PI/2; cyl(0.035, 0.035, 1.5, '#3a1f12', 0, 0.5, 0, g); for (const y of [0.95, 1.1]) C(0.3, 0.05, 0.05, '#3a1f12', 0.1, y, 0, g); for (const x of [-0.03, 0.03]) C(0.01, 1.3, 0.01, '#e8e2d2', x, 0.4, 0.08, g); });
+  add('mu3', '木吉他', 36, 'back', '背著走，想彈就彈。', tune('pluck', [0, 4, 7, 12, 9, 7, 4, 0]), g => { ball(0.42, '#c9852f', 0, -0.25, 0, g).scale.set(1, 1, 0.3); ball(0.32, '#c9852f', 0, 0.2, 0, g).scale.set(1, 1, 0.36); cyl(0.1, 0.1, 0.02, '#2b1a12', 0, -0.05, -0.13, g).rotation.x = Math.PI/2; C(0.1, 0.9, 0.06, '#5a2f1c', 0, 0.85, 0, g); C(0.18, 0.24, 0.06, '#3a1f12', 0, 1.35, 0, g); });
+  add('mu4', '陶笛', 16, 'hand', '聲音圓圓的，像風吹過瓶口。', tune('flute', [12, 11, 9, 7, 9, 12, 16, 14, 12]), g => { ball(0.24, '#3f6fa8', 0, 0.05, 0, g).scale.set(1.3, 0.8, 0.8); C(0.1, 0.14, 0.14, '#3f6fa8', -0.3, 0.12, 0, g); for (let i = 0; i < 4; i++) C(0.04, 0.04, 0.04, '#16283a', -0.1 + i*0.1, 0.23, 0.05, g); });
+  // 花店
+  add('fl1', '紅玫瑰花束', 22, 'hand', '送人，也可以送自己。', {t:'say', m:'玫瑰的香味，讓人走路都輕了。'}, bunch(['#c8203a', '#d9304a', '#c8203a', '#e8506a', '#c8203a'], '#f6e7d8'));
+  add('fl2', '向日葵', 16, 'hand', '花苞會追著太陽轉，開了以後大多朝東。', {t:'read', h:'年輕的向日葵白天跟著太陽由東轉到西，晚上再轉回東邊，靠的是莖兩側生長快慢不同。完全開花後就不太轉了，大多面向東方。'}, g => { stick(1.1, '#4f8a3a', g, 0.1); const d = cyl(0.34, 0.34, 0.06, '#ffc22e', 0, 0.72, 0.05, g, 18); d.rotation.x = Math.PI/2; const e = cyl(0.18, 0.18, 0.09, '#5a3216', 0, 0.72, 0.07, g, 16); e.rotation.x = Math.PI/2; C(0.3, 0.03, 0.14, '#4f8a3a', 0.16, 0.2, 0, g); });
+  add('fl3', '櫻花髮簪', 20, 'head', '別在頭上，走到哪都像春天。', {t:'say', m:'花瓣輕輕晃了一下。'}, g => { flower('#ffb3cf', 0.3, 0.52, 0.12, 0.13, g); flower('#ffd0e0', 0.34, 0.38, -0.02, 0.09, g); });
+  add('fl4', '蒲公英', 8, 'hand', '吹一口氣，種子就飛走。', {t:'puff', m:'呼——種子乘著風飛走了。'}, g => { stick(0.9, '#7aa05a', g, 0.05); ball(0.24, new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:0.6}), 0, 0.62, 0, g); ball(0.06, '#a8936a', 0, 0.62, 0, g); });
+  // 麵包坊
+  add('br1', '波蘿麵包', 10, 'hand', '沒有鳳梨，是表面裂紋像。', {t:'eat', m:'外皮酥酥的，屑屑掉了一身。'}, g => { ball(0.34, '#e0a03c', 0, 0.02, 0, g).scale.y = 0.65; for (const a of [0.8, -0.8]) for (const x of [-0.12, 0.12]){ const m = C(0.03, 0.03, 0.5, '#b87422', x, 0.22, 0, g); m.rotation.y = a; } });
+  add('br2', '法國長棍', 14, 'hand', '拿著走在路上很有氣勢。', {t:'eat', m:'喀滋！外皮脆，裡面軟。'}, g => { const m = cyl(0.13, 0.13, 1.5, '#d08a3a', 0, 0.3, 0, g); for (let i = 0; i < 5; i++){ const q = C(0.22, 0.05, 0.05, '#f4dfae', 0, -0.1 + i*0.22, 0.12, g); q.rotation.z = 0.5; } });
+  add('br3', '草莓蛋糕', 18, 'hand', '今天也值得慶祝一下。', {t:'eat', m:'甜甜的，心情變好了。'}, g => { cyl(0.38, 0.34, 0.05, '#f4f0e6', 0, -0.08, 0, g, 20); C(0.4, 0.14, 0.36, '#f6e0b0', 0, 0.03, 0, g); C(0.4, 0.06, 0.36, '#e85d6a', 0, 0.12, 0, g); C(0.42, 0.12, 0.38, '#fffaf2', 0, 0.2, 0, g); ball(0.1, '#d9202e', 0, 0.33, 0, g); });
+  // 玩具店
+  add('to1', '紙風車', 12, 'hand', '走得越快，轉得越快。', {t:'say', m:'跑起來，風車就會轉了。'}, g => { stick(0.9, '#8a5a3a', g, 0.05); const w = new THREE.Group(); w.position.set(0, 0.55, 0.08); g.add(w); ['#e0503c', '#ffd45a', '#3f9a6a', '#3f8fd0'].forEach((c, i) => { const q = new THREE.Group(); q.rotation.z = i*Math.PI/2; C(0.2, 0.36, 0.03, c, 0.1, 0.2, 0, q); w.add(q); }); ball(0.06, '#ffffff', 0, 0, 0.04, w); g.userData.fx = (t, v) => { w.rotation.z -= 0.02 + v*0.03; }; });
+  add('to2', '戰鬥陀螺', 15, 'hand', '轉得夠快就不會倒。', {t:'read', h:'陀螺轉得快時角動量很大，重力的力矩只會讓轉軸慢慢繞圈（進動），不會馬上倒下。轉速慢下來，繞的圈越來越大，最後才倒。'}, g => { cyl(0.34, 0.1, 0.22, '#e0503c', 0, 0.06, 0, g, 18); cyl(0.36, 0.36, 0.04, '#ffd45a', 0, 0.19, 0, g, 18); cyl(0.03, 0.02, 0.2, M.silver, 0, -0.12, 0, g); cyl(0.05, 0.05, 0.2, '#3f6fa8', 0, 0.3, 0, g); g.userData.fx = t => { g.rotation.y = t*9; }; });
+  add('to3', '馬蹄形磁鐵', 12, 'hand', '紅的是 N 極，另一邊是 S 極。', {t:'read', h:'磁鐵切成兩半，不會得到單獨的 N 極和 S 極，而是兩塊各有兩極的小磁鐵。到現在還沒有人找到只有一極的「磁單極」。'}, g => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.09, 8, 18, Math.PI), mat('#d9303a')); m.position.y = 0.1; g.add(m); for (const s of [-1, 1]){ C(0.18, 0.3, 0.18, '#d9303a', s*0.26, -0.03, 0, g); C(0.18, 0.14, 0.18, '#dfe4ea', s*0.26, -0.24, 0, g); } });
+  add('to4', '氣球', 10, 'hand', '拿好，放手就飛走了。', {t:'read', h:'氣球裡裝的氦氣比空氣輕。氣球排開的空氣重量比自己的總重大，浮力就把它往上推。'}, g => { C(0.012, 1.3, 0.012, '#f4f0e6', 0, 0.7, 0, g); const b = ball(0.42, new THREE.MeshPhongMaterial({color:'#ff6a8a', shininess:90}), 0, 1.7, 0, g); b.scale.y = 1.15; g.userData.fx = t => { b.position.x = Math.sin(t*1.3)*0.06; }; });
+  // 文具行
+  add('st1', '毛筆', 12, 'hand', '寫春聯、抄筆記都好看。', {t:'say', m:'提筆的時候，心就靜下來了。'}, g => { cyl(0.05, 0.05, 1.0, '#8a5a2c', 0, 0.2, 0, g); const m = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.26, 10), mat('#1b1b1b')); m.position.y = -0.42; m.rotation.x = Math.PI; g.add(m); });
+  add('st2', '學生書包', 30, 'back', '裝得下一整天的課本。', {t:'read', h:'背帶做得寬，是因為同樣的重量壓在比較大的面積上，壓力比較小，肩膀就沒那麼痛。'}, g => { C(0.8, 0.8, 0.3, '#c9a24a', 0, 0, 0, g); C(0.82, 0.42, 0.34, '#a87f30', 0, 0.22, -0.01, g); C(0.16, 0.12, 0.04, M.silver, 0, 0, -0.18, g); });
+  add('st3', '大圓規', 14, 'hand', '畫圓，也能量星圖上的距離。', {t:'say', m:'圓心要釘好，半徑不能跑掉。'}, g => { for (const s of [-1, 1]){ const m = C(0.07, 0.95, 0.07, M.silver, s*0.17, 0.05, 0, g); m.rotation.z = s*0.35; } cyl(0.09, 0.09, 0.14, M.gold, 0, 0.52, 0, g).rotation.x = Math.PI/2; });
+  // 天文用品
+  add('as1', '折射望遠鏡', 48, 'hand', '拿起來，可以看遠方。', {t:'scope'}, g => { const m = new THREE.Group(); m.rotation.x = Math.PI/2; m.position.y = 0.15; g.add(m); cyl(0.13, 0.11, 0.8, '#f0f2f5', 0, 0.1, 0, m); cyl(0.17, 0.17, 0.22, '#22303a', 0, 0.5, 0, m); cyl(0.08, 0.08, 0.3, '#22303a', 0, -0.4, 0, m); });
+  add('as2', '星座盤', 16, 'hand', '轉到今天的日期，就知道晚上看得到什麼星。', {t:'read', h:'星星每天大約提早四分鐘升起，所以同一個時刻，不同季節看到的星座不同。冬天晚上最好認的是獵戶座，中間三顆星排成一直線。'}, g => { const m = cyl(0.42, 0.42, 0.05, '#1a2a5a', 0, 0.15, 0, g, 26); m.rotation.x = 1.2; for (let i = 0; i < 9; i++) ball(0.025, '#ffe08a', Math.cos(i*2.4)*0.1*(1 + i%3), 0.18 + Math.sin(i*2.4)*0.09*(1 + i%3), 0.07 - Math.sin(i*2.4)*0.03*(1 + i%3), g); });
+  add('as3', '小月亮燈', 20, 'hand', '晚上拿著很好看。', {t:'read', h:'月亮自己不發光，我們看到的是它反射的太陽光。月相變化不是地球的影子造成的，而是我們從不同角度看到被照亮的那一半。'}, g => { ball(0.3, new THREE.MeshBasicMaterial({color:'#ffeeb8'}), 0, 0.2, 0, g); for (const [x, y, r] of [[0.1, 0.28, 0.07], [-0.12, 0.14, 0.05], [0.02, 0.06, 0.04]]) ball(r, '#d8bf7a', x, y, 0.25, g); });
+  // 豆花店
+  add('do1', '花生豆花', 12, 'hand', '花生燉到入口就化。', {t:'eat', m:'滑溜溜的，不用咬就下去了。'}, bowl('#fff6e0', g => { for (let i = 0; i < 6; i++) ball(0.05, '#d9a86a', Math.cos(i)*0.18, 0.19, Math.sin(i)*0.18, g); }));
+  add('do2', '薑汁豆花', 12, 'hand', '冬天喝一碗，手腳都熱。', {t:'eat', m:'薑汁有點辣，身體馬上暖起來。'}, bowl('#c9822a', g => { cyl(0.22, 0.22, 0.04, '#fff6e0', 0, 0.19, 0, g); }));
+  // 郵局
+  add('po1', '仙境明信片', 8, 'hand', '上面畫著格物仙境的山。', {t:'say', m:'想寫給誰呢？先想好第一句話。'}, g => { C(0.8, 0.54, 0.02, '#fffaf0', 0, 0.15, 0, g); C(0.72, 0.46, 0.01, '#9fd0e8', 0, 0.15, 0.012, g); for (const [x, h] of [[-0.18, 0.26], [0.02, 0.34], [0.2, 0.22]]) C(0.2, h, 0.012, '#4f7a5a', x, -0.06 + h/2, 0.016, g); });
+  add('po2', '紅色郵筒存錢筒', 16, 'hand', '存零錢用的。', {t:'say', m:'搖一搖，叮叮咚咚。'}, g => { cyl(0.2, 0.2, 0.6, '#c8302a', 0, 0.05, 0, g, 16); const m = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 7, 0, 6.3, 0, 1.6), mat('#c8302a')); m.position.y = 0.35; g.add(m); C(0.2, 0.04, 0.04, '#1b1b1b', 0, 0.22, 0.19, g); });
+  // 照相館
+  add('ph1', '古董相機', 30, 'hand', '拿起來就能在外面拍照。', {t:'cam'}, g => { C(0.6, 0.42, 0.26, '#2b2b30', 0, 0.1, 0, g); C(0.6, 0.12, 0.27, '#b8a070', 0, 0.28, 0, g); cyl(0.15, 0.15, 0.2, '#16161a', 0, 0.06, 0.2, g, 18).rotation.x = Math.PI/2; cyl(0.1, 0.1, 0.02, '#6fa8d8', 0, 0.06, 0.31, g, 18).rotation.x = Math.PI/2; C(0.14, 0.06, 0.1, M.silver, 0.18, 0.37, 0, g); });
+  add('ph2', '油紙傘', 24, 'hand', '拍照時撐著，很有味道。', {t:'say', m:'雨天、晴天都好看。'}, g => { stick(1.7, '#8a5a3a', g, 0.5); const m = new THREE.Mesh(new THREE.ConeGeometry(0.95, 0.42, 16, 1, true), new THREE.MeshLambertMaterial({color:'#d9483a', side:THREE.DoubleSide})); m.position.y = 1.35; g.add(m); ring(0.93, 0.02, '#f2cf73', 0, 1.15, 0, g).rotation.x = Math.PI/2; });
+}
+// ----- 店家：老闆和店員，各有自己的話題（[話題, 回答]） -----
+const WSD = {
+  '琅嬛書肆':{s:'格物書局', c:'#2f6b4f', g:['bk1', 'bk2', 'bk3', 'bk4', 'bk5', 'bk6'], boss:['書肆主人', '男', '#3f5a4a', 1], clerk:['小書僮', '男', '#d9c9a0'], hi:'請慢慢看，書不會跑。', hi2:'想找什麼書？我爬梯子幫你拿。',
+    q:[['店名「琅嬛」是什麼意思？', '古書裡說，琅嬛是天帝藏書的地方。我這裡小了點，不過書都是真心挑的。'], ['有沒有適合剛開始學物理的書？', '先從《原理》導讀開始，知道牛頓想解決什麼問題，再回去看課本，會順很多。'], ['書讀不懂怎麼辦？', '先找出是哪一句卡住，把那一句抄下來去問人。說得出自己哪裡不懂，就已經懂一半了。'], ['古人也做科學嗎？', '沈括發現磁針指的不是正南方，就寫在《夢溪筆談》裡。他沒有現代儀器，靠的是看得仔細、記得老實。']]},
+  '松風茶舍':{s:'慢慢茶館', c:'#c9a24a', g:['te1', 'te2', 'te3', 'te4'], boss:['茶博士', '女', '#5f7a4a'], clerk:['添水小二', '男', '#c9b48a'], hi:'坐，先喝杯水潤潤喉。', hi2:'茶點剛出爐，要不要來一塊？',
+    q:[['店名「松風」是什麼意思？', '水快開的時候，壺裡的聲音像風吹過松樹。古人看不到瓶子裡的水，就用聽的來判斷火候。'], ['為什麼叫你茶博士？', '唐宋的茶館，會把賣茶、煮茶的師傅叫做「茶博士」，不是真的有博士學位。'], ['水為什麼要煮到剛好？', '水太涼，茶味出不來；煮太久，陸羽說是「老」了，不能喝。這就是「候湯」，最難。'], ['茶為什麼會苦又會甜？', '苦味多半來自咖啡因和茶多酚，鮮甜味來自胺基酸。水越燙、泡越久，苦味就出來得越多。']]},
+  '古早味麵攤':{c:'#e0503c', g:['nd1', 'nd2', 'nd3'], boss:['麵攤老闆', '男', '#e8e2d2', 1], clerk:['端麵小妹', '女', '#d98a7a'], hi:'裡面坐！要乾的還是湯的？', hi2:'麵來了麵來了，借過喔！',
+    q:[['你煮麵煮多久了？', '四十年囉。水滾下麵，再加一次冷水，麵心才會熟得剛好。'], ['為什麼要加冷水？', '水一直大滾，外面爛了裡面還沒熟。加一點冷水讓它緩一緩，熱才有時間傳進去。'], ['在山上煮麵會不一樣嗎？', '會！山上氣壓低，水不到一百度就滾了，麵很難煮透，要用壓力鍋。'], ['有什麼推薦的？', '陽春麵加一碗貢丸湯，吃飽又不貴，學生最愛。']]},
+  '冰果室':{c:'#5cc7ff', g:['ic1', 'ic2', 'ic3'], boss:['冰果室阿姨', '女', '#f2b0c0'], clerk:['刨冰師傅', '男', '#8fc8e0'], hi:'外面熱吧？先坐下來涼一下。', hi2:'今天的芒果很甜喔。',
+    q:[['冰為什麼會浮在水上？', '水結冰以後體積變大，密度變小，所以會浮起來。湖也是從上面開始結冰，魚才能在底下過冬。'], ['為什麼吃冰頭會痛？', '嘴巴上方突然變冷，那裡的血管急著收縮又擴張，神經就把它當成頭痛。吃慢一點就好。'], ['加鹽真的會更冰嗎？', '會！冰塊撒鹽，會降到零度以下。以前沒有冷凍庫，就是這樣做冰淇淋的。'], ['夏天最多人點什麼？', '紅豆牛奶冰。紅豆要煮得鬆，又不能破，火候很重要。']]},
+  '單車行':{c:'#f2b632', g:['bi1', 'bi2', 'bi3'], boss:['修車師傅', '男', '#4a5a7a'], clerk:['學徒阿鐵', '男', '#9aa0a8'], hi:'車子怪怪的嗎？牽進來看看。', hi2:'騎車記得戴安全帽！',
+    q:[['變速是怎麼回事？', '前面齒輪大、後面齒輪小，踩一圈後輪轉很多圈，跑得快但費力。爬坡就反過來。'], ['騎起來為什麼就不會倒？', '車子往哪邊倒，龍頭就往那邊轉，輪子會自己跑回重心下面。原因不只一個，到現在還有人在研究。'], ['輪胎要打到多硬？', '打太軟，輪胎變形多、費力；打太硬，地上的震動都傳上來。照輪胎側面寫的數字打就對了。'], ['買了車可以騎嗎？', '當然可以！買了之後在街上直接騎著走，比用跑的快。']]},
+  '留影軒':{s:'照相館', c:'#e88aa8', g:['ph1', 'ph2'], boss:['攝影師傅', '男', '#3a2f3f'], clerk:['化妝師', '女', '#e8a8c0'], hi:'來，下巴抬一點，眼睛看這裡。', hi2:'頭髮幫你理一下，好了！',
+    q:[['以前拍照為什麼要坐很久？', '早期的底片不夠靈敏，要曝光很久才有影像，所以拍照的人得一動也不動。'], ['相機裡的影像是上下顛倒的嗎？', '對。光走直線，上面的光會跑到底片下方，下面的光跑到上方，所以像是倒的。'], ['怎麼拍比較好看？', '主角別放正中間，往旁邊移一點。再找一個能看出故事的東西一起入鏡。'], ['照片會掛在哪裡？', '門口的相片框。你拍完說一聲，我就掛出去。']]},
+  '樂器行':{c:'#c9762a', g:['mu1', 'mu2', 'mu3', 'mu4'], boss:['琴師', '女', '#6a4a3a'], clerk:['調音師', '男', '#b89a7a'], hi:'想試哪一把？摸摸看沒關係。', hi2:'這把剛調好音，你聽聽看。',
+    q:[['弦越短聲音越高嗎？', '對。同一條弦，按到一半的長度，頻率變成兩倍，聽起來剛好高八度。'], ['同一個音，為什麼聽得出是笛子還是二胡？', '除了主要的頻率，還混著許多比較高的泛音。每種樂器的比例不一樣，這就是音色。'], ['調音在調什麼？', '拉緊弦，波跑得快，音就變高。我聽兩個音一起響，忽大忽小的拍音不見了，就是調準了。'], ['買了可以演奏嗎？', '可以，打開行囊按「演奏」，你就會來一段。']]},
+  '花店':{c:'#f29ab0', g:['fl1', 'fl2', 'fl3', 'fl4'], boss:['花娘', '女', '#4f8a5e'], clerk:['園丁', '男', '#7a9a5a', 1], hi:'今天的花剛從山裡採回來。', hi2:'挑花要看葉子，葉子有精神，花就新鮮。',
+    q:[['花為什麼有不同的顏色？', '花瓣裡的色素會吸收一部分的光，剩下的反射到你眼睛。紅花就是把紅光留給你看。'], ['花插在水裡，水怎麼上去的？', '葉子一直蒸發水分，水分子彼此拉著，就像吸管一樣把水往上拉。'], ['送老師要送什麼花？', '向日葵最好，開開心心的。不過你把作業交了，老師可能更高興。'], ['怎麼讓花開久一點？', '每天換水，把花莖斜剪一小段，別放在太陽直射的地方。']]},
+  '麵包坊':{c:'#fff0cf', g:['br1', 'br2', 'br3'], boss:['麵包師傅', '男', '#fffaf0'], clerk:['收銀小妹', '女', '#f2d0a0'], hi:'剛出爐，小心燙！', hi2:'波蘿麵包只剩這一盤了。',
+    q:[['麵包為什麼會膨起來？', '酵母吃糖，放出二氧化碳，泡泡被麵筋包住。進烤箱後氣體受熱變大，麵包就再長高。'], ['波蘿麵包為什麼沒有鳳梨？', '因為表面的裂紋像鳳梨的皮。這個問題我一天要回答二十次。'], ['為什麼麵包皮是咖啡色的？', '高溫時，胺基酸和糖起反應，產生顏色和香味，叫梅納反應。'], ['你幾點起床？', '三點。等你們醒來，麵包已經在架上了。']]},
+  '玩具店':{c:'#ff7a5a', g:['to1', 'to2', 'to3', 'to4'], boss:['玩具爺爺', '男', '#3f6fa8', 1], clerk:['試玩員', '女', '#ffb0a0'], hi:'大人小孩都可以玩，別客氣。', hi2:'這個我每天都試玩，真的！',
+    q:[['陀螺為什麼不會倒？', '轉得快，轉軸就很難被扳動。重力只能讓它慢慢繞圈，要等轉慢了才會倒。'], ['你最喜歡哪一個玩具？', '紙風車。它很老實，風多大它就轉多快。'], ['玩具跟物理有關嗎？', '每一個都有關！陀螺講轉動，磁鐵講磁場，氣球講浮力。玩得夠認真，就是做實驗。'], ['氣球為什麼會飛走？', '裡面裝氦氣，比同體積的空氣輕，空氣就把它往上推。所以繩子要抓好。']]},
+  '文具行':{c:'#ffd45a', g:['st1', 'st2', 'st3'], boss:['文具行老闆娘', '女', '#3f6a8a'], clerk:['工讀生', '男', '#a8c0d8'], hi:'要考試了嗎？筆帶夠沒？', hi2:'影印一張兩塊……啊，這裡是仙境，不用錢。',
+    q:[['鉛筆的筆心是鉛做的嗎？', '不是，是石墨和黏土。石墨多就比較軟、比較黑，寫 B；黏土多就比較硬，寫 H。'], ['考試要帶什麼？', '兩枝黑筆、2B 鉛筆、橡皮擦、手錶。前一晚就放進書包，早上才不會慌。'], ['橡皮擦怎麼擦掉字的？', '橡皮摩擦時會黏住紙上的石墨，捲成屑屑帶走。'], ['生意好嗎？', '開學和考試前最好。平常就看你們來逛逛，也很開心。']]},
+  '天文用品':{c:'#8fb8f0', g:['as1', 'as2', 'as3'], boss:['觀星人', '男', '#2f3f6a', 1], clerk:['星圖繪師', '女', '#8a9ad0'], hi:'白天也可以聊星星。', hi2:'今晚雲少，適合出門。',
+    q:[['望遠鏡口徑大有什麼好處？', '鏡片越大，收到的光越多，暗的星也看得到，還能分清楚靠得很近的兩顆星。'], ['星星為什麼會一閃一閃？', '星光穿過流動的空氣，方向一直被折一點點。行星看起來比較大，就比較不閃。'], ['現在看到的星光是以前的嗎？', '是。光要走很久才到。天狼星大約八點六光年，你看到的是八年多以前的光。'], ['新手先看什麼？', '先看月亮。上弦月的時候，明暗交界的地方，坑洞最清楚。']]},
+  '豆花店':{c:'#ffffff', g:['do1', 'do2'], boss:['豆花嫂', '女', '#a8763a'], clerk:['挑擔伯', '男', '#c9b08a', 1], hi:'要熱的還是冰的？', hi2:'豆花——喔——！',
+    q:[['豆花怎麼凝固的？', '豆漿裡的蛋白質本來散開著，加了凝固劑就連成一張網，把水包在裡面。'], ['豆花和豆腐差在哪？', '做法差不多，豆花的水比較多，所以軟；豆腐還要壓掉一些水。'], ['糖水怎麼煮？', '糖先乾炒出香味再加水。加水的時候會噴，要站遠一點。'], ['一天賣幾碗？', '賣完就收。留一點給晚來的人，這是規矩。']]},
+  '郵局':{c:'#5dbb7a', g:['po1', 'po2'], boss:['郵局局長', '男', '#2f6b4f'], clerk:['綠衣郵差', '女', '#5dbb7a'], hi:'寄信嗎？地址要寫清楚。', hi2:'我的腳程可是全仙境最快的！',
+    q:[['信要幾天會到？', '仙境裡當天就到。寄到未來的話，要等比較久。'], ['可以寄給以後的自己嗎？', '很多人都這樣做。寫下你現在在煩什麼，一年後打開，常常會笑出來。'], ['以前怎麼傳消息？', '烽火、信鴿、快馬。烽火用光傳，最快，可是只能說「有」或「沒有」，就像現在的 0 和 1。'], ['郵差最怕什麼？', '不是狗，是字寫得太潦草的地址。']]}
+};
+Object.entries(WSD).forEach(([n, d]) => { d.n = n; WS.shops[n] = d; });
+// ----- 靈石與行囊 -----
+const WS_KEY = () => 'gewu-bag-' + (AUTH && AUTH.no != null && AUTH.role !== 'guest' ? AUTH.no : 'g');
+function wsBag(){
+  const k = WS_KEY(); if (WS.bag && WS.bag.k === k) return WS.bag; let b = null; try { b = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+  const ok = b && typeof b === 'object'; b = {k, c:ok && +b.c >= 0 ? +b.c : 100, own:ok && Array.isArray(b.own) ? b.own.filter(i => WSG[i]) : [], on:ok && b.on && typeof b.on === 'object' ? b.on : {}, day:ok ? b.day : ''};
+  for (const s in b.on) if (!b.own.includes(b.on[s])) delete b.on[s];
+  const d = new Date(Date.now() + 288e5).toISOString().slice(0, 10); if (b.day !== d){ if (b.day) b.c += 60; b.day = d; WS.bag = b; wsSave(); }
+  return WS.bag = b;
+}
+function wsSave(){ const {k, ...o} = WS.bag; try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
+function wsBuy(id){
+  const b = wsBag(), o = WSG[id]; if (b.own.includes(id)){ wsWear(id); return '你已經有了，幫你拿出來。'; }
+  if (b.c < o.p) return `靈石不夠，還差 ${o.p - b.c} 顆。每天進來會再送 60 顆。`;
+  b.c -= o.p; b.own.push(id); wsWear(id); wsTune('pluck', [7, 12], 0.12); return '';
+}
+function wsWear(id, off){ const b = wsBag(), s = WSG[id].s; if (off) delete b.on[s]; else b.on[s] = id; wsSave(); wsDress(); }
+function wsDrop(id){ const b = wsBag(); b.own = b.own.filter(x => x !== id); if (b.on[WSG[id].s] === id) delete b.on[WSG[id].s]; wsSave(); wsDress(); }
+function wsBike(g){                                         // 單車：人坐在上面，車頭朝前（+z）
+  const tire = new THREE.TorusGeometry(0.42, 0.05, 8, 22), blk = mat('#22252b'), red = mat('#3fa08a'), W = []; for (const z of [-0.72, 0.78]){ const w = new THREE.Group(); w.position.set(0, 0.45, z); const m = new THREE.Mesh(tire, blk); m.rotation.y = Math.PI/2; w.add(m); for (let i = 0; i < 3; i++) cube(0.02, 0.8, 0.02, M.silver, 0, 0, 0, w, false).rotation.x = i*Math.PI/3; g.add(w); W.push(w); }
+  const bar = (y0, z0, y1, z1, m) => { const l = Math.hypot(y1 - y0, z1 - z0), q = cube(0.07, l, 0.07, m, 0, (y0 + y1)/2, (z0 + z1)/2, g, false); q.rotation.x = Math.atan2(z1 - z0, y1 - y0); };
+  bar(0.45, -0.72, 0.5, 0, red); bar(0.5, 0, 1.0, -0.25, red); bar(0.45, -0.72, 0.95, -0.25, red); bar(0.5, 0, 0.95, 0.6, red); bar(0.45, 0.78, 1.15, 0.56, red);
+  cube(0.26, 0.08, 0.4, blk, 0, 1.03, -0.27, g, false); cube(0.9, 0.06, 0.06, M.silver, 0, 1.2, 0.54, g, false); cube(0.44, 0.3, 0.3, M.wood, 0, 0.98, 0.9, g, false); cube(0.6, 0.05, 0.05, M.silver, 0, 0.5, 0, g, false);
+  g.userData.fx = (t, v) => W.forEach(w => { w.rotation.x += v*0.05; });
+}
+function wsDress(){                                         // 把行囊裡選好的東西掛到人物身上
+  const p = player.p || WS.who; if (!p || !p.armR) return; for (const s in WS.anc){ const a = WS.anc[s]; if (a.parent) a.parent.remove(a); } WS.anc = {}; WS.who = p; const on = wsBag().on;
+  for (const s in on){
+    const o = WSG[on[s]], a = new THREE.Group(), m = new THREE.Group(); a.add(m); (o.b || wsBike)(m);
+    if (s === 'hand'){ a.position.set(0, -0.9, 0.16); a.rotation.x = 1.05; p.armR.add(a); } else if (s === 'head') p.head.add(a); else if (s === 'back'){ a.position.set(0, 1.15, -0.42); if (o.id === 'mu3') m.rotation.z = -0.5; p.g.add(a); } else { a.position.y = -0.4; p.g.add(a); }
+    a.userData.fx = m.userData.fx; WS.anc[s] = a;
+  }
+}
+const wsRiding = () => !!WS.anc.ride && WS.who === player.p && mode === 'fps' && !player.flying && !player.boat && !player.swim && !player.cliff && !(player.downT > 0);
+{ // 拿東西、騎車的姿勢：接在原本的動作後面
+  const base = updateFPS; updateFPS = dt => {
+    base(dt); const p = player.p; if (!p || !p.armR) return; if (WS.who !== p) wsDress(); const t = clock.elapsedTime, v = player.moving ? 8 : 0, r = wsRiding();
+    for (const s in WS.anc) if (WS.anc[s].userData.fx) WS.anc[s].userData.fx(t, v);
+    if (WS.anc.back) p.back.visible = false;
+    if (WS.anc.ride){ WS.anc.ride.visible = r; if (r){ const k = player.moving ? t*7 : 0.6; p.g.position.y += 0.4; p.legL.rotation.x = -0.95 + Math.sin(k)*0.4; p.legR.rotation.x = -0.95 - Math.sin(k)*0.4; p.armL.rotation.x = p.armR.rotation.x = -1.1; } }
+    if (WS.anc.hand){ const busy = player.flying || player.swim || player.boat || player.cliff || player.downT > 0 || combat.castT > 0 || combat.spinT > 0; if (!busy) p.armR.rotation.x = WS.bite > 0 ? -1.75 + Math.sin(WS.bite*9)*0.12 : -1.05 + (player.moving ? Math.sin(p.phase || 0)*0.08 : 0); }
+    if (WS.bite > 0) WS.bite -= dt;
+    if (WS.scope > 0){ WS.scope -= dt; const f = WS.scope > 0 ? 14 : WS.fov; camera.fov += (f - camera.fov)*(WS.scope > 0 ? 0.12 : 1); camera.updateProjectionMatrix(); }
+  };
+}
+// ----- 聲音：撥弦、吹管、拉弦，用五聲音階來一小段 -----
+function wsTune(w, notes, gap = 0.26){
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); const c = audioCtx;
+    notes.forEach((n, i) => {
+      const t = c.currentTime + 0.05 + i*gap, f = 392*Math.pow(2, n/12), g = c.createGain(), L = w === 'pluck' ? 1.3 : gap*1.25; g.connect(c.destination); g.gain.setValueAtTime(0.0001, t);
+      if (w === 'pluck'){ g.gain.exponentialRampToValueAtTime(0.16, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + L); } else { g.gain.exponentialRampToValueAtTime(w === 'bow' ? 0.07 : 0.11, t + 0.06); g.gain.setValueAtTime(w === 'bow' ? 0.07 : 0.11, t + gap*0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + L); }
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = w === 'bow' ? 1700 : 2600; lp.connect(g);
+      for (const [k, a] of w === 'pluck' ? [[1, 1], [2, 0.3]] : w === 'bow' ? [[1, 1]] : [[1, 1], [2, 0.12]]){ const o = c.createOscillator(), q = c.createGain(); o.type = w === 'bow' ? 'sawtooth' : w === 'pluck' ? 'triangle' : 'sine'; o.frequency.value = f*k*(w === 'bow' ? 0.5 : 1); q.gain.value = a; o.connect(q); q.connect(lp); o.start(t); o.stop(t + L + 0.05); if (w !== 'pluck'){ const v = c.createOscillator(), vg = c.createGain(); v.frequency.value = 5.5; vg.gain.value = f*0.006; v.connect(vg); vg.connect(o.frequency); v.start(t); v.stop(t + L + 0.05); } }
+    });
+  } catch (e) {}
+}
+// ----- 面板 -----
+document.body.insertAdjacentHTML('beforeend', '<aside id="west" class="card" role="dialog" aria-modal="true" aria-labelledby="wsT"><header><h3 id="wsT"></h3><span id="wsC"></span><button class="btn" id="wsX" aria-label="關閉">✕</button></header><div id="wsB"></div></aside>');
+$('homeBtn').insertAdjacentHTML('afterend', '<button id="bagBtn" class="card">🎒 行囊（B）</button>');
+const wsOn = () => $('west').classList.contains('on');
+function wsOpen(title, html, cls = ''){ freeMouse(); $('west').className = 'card on ' + cls; $('wsT').textContent = title; $('wsC').textContent = `靈石 ${wsBag().c}`; $('wsB').innerHTML = html; $('wsB').scrollTop = 0; }
+function wsClose(){ if (WS.stop){ const f = WS.stop; WS.stop = null; f(); } $('west').className = 'card'; $('wsB').innerHTML = ''; relock(); }
+$('wsX').onclick = wsClose;
+const WS_USE = {eat:'吃喝', read:'看看', play:'演奏', say:'把玩', puff:'吹一口氣', scope:'拿起來看', cam:'拍照', ride:''};
+function wsUse(id){
+  const o = WSG[id], u = o.u; if (o.s !== 'ride' && wsBag().on[o.s] !== id) wsWear(id);
+  if (u.t === 'read') return wsOpen(o.n, `<p class="wsr">${esc(u.h)}</p>${u.l ? `<a class="btn gold" target="_blank" rel="noopener" href="${u.l[1]}">${u.l[0]}</a>` : ''}<button class="btn" id="wsBack">回行囊</button>`), $('wsBack').onclick = openBag;
+  wsClose(); if (u.t === 'eat'){ WS.bite = 2; setTimeout(() => { wsDrop(id); toast(u.m, 3500); }, 2000); }
+  else if (u.t === 'play'){ WS.bite = u.a.length*0.28; wsTune(u.w, u.a.concat(u.a.slice().reverse().slice(1))); toast(`♪ 你拿起${o.n}，來了一小段`, 4000); }
+  else if (u.t === 'puff'){ if (mode === 'fps') burst(player.pos.clone().setY(player.pos.y + 2.2), '#ffffff', 3); setTimeout(() => { wsDrop(id); toast(u.m, 3500); }, 400); }
+  else if (u.t === 'scope'){ if (mode !== 'fps') return toast('到外面再看，看得比較遠'); if (!(WS.scope > 0)) WS.fov = camera.fov; WS.scope = 9; toast('🔭 放大看遠方，9 秒後放下。可以轉動視角找目標', 4000); }
+  else if (u.t === 'cam'){ if (mode !== 'fps') return toast('到外面拍，景比較好；在店裡請找攝影師傅'); openPhoto(); }
+  else toast(u.m, 3500);
+}
+const WS_SLOT = {hand:'手上', head:'頭上', back:'背後', ride:'騎乘'};
+function openBag(){
+  if (!player.p) return; const b = wsBag();
+  wsOpen('我的行囊', b.own.length ? `<div class="wsg">${b.own.map(id => { const o = WSG[id], on = b.on[o.s] === id, u = WS_USE[o.u.t]; return `<div class="wsi${on ? ' on' : ''}"><b>${esc(o.n)}</b><small>${esc(o.d)}</small><div><button class="btn" data-w="${id}" aria-pressed="${on}">${on ? (o.s === 'ride' ? '下車' : '收起來') : o.s === 'ride' ? '騎上去' : '放在' + WS_SLOT[o.s]}</button>${u ? `<button class="btn" data-u="${id}">${u}</button>` : ''}</div></div>`; }).join('')}</div>` : '<p class="wsr">行囊還是空的。到格物廣場西邊的大街逛逛，每間店都能進去，買到的東西會帶在身上。</p><button class="btn gold" id="wsGo">去西大街</button>');
+  $('wsB').querySelectorAll('[data-w]').forEach(e => e.onclick = () => { const id = e.dataset.w; wsWear(id, wsBag().on[WSG[id].s] === id); openBag(); }); $('wsB').querySelectorAll('[data-u]').forEach(e => e.onclick = () => wsUse(e.dataset.u)); if ($('wsGo')) $('wsGo').onclick = () => { wsClose(); PLACES.find(q => q.name === '西大街').go(); };
+}
+$('bagBtn').onclick = openBag;
+function wsGood(id){
+  const o = WSG[id], b = wsBag(), has = b.own.includes(id), on = b.on[o.s] === id;
+  wsOpen(o.n, `<p class="wsr">${esc(o.d)}</p><p class="wsp">${has ? (on ? '你正帶在身上' : '你已經買過了') : `價錢：${o.p} 靈石，買了會${o.s === 'ride' ? '直接騎上去' : '放在' + WS_SLOT[o.s]}`}</p><button class="btn gold" id="wsBuy">${has ? (on ? '再逛逛' : '拿出來') : '買下來'}</button><button class="btn" id="wsNo">先看看</button><p class="wse" id="wsE" role="status"></p>`);
+  $('wsNo').onclick = wsClose; $('wsBuy').onclick = () => { if (on) return wsClose(); const e = wsBuy(id); if (e && !has){ $('wsE').textContent = e; return; } wsClose(); toast(has ? '拿出來了' : o.s === 'ride' ? `買到${o.n}了，出門就能騎` : `買到${o.n}了，已經放在${WS_SLOT[o.s]}`, 3500); };
+}
+function wsTalk(who, d, clerk){                              // 聊天：點話題，或自己打字
+  const nm = clerk ? d.clerk[0] : d.boss[0], log = d.log || (d.log = []), say = (w, t) => { log.push([w, t]); if (log.length > 24) log.splice(0, log.length - 24); draw(); }, qs = clerk ? [...d.q.slice(2), ['可以幫我介紹貨物嗎？', d.g.map(i => WSG[i].n + WSG[i].p + '靈石').join('、') + '。走到貨架前就能拿起來看。']] : d.q;
+  wsOpen(nm, `<div class="wsl" id="wsL" role="log"></div><div class="wsq">${qs.map((q, i) => `<button class="btn" data-q="${i}">${esc(q[0])}</button>`).join('')}</div><form id="wsF"><input id="wsI" maxlength="40" autocomplete="off" placeholder="自己打字問問看" aria-label="想說的話"><button class="btn gold">說</button></form>${d.more && !clerk ? `<button class="btn gold wsm" id="wsM">${esc(d.more[0])}</button>` : ''}<button class="btn wsm" id="wsV">看店裡賣什麼</button>`, 'talk');
+  const draw = () => { $('wsL').innerHTML = log.slice(-12).map(([w, t]) => `<p class="${w === '我' ? 'me' : ''}"><b>${esc(w)}</b>${esc(t)}</p>`).join(''); $('wsL').scrollTop = 1e6; };
+  say(nm, clerk ? d.hi2 : d.hi); const ask = (q, a) => { say('我', q); setTimeout(() => wsOn() && $('wsL') && say(nm, a), 450); };
+  $('wsB').querySelectorAll('[data-q]').forEach(e => e.onclick = () => ask(...qs[+e.dataset.q])); if ($('wsM')) $('wsM').onclick = () => d.more[1]();
+  $('wsV').onclick = () => wsList(d); $('wsF').onsubmit = e => { e.preventDefault(); const t = $('wsI').value.trim(); if (!t) return; $('wsI').value = ''; ask(t, wsReply(t, d)); };
+}
+function wsReply(t, d){                                      // 自己打的話：先找最接近的話題，再看是不是招呼或問價錢
+  const gr = s => { s = s.replace(/[，。？！「」、\s]/g, ''); const a = new Set(); for (let i = 0; i < s.length - 1; i++) a.add(s.slice(i, i + 2)); return a; }, T = gr(t); ['什麼', '怎麼', '為什', '可以', '有什', '這個', '你們', '會不'].forEach(x => T.delete(x));
+  const hit = d.g.map(i => WSG[i]).find(o => [...gr(o.n)].some(x => T.has(x))); if (hit) return `${hit.n}嗎？${hit.d}一份 ${hit.p} 靈石。`;
+  if (/多少|價|錢|便宜|貴/.test(t)) return d.g.map(i => WSG[i].n + ' ' + WSG[i].p + ' 靈石').join('，') + '。';
+  let best = 0, ans = ''; for (const [q, a] of d.q){ let n = 0; for (const x of gr(q)) if (T.has(x)) n++; if (n > best){ best = n; ans = a; } } if (best > 0) return ans;
+  if (/你好|哈囉|嗨|早安|午安|晚安|hi|hello/i.test(t)) return '你好你好，今天想看點什麼？'; if (/謝/.test(t)) return '別客氣，有空常來。'; if (/再見|掰|走了/.test(t)) return '慢走，路上小心。'; if (/名字|你是誰/.test(t)) return `我是這裡的${d.boss[0]}，大家都這樣叫我。`;
+  return ['這個我就不太懂了，你可以問問上面那幾件事。', '嗯，有意思，我再想想。', '這題考倒我了，也許書肆的書裡有寫。'][t.length % 3];
+}
+function wsList(d){ const b = wsBag(); wsOpen(d.n + '的貨物', `<div class="wsg">${d.g.map(i => { const o = WSG[i], h = b.own.includes(i); return `<div class="wsi${h ? ' on' : ''}"><b>${esc(o.n)}</b><small>${esc(o.d)}</small><div><button class="btn${h ? '' : ' gold'}" data-g="${i}">${h ? '已經有了' : o.p + ' 靈石'}</button></div></div>`; }).join('')}</div>`); $('wsB').querySelectorAll('[data-g]').forEach(e => e.onclick = () => wsGood(e.dataset.g)); }
+// ----- 店裡 -----
+function wsPerson([n, gender, robe, elder], i, x, z){ const m = makeModel(robe, {gender, robe:lighten(robe, 0.15), skin:SKIN[i % SKIN.length], hair:'#1f1a18', elder:!!elder}); m.back.visible = false; m.g.position.set(x, 0, z); inRoot.add(m.g); return m; }
+function wsPick(x, z, w, h, dp, it, label){ const g = new THREE.Group(); g.position.set(x, 0, z); inRoot.add(g); hallPick(g, w, h, dp, 0, {kind:'west', ...it}, label); return g; }
+const wsSign = (t, w, h, x, y, z, ry, sub) => { const m = wallSign(sub ? [[t, 50, '#f2cf73', 50], [sub, 34, '#f4e6c4', 112]] : [[t, 54, '#f2cf73', 62]], 512, sub ? 150 : 124, w, h, y, z, inRoot); m.position.x = x; m.rotation.y = ry || 0; return m; };
+function wsGoods(list, L, z0, step){                         // 貨架：左右兩排，東西擺在桌上，牌子寫名稱和價錢
+  list.forEach((id, i) => {
+    const s = i%2 ? 1 : -1, z = z0 - Math.floor(i/2)*step, o = WSG[id], x = s*5.3; cube(2.2, 1.05, 2.1, M.wood, x, 0.52, z, inRoot, false); cube(2.5, 0.12, 2.4, M.darkWood, x, 1.11, z, inRoot, false); cube(1.5, 0.03, 1.5, mat('#a8323a'), x, 1.19, z, inRoot, false);
+    const g = new THREE.Group(), m = new THREE.Group(); g.add(m); (o.b || wsBike)(m); inRoot.add(g); const bx = new THREE.Box3().setFromObject(g), q = o.s === 'ride' ? 0.95 : Math.min(1.5, 1.7/(bx.max.y - bx.min.y), 1.7/(bx.max.x - bx.min.x)); g.scale.setScalar(q); g.position.set(x, 1.22 - bx.min.y*q, z); g.rotation.y = -s*Math.PI/2; if (o.s === 'ride') g.rotation.y = Math.PI/4*s;
+    WS.fx.push(t => { if (m.userData.fx) m.userData.fx(t, 1); else if (o.s !== 'ride') m.rotation.y = Math.sin(t*0.8 + i)*0.5; });
+    const lb = wsSign(o.n.replace(/《自然哲學的數學原理》導讀/, '《原理》導讀').replace(/（.*/, ''), 2.5, 0.74, s*6, 3.5, z - 0.5, -s*0.75, o.p + ' 靈石'); cube(0.1, 2.2, 0.1, M.darkWood, s*6.1, 2.2, z - 0.62, inRoot, false); wsPick(x, z, 2.6, 3.4, 2.5, {hint:'拿起「' + o.n + '」看看', act:() => wsGood(id)}, lb);
+  });
+}
+function wsMerge(R){                                          // 貨架不會動：同一種材質的零件合成一塊，畫起來才快
+  R.updateMatrixWorld(true); const by = new Map(), iv = new THREE.Matrix4().copy(R.matrixWorld).invert(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), v = new THREE.Vector3(), all = []; R.traverse(o => { if (o.isMesh && !Array.isArray(o.material)) all.push(o); });
+  for (const o of all){ const k = o.material; if (!by.has(k)) by.set(k, {p:[], n:[], u:[]}); const B = by.get(k), g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv; M4.multiplyMatrices(iv, o.matrixWorld); N3.getNormalMatrix(M4); for (let i = 0; i < P.count; i++){ v.fromBufferAttribute(P, i).applyMatrix4(M4); B.p.push(v.x, v.y, v.z); v.fromBufferAttribute(Q, i).applyMatrix3(N3).normalize(); B.n.push(v.x, v.y, v.z); B.u.push(U.getX(i), U.getY(i)); } }
+  while (R.children.length) R.remove(R.children[0]); by.forEach((B, k) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); R.add(new THREE.Mesh(g, k)); WS.geo.push(g); });
+}
+function enterShop(b){
+  const d = b.shop; clearInterior(); ckTex.splice(0).forEach(t => t.dispose()); hallDoors = []; hallT = []; WS.fx = []; WS.geo.splice(0).forEach(g => g.dispose()); if (WS.stop){ WS.stop(); WS.stop = null; }
+  const rows = Math.ceil(d.g.length/2), L = inL = (d.L || 0) + 13 + rows*3.4; roomShell(b, L, '', false); cube(3.6, 0.05, L - 3, mat(darken(d.c === '#ffffff' ? '#c9a24a' : d.c, 0.45)), 0, 0.03, 0, inRoot, false);
+  const cz = -L/2 + 3.6; cube(8, 1.15, 1.1, M.wood, 0, 0.58, cz, inRoot, false); cube(8.4, 0.14, 1.4, M.darkWood, 0, 1.2, cz, inRoot, false);
+  const stock = (x, z, ry, w, n) => {                        // 貨架：擺滿店裡賣的東西（書肆擺書）
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; inRoot.add(g); cube(w, 4.4, 0.2, M.darkWood, 0, 2.2, -0.45, g, false); for (const u of [-1, 1]) cube(0.16, 4.4, 1.1, M.darkWood, u*w/2, 2.2, 0, g, false); for (let r = 0; r < 4; r++) cube(w, 0.12, 1.1, M.wood, 0, 0.5 + r*1.28, 0, g, false);
+    for (let r = 0; r < 3; r++) for (let k = 0; k < n; k++){ const X = (k + 0.5)/n*w - w/2, Y = 0.58 + r*1.28; if (d.g[0] === 'bk1'){ for (let q = 0; q < 2; q++){ const h = [0.7, 0.85, 0.62, 0.78][(r*5 + k*3 + q)%4]; cube(0.3, h, 0.6, BOOKS[(r*7 + k*2 + q*3)%6], X - 0.18 + q*0.36, Y + h/2, 0, g, false); } continue; }
+      const L2 = d.g.filter(i => WSG[i].s !== 'ride'), o = WSG[L2[(r*2 + k + (ry > 0 ? 1 : 0)) % L2.length]], c = new THREE.Group(); o.b(c); const bx = new THREE.Box3().setFromObject(c), q = Math.min(1, 0.95/(bx.max.y - bx.min.y), 0.9/(bx.max.x - bx.min.x)); c.scale.setScalar(q); c.position.set(X, Y - bx.min.y*q, 0.05); g.add(c); } wsMerge(g); };
+  for (const s of [-1, 1]){ stock(s*6.2, -L/2 + 0.95, 0, 4.2, 4); for (let z = L/2 - 5.4, i = 0; i < rows; i++, z -= 3.4) stock(s*9, z, -s*Math.PI/2, 3.2, 3); cube(0.7, 0.9, 0.7, M.lantern, s*3.2, 5.7, L/2 - 6, inRoot, false); }
+  const sg = wsSign(d.n, 4.6, 1.1, 0, 5, -L/2 + 0.4, 0);
+  const B = wsPerson(d.boss, d.n.length, 0, cz - 1.3), K = wsPerson(d.clerk, d.n.length + 1, 3.4, cz + 3.4);
+  wsPick(0, cz, 4, 2.6, 2.2, {hint:'和' + d.boss[0] + '聊天', act:() => wsTalk(B, d)}, sg); const kp = wsPick(3.4, cz + 3.4, 1.6, 2.2, 1.6, {hint:'和' + d.clerk[0] + '聊天', act:() => wsTalk(K, d, true)}, sg);
+  hallT.ws = [B, K]; WS.fx.push(t => { B.armL.rotation.x = -0.7 + Math.sin(t*1.3)*0.25; B.armR.rotation.x = -0.8 - Math.sin(t*1.7)*0.2; B.head.rotation.y = Math.sin(t*0.5)*0.35; const P = player.pos, dx = P.x - K.g.position.x, dz = P.z - K.g.position.z, near = Math.hypot(dx, dz) < 4.5; if (near){ K.g.rotation.y = Math.atan2(dx, dz); setPose(K, 0, 0); K.armR.rotation.x = -2.5; K.armR.rotation.z = 0.3 + Math.sin(t*6)*0.25; } else { const x = Math.sin(t*0.35)*3.4; K.armR.rotation.z = 0; K.g.rotation.y = Math.cos(t*0.35) > 0 ? Math.PI/2 : -Math.PI/2; K.g.position.x = kp.position.x = x; K.legL.rotation.x = Math.sin(t*5)*0.35; K.legR.rotation.x = -Math.sin(t*5)*0.35; K.armL.rotation.x = -Math.sin(t*5)*0.3; K.armR.rotation.x = -0.9; } });
+  wsGoods(d.g, L, L/2 - 5.4, 3.4); if (d.deco) d.deco(L, cz, b);
+  player.b = b; player.room = ''; player.rel = ''; player.pos.set(0, 0, L/2 - 4.6); player.yaw = 0; player.pitch = -0.2; player.flying = false; player.boat = null; player.gy = 0; player.jh = 0; player.vy = 0; player.fallFrom = null; combat.sel = null;
+  inRoot.add(player.p.g); player.p.g.position.copy(player.pos); player.p.g.rotation.set(0, Math.PI, 0); mode = 'interior'; b.zMin = cz + 1.3; $('fpsTarget').style.display = 'none'; WS.in = (WS.in || 0) + 1;
+}
+{ const base = updateHall; updateHall = t => { base(t); if (mode === 'interior' && player.b && player.b.shop){ if (player.pos.z < player.b.zMin) player.pos.z = player.b.zMin; player.pos.x = Math.max(-3.7, Math.min(3.7, player.pos.x)); for (const f of WS.fx) f(t); } }; }
+for (const s of WSTREET){ const d = WS.shops[s.n]; if (!d) continue; const b = {name:s.n, color:s.c, isl:{g:s.g}, group:s.g, lx:-s.w*0.28, lz:0, rel:'', shop:d}; d.b = b; scene.updateMatrixWorld(true); INFO.push({p:s.g.localToWorld(new THREE.Vector3(-s.w*0.28, 0, 5.6)), r:3.6, title:s.n, hint:'走進「' + s.n + '」', act:() => enterShop(b)}); }
+{ const w = (x, z) => new THREE.Vector3(x, GY, z), p = {name:'西大街', note:'可以進去逛的店：書肆、茶舍、留影軒、樂器行，買東西帶在身上', gate:w(-54, PLZ.z + 9.6), ax:Math.PI/2, land:w(-56, PLZ.z), see:w(-90, PLZ.z)}; p.yaw = Math.atan2(p.land.x - p.see.x, p.land.z - p.see.z); p.go = () => { travel(p.land, false, p.yaw); player.pitch = 0.02; }; PLACES.splice(2, 0, p); }
+addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && e.code !== 'Escape') return; if (e.code === 'Escape' && wsOn()){ e.preventDefault(); return wsClose(); } if (e.code === 'KeyB' && !e.repeat && mode !== 'overview' && player.p && !$('gate').classList.contains('on')) wsOn() ? wsClose() : openBag(); });
 // ===== 順暢：靜止的方塊合併繪製、依裝置快慢自動調整畫質 =====
 // 世界有上萬個方塊，一個一個畫會拖垮電腦。站著不動的方塊依材質和位置合併成大塊；原本的方塊留著（移到相機看不到的圖層），
 // 之後只要有誰移動、換材質、隱藏或被拿掉，就把它從大塊裡抽出來改回自己畫，所以遊戲程式不用知道這件事。
@@ -9398,7 +9663,7 @@ const TUI = {on:false, html:null, act:false};
   TUI.start = () => {
     TUI.on = true; const P = $('tpanel'), btn = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = f; P.append(b); return b; };
     for (const [id, t] of [['homeBtn', '🏠 回主頁'], ['photoBtn', '📸 留影'], ['ruleBtn', '📜 門規']]){ $(id).textContent = t; P.append($(id)); }
-    $('tourBtn').textContent = '📖 新手導覽'; P.prepend($('tourBtn')); btn('❔ 操作說明', () => howto(true)); btn('⏸ 暫停設定', () => $('pause').classList.add('on')); P.append($('ckHome'));
+    $('tourBtn').textContent = '📖 新手導覽'; P.prepend($('tourBtn')); $('bagBtn').textContent = '🎒 行囊'; P.prepend($('bagBtn')); btn('❔ 操作說明', () => howto(true)); btn('⏸ 暫停設定', () => $('pause').classList.add('on')); P.append($('ckHome'));
     $('atlasBtn').textContent = '🗺'; $('atlasBtn').setAttribute('aria-label', '開啟全境圖');
     P.addEventListener('click', () => cls('tmenu', false)); $('tlook').addEventListener('touchstart', () => cls('tmenu', false), {passive:true});
     camDist = Math.max(camDist, 7.5);
@@ -9452,7 +9717,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'39ac4b90b4', at:0};
+const VER = {id:'22c82eb785', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
