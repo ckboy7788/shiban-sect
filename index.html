@@ -7065,12 +7065,34 @@ function bgmBar(){                                     // 排一小節（4 拍�
   }
   BGM.bar++; BGM.t += 4 * b;
 }
+// ----- 新年曲：自己寫的五聲音階小調（D 宮、十六小節），箏彈主旋律、低音洞簫唱和、大鼓和悶鑼打拍；最高音約 590 Hz，不用尖的樂器。元宵後自動換回平常的曲子 -----
+const NYM = {b:0.33, root:[0, 0, -1, 0, 0, -1, 1, 0, -1, 0, 1, -2, 0, -1, 1, 0], song:[      // 每小節八個八分音符：[音階級數, 長度]
+  [[8, 2], [8, 1], [9, 1], [8, 1], [7, 1], [6, 2]], [[5, 2], [6, 1], [7, 1], [8, 4]], [[9, 2], [8, 1], [7, 1], [6, 1], [7, 1], [8, 2]], [[7, 2], [6, 2], [5, 4]],
+  [[8, 2], [8, 1], [9, 1], [8, 1], [7, 1], [6, 2]], [[5, 2], [7, 1], [8, 1], [9, 4]], [[10, 2], [9, 1], [8, 1], [7, 1], [8, 1], [6, 2]], [[5, 8]],
+  [[10, 3], [9, 1], [8, 2], [9, 2]], [[8, 1], [7, 1], [6, 1], [7, 1], [8, 4]], [[7, 2], [7, 1], [8, 1], [6, 1], [5, 1], [6, 2]], [[7, 2], [6, 1], [5, 1], [3, 4]],
+  [[5, 1], [6, 1], [7, 1], [8, 1], [9, 2], [8, 2]], [[10, 2], [9, 1], [8, 1], [7, 4]], [[6, 2], [7, 1], [6, 1], [5, 1], [3, 1], [6, 2]], [[5, 8]]]};
+function nymHit(t, f0, f1, v, len, cut){                   // 鼓、木魚：很短的低音，音高往下掉
+  const c = BGM.ctx, o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cut; o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len*0.5);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(lp).connect(BGM.dry); o.start(t); o.stop(t + len + 0.03);
+}
+function nymGong(t, v){ for (const [f, a, l] of [[147, 1, 3.2], [219, 0.5, 2.4], [311, 0.28, 1.6], [402, 0.14, 1.1]]) nymHit(t, f*1.02, f, v*a, l, 700); }
+function nymBar(){
+  const t = BGM.t, b = NYM.b, n = BGM.bar, i = n%16, turn = Math.floor(n/16)%3, r = NYM.root[i], rest = turn === 2 && i < 8;      // 三輪一循環：箏、箏加簫、前半留白只有伴奏
+  bgmZheng(t, bgmHz(r - 5 < -5 ? r : r - 5), 0.15, 2.6); bgmZheng(t + 4*b, bgmHz(r), 0.09, 1.8);
+  [[2, 2], [3, 3], [6, 3], [7, 2]].forEach(([k, d]) => bgmZheng(t + k*b, bgmHz(r + d), 0.045, 1.2));
+  let s = t; const L = NYM.song[i]; if (!rest) for (const [d, l] of L){ bgmZheng(s, bgmHz(d), turn === 1 ? 0.075 : 0.12, 0.7 + l*0.3); if (l >= 4 && turn !== 1) bgmZheng(s + 2*b, bgmHz(d - 2), 0.05, 1.2); s += l*b; }
+  if (turn === 1 || rest && i%4 === 3) bgmXiao(t, (rest ? [[5, 4], [6, 4]] : L).map(([d, l], k) => ({f:bgmHz(d), d:l*b, v:k ? 0.95 : 1.1})));
+  [1, 0, 0, 0.45, 0.75, 0, 0.5, 0].forEach((v, k) => { if (v) nymHit(t + k*b, 118, 58, v*0.26, 0.38, 320); });
+  if (i%4 === 3) [5, 6, 6.5, 7, 7.5].forEach((k, j) => nymHit(t + k*b, 150, 84, 0.1 + j*0.022, 0.22, 380));      // 每四小節一個過門
+  [2, 6].forEach(k => nymHit(t + k*b, 430, 330, 0.045, 0.09, 900)); if (i%8 === 0) nymGong(t, 0.13);
+  BGM.bar++; BGM.t += 8*b;
+}
 function bgmTick(){
   if (!BGM.ctx) return;
   if (BGM.t < BGM.ctx.currentTime) BGM.t = BGM.ctx.currentTime + 0.1;
-  if (BGM.on) while (BGM.t < BGM.ctx.currentTime + 1.2) bgmBar();      // 關掉時不排新音，省電
-  const want = !BGM.on || (typeof WS !== 'undefined' && WS.play) || (typeof BTV !== 'undefined' && BTV.loud) ? 0 : RIT.on ? 0.12 : 0.42;                      // 念經、參拜時把音樂壓小
-  BGM.out.gain.setTargetAtTime(want, BGM.ctx.currentTime, 0.4);
+  if (BGM.on) while (BGM.t < BGM.ctx.currentTime + 1.2) FEST ? nymBar() : bgmBar();      // 關掉時不排新音，省電
+  const want = !BGM.on || (typeof WS !== 'undefined' && WS.play) ? 0 : (RIT.on ? 0.12 : FEST ? 0.64 : 0.42)*(typeof BTV !== 'undefined' && BTV.loud ? Math.cos(BTV.mix*Math.PI/2) : 1);                      // 念經、參拜時把音樂壓小
+  BGM.out.gain.setTargetAtTime(want, BGM.ctx.currentTime, 0.6);
 }
 function bgmStart(){
   if (!BGM.on) return;
@@ -7084,12 +7106,15 @@ function bgmToggle(){
   BGM.on = !BGM.on;
   try { localStorage.setItem('shiban-music', BGM.on ? '1' : '0'); } catch (e) {}
   if (BGM.on) bgmStart(); else bgmTick();
+  tvTick();                                                // 大螢幕的歌也聽這個開關
   $('musicBtn').textContent = BGM.on ? '🎵 音樂' : '🔇 音樂';
   toast(BGM.on ? '背景音樂：開（按 M 可切換）' : '背景音樂：關（按 M 可切換）');
 }
 $('musicBtn').textContent = BGM.on ? '🎵 音樂' : '🔇 音樂';
 $('musicBtn').onclick = e => { e.stopPropagation(); bgmToggle(); };
 const bgmFirst = e => { if (e.code === 'KeyM' || (e.target && e.target.id === 'musicBtn')) return; if (!BGM.started){ BGM.started = true; bgmStart(); } };   // 瀏覽器規定要等使用者先點一下才能出聲
+const bgmWake = () => { if (BGM.started && BGM.on && BGM.ctx && BGM.ctx.state !== 'running') BGM.ctx.resume().catch(() => {}); };      // 手機要放開手指才算按過；被系統打斷後再碰一下也會接著播
+for (const n of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, bgmWake, true);
 addEventListener('pointerdown', bgmFirst, true); addEventListener('keydown', bgmFirst, true);
 document.addEventListener('visibilitychange', () => { if (!BGM.ctx) return; if (document.hidden) BGM.ctx.suspend(); else BGM.ctx.resume(); });
 function canWorship(){
@@ -10216,7 +10241,9 @@ if (FEST){
 }
 // ===== 格物廣場大螢幕：用 YouTube 官方播放器循環播放（老師 2027-01-02 指定《怎羊》）。不下載影片；換歌只改 BTV.id =====
 // 做法：播放器放在 3D 畫布後面，螢幕那一塊畫成透明的洞，人和樹擋在前面也正確。瀏覽器規定要先靜音才能自動播，有按過畫面就試著開聲音。
-const BTV = {id:'AgCIIro0isg', name:'怎羊', by:'bailing_Shan', W:960, H:540, w:15, h:15*9/16, st:'off', p:null, mute:false, near:false, big:false, loud:false, at:0};
+const BTV = {id:'AgCIIro0isg', name:'怎羊', by:'bailing_Shan', W:960, H:540, w:15, h:15*9/16, st:'off', p:null, mute:false, near:false, big:false, loud:false, at:0, mix:0,      // mix：離廣場多近（0 只有背景音樂，1 只有這首歌）
+  ios:/iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, on:false};      // iPhone 不准網頁調影片音量，只能走近時整個換過去
+const tvQuiet = () => !BTV.want || BTV.mute || !BTV.big && (!BGM.on || (BTV.ios ? !BTV.on : BTV.mix <= 0));
 {
   // 老師 2027-01-02：獨立的螢幕擋到街口，改架在中央螢幕正上方；四面都有畫面，播放器會轉到正對著你的那一面
   const g = BTV.g = new THREE.Group(), steel = mat('#2e353f'), red = mat('#b3161f', noiseTex), tile = mat('#7c1218', tileTex), y = 18.3 + BTV.h/2, R = BTV.w/2 + 0.35, Y1 = y + BTV.h/2; PZ.g.add(g); BTV.y = y; BTV.R = R + 0.06;
@@ -10248,16 +10275,16 @@ function tvStart(){                                          // 第一次走近�
     onError:e => bad(e.data === 101 || e.data === 150 ? '這支影片目前不開放嵌入' : '影片暫時無法播放') }}); };
   if (window.YT && YT.Player) return go(); const old = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { old && old(); go(); }; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => bad('這裡的網路連不上 YouTube'); document.head.append(s);
 }
-function tvSound(){ if (!BTV.p || !BTV.ready) return; if (BTV.mute || !BTV.want){ BTV.p.mute(); BTV.loud = false; } else { if (BTV.p.isMuted()){ BTV.un = Date.now(); BTV.p.unMute(); } BTV.loud = true; } tvBar(); }
-function tvBar(){ const on = BTV.near && BTV.st !== 'bad' && !BTV.big; $('tvb').classList.toggle('on', on); const k = touchMode ? ['', ''] : ['（V）', '（C）']; $('tvm').textContent = (BTV.st === 'play' ? (BTV.mute ? '🔊 開聲音' : '🔇 靜音') : '▶ 播放') + k[0]; $('tvz').textContent = '⛶ 近看' + k[1]; }
+function tvSound(){ if (!BTV.p || !BTV.ready) return; if (tvQuiet()){ if (!BTV.p.isMuted()) BTV.p.mute(); BTV.loud = false; } else { if (BTV.p.isMuted()){ if (Date.now() - (BTV.un || 0) < 1500) return; BTV.un = Date.now(); BTV.p.unMute(); } BTV.loud = true; } tvBar(); }
+function tvBar(){ const on = BTV.near && BTV.st !== 'bad' && !BTV.big; $('tvb').classList.toggle('on', on); const k = touchMode ? ['', ''] : ['（V）', '（C）']; $('tvm').textContent = (BTV.st === 'play' ? (BTV.mute || !BGM.on ? '🔊 開聲音' : '🔇 靜音') : '▶ 播放') + k[0]; $('tvz').textContent = '⛶ 近看' + k[1]; }
 function tvTick(){                                           // 每半秒看一次距離：靠近才播，越遠越小聲，離開就停
-  const fps = mode === 'fps' && player.p && !WS.play && !document.hidden, d = fps ? Math.hypot(player.pos.x - BTV.c.x, player.pos.z - BTV.c.z) : 1e9; BTV.near = BTV.big || d < 42; BTV.want = BTV.big || d < (BTV.want ? 72 : 62);
+  const fps = mode === 'fps' && player.p && !WS.play && !document.hidden, d = fps ? Math.hypot(player.pos.x - BTV.c.x, player.pos.z - BTV.c.z) : 1e9; BTV.near = BTV.big || d < 42; BTV.want = BTV.big || d < (BTV.want ? 72 : 62); const m = BTV.big ? 1 : Math.max(0, Math.min(1, (58 - d)/34)); BTV.on = m > (BTV.on ? 0.35 : 0.5); BTV.mix = BTV.ios ? +BTV.on : m;
   if (BTV.want && !BTV.p && !((SOFT_GL || touchMode && navigator.connection && navigator.connection.saveData) && !BTV.ask)) tvStart(); else if (BTV.want && !BTV.p && BTV.st === 'off') tvPaint('《' + BTV.name + '》', '按「播放」開始');
-  if (BTV.p && BTV.ready){ const s = BTV.p.getPlayerState ? BTV.p.getPlayerState() : -1; if (!BTV.want && s === 1){ BTV.p.pauseVideo(); BTV.loud = false; } else if (BTV.want && !BTV.big && (s === 2 || s === 5 || s === -1) && !(BTV.un && Date.now() - BTV.un < 1500)){ if (BTV.mute || s !== 2) BTV.p.mute(); BTV.p.playVideo(); } if (BTV.want && s === 1){ if (!BTV.mute && BTV.p.isMuted && BTV.p.isMuted() && !BTV.un) tvSound(); BTV.loud = !BTV.mute; BTV.p.setVolume(Math.round(BTV.big ? 80 : Math.pow(Math.max(0.05, Math.min(1, 1 - (d - 14)/52)), 1.4)*75)); } }
+  if (BTV.p && BTV.ready){ const s = BTV.p.getPlayerState ? BTV.p.getPlayerState() : -1; if (!BTV.want && s === 1){ BTV.p.pauseVideo(); BTV.loud = false; } else if (BTV.want && !BTV.big && (s === 2 || s === 5 || s === -1) && !(BTV.un && Date.now() - BTV.un < 1500)){ if (BTV.mute || s !== 2) BTV.p.mute(); BTV.p.playVideo(); } if (BTV.want && s === 1){ BTV.p.setVolume(Math.round(BTV.big ? 80 : Math.sin(BTV.mix*Math.PI/2)*75)); tvSound(); } else BTV.loud = false; } else BTV.loud = false;      // 影片真的在出聲，背景音樂才讓開
   tvBar();
 }
 function tvBig(on){ if (on && BTV.st === 'bad') return window.open('https://www.youtube.com/watch?v=' + BTV.id, '_blank', 'noopener'); if (on === BTV.big) return; BTV.big = on; if (on){ freeMouse(); BTV.ask = true; } document.body.classList.toggle('tvbig', on); tvTick(); if (on){ BTV.mute = false; tvSound(); } tvPlace(); if (!on) relock(); }
-$('tvm').onclick = () => { if (BTV.st !== 'play'){ BTV.ask = true; BTV.mute = false; if (BTV.p) BTV.p.playVideo(); tvTick(); return; } BTV.mute = !BTV.mute; BTV.un = 0; tvSound(); if (!BTV.mute) BTV.p.playVideo(); $('tvm').blur(); };
+$('tvm').onclick = () => { if (BTV.st !== 'play'){ BTV.ask = true; BTV.mute = false; if (BTV.p) BTV.p.playVideo(); tvTick(); return; } if (BTV.mute || !BGM.on){ BTV.mute = false; if (!BGM.on) bgmToggle(); } else BTV.mute = true; BTV.un = 0; tvSound(); if (!BTV.mute) BTV.p.playVideo(); $('tvm').blur(); };
 $('tvz').onclick = () => tvBig(true); $('tvq').onclick = () => tvBig(false);
 addEventListener('keydown', e => { if (e.code === 'Escape' && BTV.big){ e.preventDefault(); tvBig(false); } else if ((e.code === 'KeyV' || e.code === 'KeyC') && !e.repeat && BTV.near && !BTV.big && BTV.st !== 'bad' && mode === 'fps' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) e.code === 'KeyC' ? tvBig(true) : $('tvm').onclick(); });
 function tvFace(){                                           // 換到正對鏡頭的那一面（在轉角附近先不換，才不會一直跳）
@@ -10584,7 +10611,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'a622997057', at:0};
+const VER = {id:'b6f277c106', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
