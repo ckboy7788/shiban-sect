@@ -6651,6 +6651,8 @@ const gsBack = () => { GX.view = 'home'; GX.run = null; renderGs(); };
 const gsHead = q => `<b>${esc(gsExam(q.exam))}</b>・第 ${q.no} 題・${esc(gsUnit(q.unit))}${q.lv ? '・' + esc(q.lv) : ''}`;
 const gsStem = (q, t) => q.g ? `<div class="qpaper gstem" data-gg="${esc(q.g)}">${t || '載入題組中…'}</div>` : '';
 const gsStems = B => B.querySelectorAll('[data-gg]').forEach(el => fillQ(el, el.dataset.gg));
+// 「承第 13 題」：把前一題也放在上面，隨機抽到時才看得懂
+function gsPrev(q, box, shown){ getQ(q.id).then(d => { const t = d.html.replace(/<[^>]+>/g, ''), m = t.match(/承\s*(?:上\s*題|第?\s*(\d+)\s*[.．]?\s*題)/); if (!m || !box.isConnected) return; const no = m[1] ? +m[1] : q.no - 1, v = GX.qs.find(x => x.exam === q.exam && x.no === no); if (!v || v === shown) return; const e = document.createElement('div'), b = document.createElement('div'), c = document.createElement('b'); e.className = 'qpaper gstem'; c.textContent = `前一題（第 ${no} 題）`; e.append(c, b); box.before(e); fillQ(b, v.id); }, () => {}); }
 function gsStart(){ const L = gsHit(); for (let i = L.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i + 1)); [L[i], L[j]] = [L[j], L[i]]; } GX.run = {qs:L.slice(0, GS_RUN), i:0, pick:new Set(), done:null, log:[]}; GX.view = 'q'; renderGs(); }
 function gsQ(){
   const r = GX.run, B = $('tbody'), q = r.qs[r.i]; B.scrollTop = 0;
@@ -6658,7 +6660,7 @@ function gsQ(){
   const D = r.done;
   B.innerHTML = `<div class="qhead"><span>${gsHead(q)}</span><span>${r.i + 1}／${r.qs.length}・${KIND[q.k]}</span></div>${gsStem(q)}<div class="qpaper" id="qimg">載入題目中…</div><div class="picks">${[...'ABCDE'].map(x => `<button class="btn${D ? D.a.includes(x) ? ' right' : D.p.includes(x) ? ' wrong' : '' : r.pick.has(x) ? ' on' : ''}" data-pk="${x}"${D ? ' disabled' : ''}>${x}</button>`).join('')}</div>` +
     (D ? `<div class="res ${D.ok ? 'ok' : 'no'}">${D.ok ? '✔ 答對了！' : '✘ 答錯了'}・正確答案：${esc(D.a)}${D.ok ? '' : '・你選 ' + esc(D.p)}</div><div class="qpaper">${solHtml(D)}</div><div class="tbtns"><button class="btn gold" id="gsnx">${r.i + 1 < r.qs.length ? '下一題' : '看結果'}</button></div>` : '<div class="tbtns"><button class="btn" id="gsbk">先離開</button><button class="btn gold" id="gssd" disabled>送出答案</button></div>');
-  fillQ($('qimg'), q.id); gsStems(B); const nx = r.qs[r.i + 1]; if (nx) getQ(nx.id).catch(() => {});
+  fillQ($('qimg'), q.id); gsStems(B); gsPrev(q, $('qimg')); const nx = r.qs[r.i + 1]; if (nx) getQ(nx.id).catch(() => {});
   if (D) return $('gsnx').onclick = () => { r.i++; r.pick = new Set(); r.done = null; gsQ(); };
   let ready = false; const sync = () => { if (GX.run !== r || r.qs[r.i] !== q || r.done || !$('gssd')) return; B.querySelectorAll('[data-pk]').forEach(b => b.classList.toggle('on', r.pick.has(b.dataset.pk))); $('gssd').disabled = !ready || r.busy || !r.pick.size; }; getQ(q.id).then(() => { ready = true; sync(); }, () => {});
   B.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const x = b.dataset.pk; if (q.k === 'multi') r.pick.has(x) ? r.pick.delete(x) : r.pick.add(x); else r.pick = new Set([x]); sync(); });
@@ -6676,7 +6678,7 @@ function gsList(){
   B.innerHTML = `<div class="qhead"><span>${[GX.f.sub, GX.f.unit && gsUnit(GX.f.unit), GX.f.exam && gsExam(GX.f.exam)].filter(Boolean).map(esc).join('・') || '全部'}・${L.length} 題</span><button class="btn" id="gsbk">回學測塔</button></div>` +
     qs.map((q, i) => `<div style="margin:14px 0"><div class="qhead"><span>${gsHead(q)}</span><span>${KIND[q.k].split('（')[0]}${TW.ok.has(q.id) ? '・<span style="color:#8fe3a1">✔ 答對</span>' : TW.att.has(q.id) ? '・<span style="color:#ff9a8a">✘ 答錯</span>' : ''}</span></div>${i && qs[i - 1].g === q.g ? '' : gsStem(q)}<div class="qpaper" data-qi="${i}">往下捲動就會載入</div><div class="qpaper" data-sl="${i}">${towerBoss() || TW.att.has(q.id) ? `<button class="btn" data-sb="${i}">看答案與詳解</button>` : '<small>作答後才看得到答案與詳解</small>'}</div></div>`).join('') +
     (last ? `<div class="tbtns"><button class="btn" id="pgp"${GX.page ? '' : ' disabled'}>上一頁</button><span style="align-self:center">${GX.page + 1}／${last + 1}</span><button class="btn" id="pgn"${GX.page < last ? '' : ' disabled'}>下一頁</button></div>` : '');
-  B.scrollTop = 0; $('gsbk').onclick = gsBack; gsStems(B); B.querySelectorAll('[data-sb]').forEach(b => b.onclick = () => showSol(b.parentNode, qs[+b.dataset.sb].id));
+  B.scrollTop = 0; $('gsbk').onclick = gsBack; gsStems(B); qs.forEach((q, i) => { new IntersectionObserver((E, o) => { if (E[0].isIntersecting){ o.disconnect(); gsPrev(q, B.querySelector(`[data-qi="${i}"]`), qs[i - 1]); } }, {root:B, rootMargin:'300px'}).observe(B.querySelector(`[data-qi="${i}"]`)); }); B.querySelectorAll('[data-sb]').forEach(b => b.onclick = () => showSol(b.parentNode, qs[+b.dataset.sb].id));
   if (last){ $('pgp').onclick = () => { GX.page--; gsList(); }; $('pgn').onclick = () => { GX.page++; gsList(); }; } lazyRows(B, qs, false);
 }
 // ----- 放入題目：一場考試一個檔 {exam, units, groups, qs, ans}，先列出會動到什麼，按確認才寫入 -----
@@ -6688,13 +6690,14 @@ async function gsPlan(files){
     const S = {file:f.name, bad:[], put:[], del:[], rows:{}, groups:{}, add:0, mod:0}; sets.push(S);
     try {
       const j = JSON.parse(await f.text()), E = j.exam; if (!E || !E.id || !E.name || !Array.isArray(j.qs) || !j.ans) throw new Error('不是學測塔的題目檔'); if (sets.some(o => o !== S && o.exam && o.exam.id === E.id)) throw new Error('同一場考試選了兩次');
+      const none = new Set();                          // 只是前後相連、沒有共同題幹的題組
       S.exam = {id:String(E.id), name:String(E.name), year:+E.year || 0, org:String(E.org || '')}; S.units = Object.fromEntries((j.units || []).map(u => [u.id, [u.subj, u.name]]));
-      for (const [id, h] of Object.entries(j.groups || {})){ if (!idOk(id) || !h || big(h) > 9e5 || GX.groups[id] && GX.groups[id][0] !== S.exam.id){ S.bad.push(id); continue; } const qd = {html:h, kind:'group', src:'原題', open:true}, s = await sha(qd); S.groups[id] = [S.exam.id, s]; if (!GX.groups[id] || GX.groups[id][1] !== s) S.put.push({id, qd, size:big(h)}); }
+      for (const [id, h] of Object.entries(j.groups || {})){ if (h === ''){ none.add(id); continue; } if (!idOk(id) || !h || big(h) > 9e5 || GX.groups[id] && GX.groups[id][0] !== S.exam.id){ S.bad.push(id); continue; } const qd = {html:h, kind:'group', src:'原題', open:true}, s = await sha(qd); S.groups[id] = [S.exam.id, s]; if (!GX.groups[id] || GX.groups[id][1] !== s) S.put.push({id, qd, size:big(h)}); }
       for (const q of j.qs){
         const a = j.ans[q.id], ch = q.kind === 'single' || q.kind === 'multi', old = GX.rows[q.id];
-        if (!idOk(q.id) || !a || S.rows[q.id] || S.groups[q.id] || !(q.no > 0) || !GX.subs.includes(q.subj) || !S.units[q.unit] && !GX.units[q.unit] || !KIND[q.kind] || !q.html || q.group && !S.groups[q.group] || (ch ? !/^[A-E]{1,5}$/.test(a.a) || q.kind === 'single' && a.a.length > 1 : false) || big(q.html) > 9e5 || big(a.sol || '') > 9e5 || old && old[0] !== S.exam.id){ S.bad.push(q.id); if (old && old[0] === S.exam.id) S.rows[q.id] = old; continue; }
+        if (!idOk(q.id) || !a || S.rows[q.id] || S.groups[q.id] || !(q.no > 0) || !GX.subs.includes(q.subj) || !S.units[q.unit] && !GX.units[q.unit] || !KIND[q.kind] || !q.html || q.group && !S.groups[q.group] && !none.has(q.group) || (ch ? !/^[A-E]{1,5}$/.test(a.a) || q.kind === 'single' && a.a.length > 1 : false) || big(q.html) > 9e5 || big(a.sol || '') > 9e5 || old && old[0] !== S.exam.id){ S.bad.push(q.id); if (old && old[0] === S.exam.id) S.rows[q.id] = old; continue; }
         const qd = {html:q.html, unit:q.unit, kind:q.kind, level:q.level || '', src:q.src === '改編' || q.src === '自製' ? q.src : '原題', open:true}, ad = {a:ch ? [...new Set(a.a)].sort().join('') : '', sol:a.sol || '', open:true}, h = await sha([qd, ad]);
-        S.rows[q.id] = [S.exam.id, +q.no, q.subj, q.unit, q.kind, q.level || '', q.group || '', h]; if (!old || old[7] !== h){ S.put.push({id:q.id, qd, ad, size:big(q.html) + big(ad.sol)}); old ? S.mod++ : S.add++; }
+        S.rows[q.id] = [S.exam.id, +q.no, q.subj, q.unit, q.kind, q.level || '', S.groups[q.group] ? q.group : '', h]; if (!old || old[7] !== h){ S.put.push({id:q.id, qd, ad, size:big(q.html) + big(ad.sol)}); old ? S.mod++ : S.add++; }
       }
       for (const r of Object.values(S.rows)) if (r[6] && !S.groups[r[6]] && GX.groups[r[6]]) S.groups[r[6]] = GX.groups[r[6]];      // 有問題的題目保留舊版，題組也要跟著留
       S.del = [...Object.keys(GX.rows).filter(id => GX.rows[id][0] === S.exam.id && !S.rows[id]), ...Object.keys(GX.groups).filter(id => GX.groups[id][0] === S.exam.id && !S.groups[id])];
@@ -9429,7 +9432,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'dad44e5b38', at:0};
+const VER = {id:'8ce5ac71fc', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
