@@ -934,9 +934,9 @@ function finishXmas(){
 }
 
 // ===== 手機記憶體：看板的圖走近要畫的時候才產生，交給顯示卡後就放掉（全部先畫好要 540 MB，iPhone 會當掉） =====
-const PHONE = matchMedia('(hover: none) and (pointer: coarse)').matches, LZ = {on:new Map(), max:(PHONE ? 40 : 400)*1048576, sum:0};
+const PHONE = matchMedia('(hover: none) and (pointer: coarse)').matches, LZ = {on:new Map(), max:(PHONE ? 40 : 640)*1048576, sum:0};
 function lazyTexs(n, w, h, draw){                          // draw(g1, g2…)：在 w×h 的座標上畫；之後要重畫只要設 needsUpdate
-  const q = PHONE && Math.max(w, h) > 300 ? 0.6 : 1, W = Math.max(1, Math.round(w*q)), H = Math.max(1, Math.round(h*q)), cs = Array(n).fill(null);
+  const q = PHONE ? (Math.max(w, h) > 300 ? 0.6 : 1) : Math.max(w, h) > 700 ? 0.75 : 1, W = Math.max(1, Math.round(w*q)), H = Math.max(1, Math.round(h*q)), cs = Array(n).fill(null);
   return cs.map((_, k) => {
     const t = new THREE.CanvasTexture(null); t.lazy = true; t.anisotropy = 4;
     Object.defineProperty(t, 'image', {configurable:true, set(){}, get(){
@@ -948,10 +948,20 @@ function lazyTexs(n, w, h, draw){                          // draw(g1, g2…)：
   });
 }
 const lazyTex = (w, h, draw) => lazyTexs(1, w, h, draw)[0];
-function lazyTrim(){
-  if (LZ.sum <= LZ.max) return; const now = performance.now(); if (now - (LZ.at || -1e9) < 2500) LZ.max = Math.min(LZ.max*1.4, (PHONE ? 90 : 900)*1048576);              // 剛放掉又滿了，表示眼前就要這麼多，別一直重畫
-  LZ.at = now; [...LZ.on.keys()].forEach(t => t.dispose());
-}     // 走過的看板累積太多就全部放掉，看得到的下一格會自己重畫
+// 走到之前先備好：每格只花一點時間，把附近還沒畫的看板由近到遠畫好；太久沒看到又佔位子的才放掉。這樣走路時不會臨時畫一批而頓一下
+LZ.near = PHONE ? 70 : 340; LZ.at = []; LZ.q = []; LZ.tick = 0;
+function lazyScan(){                                       // 場景蓋好後記下每塊看板的位置
+  LZ.at = []; const see = t => t && t.lazy, v = new THREE.Vector3(), once = new Set();
+  scene.traverse(o => { if (!o.isMesh && !o.isSprite) return; const T = [].concat(o.material).reduce((a, m) => a.concat([m.map, m.emissiveMap].filter(Boolean)), []); if (!T.length) return;
+    v.setFromMatrixPosition(o.matrixWorld); T.forEach(t => { if (!t.lazy){ if (once.has(t)) return; once.add(t); } LZ.at.push({t, o, x:v.x, z:v.z}); }); if (!T.some(see)) return; o.onBeforeRender = () => { const n = LZ.tick; [].concat(o.material).forEach(m => { if (see(m.map)) m.map.used = n; if (see(m.emissiveMap)) m.emissiveMap.used = n; }); }; });
+}
+function lazyWarm(x, z, ms){
+  const n = ++LZ.tick; if (n%30 === 1 && LZ.at.length){
+    const R = !PHONE && mode === 'overview' ? 900 : LZ.near; LZ.q = LZ.sum > LZ.max*0.85 ? [] : LZ.at.filter(a => !LZ.on.has(a.t) && !a.ok && a.o.parent && Math.abs(a.x - x) < R && Math.abs(a.z - z) < R).sort((a, b) => Math.hypot(b.x - x, b.z - z) - Math.hypot(a.x - x, a.z - z));
+    if (LZ.sum > LZ.max) for (const t of [...LZ.on.keys()].filter(t => n - (t.used || 0) > (PHONE ? LZ.sum > LZ.max*1.5 ? 4 : 45 : 240)).sort((a, b) => (a.used || 0) - (b.used || 0))){ if (LZ.sum < LZ.max*0.7) break; t.dispose(); }
+  }
+  const t0 = performance.now(); while (LZ.q.length && performance.now() - t0 < ms){ const a = LZ.q.pop(); if (!LZ.on.has(a.t)){ a.t.used = n; if (!a.t.lazy) a.ok = true; renderer.initTexture(a.t); } }
+}
 function textCanvas(lines, w, h, bg, border){
   return lazyTex(w, h, g => {
     if (bg){ g.fillStyle = bg; g.fillRect(0,0,w,h); }
@@ -10408,6 +10418,7 @@ function shown(o){ for (; o; o = o.parent){ if (!o.visible) return false; if (o 
 function sameAs(s){                                        // 這個方塊和合併時一模一樣嗎
   const m = s.m, a = m.matrixWorld.elements, b = s.w, p = m.position, q = m.quaternion, c = m.scale, l = s.l;
   if (m.material !== s.mat || p.x !== l[0] || p.y !== l[1] || p.z !== l[2] || q.x !== l[3] || q.y !== l[4] || q.z !== l[5] || q.w !== l[6] || c.x !== l[7] || c.y !== l[8] || c.z !== l[9]) return false;
+  if (BATCH.par){ if (!m.parent) return false; m.matrixWorld.multiplyMatrices(m.parent.matrixWorld, m.matrix); }       // 平常不更新位置，巡到它才算一次
   for (let i = 0; i < 16; i++) if (Math.abs(a[i] - b[i]) > 1e-4) return false;
   return shown(m);
 }
@@ -10448,11 +10459,21 @@ function batchBuild(){
     geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(U, 2)); geo.setIndex(new THREE.BufferAttribute(I, 1)); geo.computeBoundingSphere();
     scene.add(big);
   }
-  BATCH.snap = null; BATCH.done = true;
+  BATCH.snap = null; BATCH.done = true; lazyScan();
+  const own = new Map(); for (const s of BATCH.src) (own.get(s.m.parent) || own.set(s.m.parent, []).get(s.m.parent)).push(s.m);
+  BATCH.par = [...own.keys()].map(o => slim({o, all:null, live:null, n:-1})); BATCH.par.forEach(p => { BATCH.pm.set(p.o, p); });
+}
+// 合併過的三萬多個小方塊不用每格都走一遍：畫的那一下先從清單拿開，畫完放回去，其他程式看不出差別
+BATCH.pm = new Map();
+function slim(p){ p.all = p.o.children; p.n = p.all.length; p.live = p.all.filter(m => m.layers.mask !== 2); return p; }
+function drawScene(){
+  if (mode === 'interior' || !BATCH.par) return renderer.render(mode === 'interior' ? inScene : scene, camera);
+  for (const p of BATCH.par){ if (p.o.children !== p.all || p.all.length !== p.n || p.dirty){ slim(p); p.dirty = false; } p.o.children = p.live; }
+  try { renderer.render(scene, camera); } finally { for (const p of BATCH.par) p.o.children = p.all; }
 }
 function batchOut(s){                                      // 抽出來：大塊裡的那一段縮成一點，原本的方塊恢復自己畫
   const ix = s.big.geometry.index; for (let i = 0; i < s.n; i++) ix.array[s.at + i] = ix.array[s.at]; ix.needsUpdate = true;
-  s.m.layers.mask = 1; s.m.matrixAutoUpdate = true; s.m.updateMatrix(); BATCH.out++;
+  s.m.layers.mask = 1; s.m.matrixAutoUpdate = true; s.m.updateMatrix(); BATCH.out++; const p = BATCH.pm && BATCH.pm.get(s.m.parent); if (p) p.dirty = true;
 }
 function batchWatch(n){
   const L = BATCH.src;
@@ -10464,7 +10485,7 @@ function batchWatch(n){
 }
 // ----- 畫質：自動／流暢／精緻 -----
 const VIEW = {mode:'auto', lv:0, ms:[], good:0, hold:0, frame:0};
-const VIEW_LV = [PHONE ? {px:1.6, map:1024, every:3, far:700} : {px:2, map:4096, every:2, far:1500}, PHONE ? {px:1.25, map:1024, every:4, far:520} : {px:1.25, map:2048, every:3, far:1500}, {px:0.85, map:0, every:0, far:420}, {px:0.6, map:0, every:0, far:230}];
+const VIEW_LV = [PHONE ? {px:1.6, map:1024, every:3, far:700} : {px:2, map:4096, every:3, far:1500}, PHONE ? {px:1.25, map:1024, every:4, far:520} : {px:1.25, map:2048, every:3, far:1500}, {px:0.85, map:0, every:0, far:420}, {px:0.6, map:0, every:0, far:230}];
 const viewKeep = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
 const FOG0 = [scene.fog.near, scene.fog.far];
 function setView(lv){
@@ -10479,7 +10500,7 @@ function viewMode(m){
   $('viewBtn').textContent = '畫面：' + {auto:'自動', fast:'流暢', fine:'精緻'}[m];
 }
 function updateView(raw){
-  VIEW.frame++; const q = VIEW_LV[VIEW.lv]; if (VIEW.frame % 40 === 0) lazyTrim();
+  VIEW.frame++; const q = VIEW_LV[VIEW.lv]; if (BATCH.done && mode !== 'interior'){ const w = mode === 'overview' ? {x:0, z:120} : player.pos; if ((!PHONE || mode === 'overview' || VIEW.frame % 2)) lazyWarm(w.x, w.z, mode === 'overview' ? (PHONE ? 6 : 12) : PHONE ? 1 : 2); }
   if (q.map && VIEW.frame % q.every === 0) renderer.shadowMap.needsUpdate = true;
   const far = mode === 'fps' ? q.far : 1500;                 // 走路時遠處隱入霧中，全景照常
   if (camera.far !== far){ camera.far = far; camera.updateProjectionMatrix(); const s = far < 1500; scene.fog.near = s ? far*0.45 : FOG0[0]; scene.fog.far = s ? far*0.97 : FOG0[1]; }
@@ -10563,7 +10584,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'b9844ebfe4', at:0};
+const VER = {id:'a622997057', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
@@ -10704,7 +10725,7 @@ renderer.setAnimationLoop(() => {
     controls.update();
   } else { updateFPS(dt); updateRitual(dt); }
   updateView(raw); updateHowto(raw); camera.updateMatrixWorld(); tvPlace();
-  renderer.render(mode === 'interior' ? inScene : scene, camera);
+  drawScene();
 });
 </script>
 <script>
