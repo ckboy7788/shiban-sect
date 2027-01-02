@@ -456,6 +456,9 @@ body:has(#fab.rig.on) #tzoomIn,body:has(#fab.rig.on) #tzoomOut,body:has(#fab.rig
 #west.rank{width:min(640px,calc(100vw - 24px))}#wsB .wst{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:15px}#wsB .wst th{text-align:left;color:#ffe3a0;font-weight:700}#wsB .wst :is(th,td){padding:7px 8px;border-bottom:1px solid var(--line)}#wsB .wst .me td{color:#ffd76a;font-weight:700;background:rgba(226,181,82,.14)}#wsB .wstb{margin-bottom:8px}#wsB .wstb .btn{min-height:38px;padding:5px 11px}
 #wsg{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:#0d1512;color:#f4ecd8}#wsg.on{display:flex}#wsgb{display:flex;align-items:center;gap:12px;padding:4px max(10px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left));background:#24140c;border-bottom:1px solid #c9962f;font-size:15px}#wsgb b{color:#f2cf73}#wsgb span{flex:1}#wsgb .btn{margin:0;padding:4px 12px;min-height:30px}#wsgf{flex:1;width:100%;border:0;min-height:0}body:has(#wsg.on) #toast{z-index:61}
 #rankBtn{position:fixed;right:12px;top:100px;padding:8px 12px;font-size:13px;color:var(--text);cursor:pointer;display:none;z-index:16}body.fps #rankBtn{display:block;top:280px}body.fps:not(.touch) #ckHome{top:326px}body.touch.fps:not(.tmenu) #rankBtn{display:none}body:has(#tower.on) #rankBtn,body:has(#gate.on) #rankBtn{display:none}
+#tvw{position:fixed;inset:0;overflow:hidden;visibility:hidden;background:#000}#c{position:relative}#tvc{position:absolute;left:0;top:0;transform-style:preserve-3d;transform-origin:50% 50%}#tvo{position:absolute;left:0;top:0;width:960px;height:540px;transform-style:preserve-3d}#tvo iframe{display:block;border:0;width:100%;height:100%}
+#tvb{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:16;display:none;gap:8px}#tvb.on{display:flex}body:not(.fps) #tvb{display:none}#tvb .btn{min-height:40px;padding:6px 14px;background:rgba(24,18,14,.86)}body.touch #tvb{bottom:auto;top:76px}
+#tvx{display:none}body.tvbig #tvw{z-index:40;visibility:visible;background:rgba(0,0,0,.9)}body.tvbig #tvc{inset:0;width:auto!important;height:auto!important}body.tvbig #tvo{left:50%;top:calc(50% - 26px);transform:translate(-50%,-50%)!important;width:min(1200px,calc(100vw - 24px),calc((100vh - 110px)*1.7778));height:auto;aspect-ratio:16/9}body.tvbig #tvx{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:41;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;color:#fff;font-size:15px}#tvx .btn{min-height:40px;padding:6px 16px;display:inline-flex;align-items:center}
 /* ===== 手機操作（body.touch）：左下移動、右下互動，其餘收起來，中間和上方留給畫面；電腦版不受影響 ===== */
 body.touch.fps #fpsTarget,body.touch.fps #tpause,body.touch.fps:not(.tinfo) #fpsInfo{display:none!important}
 body.touch.fps #fpsInfo{left:12px;top:12px;transform:none;max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#ffe3a0}
@@ -787,7 +790,7 @@ const SOFT_GL = (() => {            // 瀏覽器沒用到顯示卡、改由 CPU 
   try { const g = document.createElement('canvas').getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(n); } catch (e) { return false; }
 })();
 const renderer = (() => {
-  try { return new THREE.WebGLRenderer({canvas, antialias:!SOFT_GL, powerPreference:'high-performance'}); }
+  try { return new THREE.WebGLRenderer({canvas, alpha:true, antialias:!SOFT_GL, powerPreference:'high-performance'}); }
   catch (e) { GW.noGL = true; const m = $('bootMsg'); if (m){ m.style.display = 'flex'; m.textContent = '這個瀏覽器目前不能顯示 3D 畫面。請到瀏覽器「設定 → 系統」開啟「圖形加速」，重新開啟瀏覽器後再進來；也可以改用手機。'; } throw e; }
 })();
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -804,14 +807,14 @@ const FEST = (() => {
   const start = new Date(y - 1, 11, 25), end = new Date(y, cny.getMonth(), cny.getDate() + 15);
   return now >= start && now < end ? {y, ny:new Date(y, 0, 1), cny, animal:'鼠牛虎兔龍蛇馬羊猴雞狗豬'[(y - 4) % 12]} : null;
 })();
-function festText(){                                     // 倒數看板：先跨年，再倒數春節
+const festNight = () => { const d = (Date.now() - FEST.cny)/864e5; return d >= -1 && d < 3 || d >= 14 && d < 15; };
+function festText(){                                     // 看板：元旦以前倒數跨年，之後倒數農曆新年
   const n = Date.now(), left = d => { const s = Math.max(0, Math.floor((d - n)/1000)), p = x => String(x).padStart(2, '0'); return `${Math.floor(s/86400)} 天 ${p(Math.floor(s/3600)%24)}:${p(Math.floor(s/60)%60)}:${p(s%60)}`; };
   if (n < +FEST.ny) return ['跨年倒數', left(FEST.ny)];
-  if (n < +FEST.ny + 3*864e5) return [FEST.y + ' 新年快樂', '距離春節 ' + left(FEST.cny)];
-  if (n < +FEST.cny) return ['春節倒數', left(FEST.cny)];
+  if (n < +FEST.cny) return ['農曆新年倒數', left(FEST.cny)];
   return ['恭賀新禧', FEST.animal + '年行大運'];
 }
-const festGreet = () => Date.now() < +FEST.ny ? '跨年快樂！' : Date.now() < +FEST.cny ? '新年快樂！' : '恭喜發財！';
+const festGreet = () => Date.now() < +FEST.ny ? '跨年快樂！' : Date.now() < +FEST.cny ? `${FEST.animal}年快到了，先拜個早年！` : FEST.animal === '羊' ? '三羊開泰，恭喜發財！' : '恭喜發財！';
 
 const XMAS = false && (() => {
   const q = /[?&]xmas=([01])/.exec(location.search); if (q) return q[1] === '1';
@@ -6891,7 +6894,7 @@ function bgmTick(){
   if (!BGM.ctx) return;
   if (BGM.t < BGM.ctx.currentTime) BGM.t = BGM.ctx.currentTime + 0.1;
   if (BGM.on) while (BGM.t < BGM.ctx.currentTime + 1.2) bgmBar();      // 關掉時不排新音，省電
-  const want = !BGM.on || (typeof WS !== 'undefined' && WS.play) ? 0 : RIT.on ? 0.12 : 0.42;                      // 念經、參拜時把音樂壓小
+  const want = !BGM.on || (typeof WS !== 'undefined' && WS.play) || (typeof BTV !== 'undefined' && BTV.loud) ? 0 : RIT.on ? 0.12 : 0.42;                      // 念經、參拜時把音樂壓小
   BGM.out.gain.setTargetAtTime(want, BGM.ctx.currentTime, 0.4);
 }
 function bgmStart(){
@@ -8948,7 +8951,7 @@ function drawScreen(){                                 // 螢幕：節慶期間�
   const now = Date.now(), p = x => String(x).padStart(2, '0'); let head, foot, unit;
   const cd = d => { const s = Math.max(0, Math.floor((d - now)/1000)); return [[Math.floor(s/86400), '天'], [p(Math.floor(s/3600)%24), '時'], [p(Math.floor(s/60)%60), '分'], [p(s%60), '秒']]; }, D = new Date(), clock = () => [[p(D.getHours()), '時'], [p(D.getMinutes()), '分'], [p(D.getSeconds()), '秒']];
   if (FEST && now < +FEST.ny){ head = '跨年倒數'; unit = cd(FEST.ny); foot = '一起迎接 ' + FEST.y + ' 年'; }
-  else if (FEST && now < +FEST.cny){ head = now < +FEST.ny + 3*864e5 ? '新年快樂' : '春節倒數'; unit = cd(FEST.cny); foot = '距離' + FEST.animal + '年春節'; }
+  else if (FEST && now < +FEST.cny){ head = '農曆新年倒數'; unit = cd(FEST.cny); foot = `${FEST.cny.getMonth() + 1} 月 ${FEST.cny.getDate()} 日　迎接${FEST.animal}年`; }
   else { head = FEST ? '恭賀新禧' : '格物廣場'; unit = clock(); foot = `${D.getMonth() + 1} 月 ${D.getDate()} 日　星期${'日一二三四五六'[D.getDay()]}`; }
   const key = head + unit.join(); if (key === PZ.last) return; PZ.last = key;
   const g = PZ.cv.getContext('2d'), W = 768, H = 448, l = g.createLinearGradient(0, 0, W, H), F = '"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif'; l.addColorStop(0, '#0d1b3e'); l.addColorStop(0.55, '#3a1d5c'); l.addColorStop(1, '#8a2a4c'); g.fillStyle = l; g.fillRect(0, 0, W, H);
@@ -9192,7 +9195,7 @@ async function loadBoards(){
   ]);
 }
 drawBoards(); loadBoards(); setInterval(() => { if (!document.hidden) loadBoards(); }, 18e5);
-// ===== 跨年＋春節佈置 =====
+// ===== 農曆新年佈置 =====
 const FS = {sky:[], lion:[], fw:null};
 if (FEST){
   const red = mat('#c8202a', noiseTex), gold = M.gold, black = '#1a1210', TAU = Math.PI*2;
@@ -9243,7 +9246,7 @@ function updateFest(dt, t){
   if (mode === 'interior') return;
   FS.sky.forEach((s, i) => { s.y += s.v*dt; if (s.y > 150) s.y = -36; FS.d.position.set(s.x + Math.sin(t*0.3 + s.p)*4, s.y, s.z); FS.d.scale.setScalar(1.3); FS.d.updateMatrix(); FS.skyIm.setMatrixAt(i, FS.d.matrix); }); FS.skyIm.instanceMatrix.needsUpdate = true;
   FS.lion.forEach(l => { const k = t*5 + l.ph, j = Math.abs(Math.sin(k*0.5)); l.g.position.y = j*0.35; l.h.rotation.set(Math.sin(k)*0.22, Math.sin(k*0.4)*0.45, Math.sin(k*0.7)*0.12); l.jaw.rotation.x = 0.15 + Math.max(0, Math.sin(k*2))*0.3; l.legs.forEach((e, i) => e.rotation.x = Math.sin(k + (i%3 ? 0 : Math.PI))*0.4); l.tail.rotation.y = Math.sin(k*2)*0.6; });
-  const f = FS.fw, still = matchMedia('(prefers-reduced-motion:reduce)').matches; if (still) return;
+  const f = FS.fw, still = matchMedia('(prefers-reduced-motion:reduce)').matches; if (still || !festNight()) return;      // 煙火只在除夕到初三、元宵放
   f.b.forEach((e, n) => { const was = e.t; e.t += dt; if (e.t < 0) return; if (was < 0 || e.t > e.life) launch(e); const u = e.t/e.life, ex = 1 - Math.pow(1 - Math.min(1, u*1.25), 3), fade = Math.max(0, 1 - u*u);
     for (let i = 0; i < f.NP; i++){ const k = (n*f.NP + i)*3, tw = fade*(u > 0.55 && (i + (t*12 | 0))%3 === 0 ? 0.3 : 1); f.pos[k] = e.o.x + e.dir[i*3]*ex; f.pos[k + 1] = e.o.y + e.dir[i*3 + 1]*ex - 14*u*u; f.pos[k + 2] = e.o.z + e.dir[i*3 + 2]*ex; f.col[k] = e.c.r*tw; f.col[k + 1] = e.c.g*tw; f.col[k + 2] = e.c.b*tw; } });
   f.g.attributes.position.needsUpdate = f.g.attributes.color.needsUpdate = true;
@@ -9864,6 +9867,150 @@ function wsPaint(){                                          // 門口的榜：�
 wsPaint(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(wsPaint);
 TOWN_FX.push(t => { if (t - (WSC.tk || 0) < 5 && t > (WSC.tk || 0)) return; WSC.tk = t; if (!wsMem() || mode === 'overview' || !player.p) return; if (wsSt().pend.length && !WSC.first){ WSC.first = true; wsSync(); } if (Math.abs(player.pos.z - PLZ.z + 30) < 130 && player.pos.x < -20 && player.pos.x > -230) wsLoad(); });
 addEventListener('keydown', e => { if (e.code !== 'KeyL' || e.repeat || WS.play || mode === 'overview' || !player.p || /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) || $('gate').classList.contains('on')) return; wsOn() ? wsClose() : openRank(); });
+// ===== 農曆新年：年貨大街、羊年主燈、財神發紅包（老師 2027-01-02：跨年結束了，改布置農曆新年，西大街要有年貨大街的感覺） =====
+// 貨物定義一直都在（節慶過後行囊裡還能用）；攤位和布置只在節慶期間（season.js 的 FEST）出現
+const NY = {fx:[], stalls:[], folk:[]};
+{
+  const M1 = c => typeof c === 'string' ? mat(c) : c, C = (w, h, d, c, x, y, z, g) => cube(w, h, d, M1(c), x, y, z, g, false), ball = (r, c, x, y, z, g) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), M1(c)); m.position.set(x, y, z); g.add(m); return m; }, cyl = (a, b, h, c, x, y, z, g, n = 14) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, n), M1(c)); m.position.set(x, y, z); g.add(m); return m; };
+  const add = (id, n, p, s, d, u, b) => { WSG[id] = {id, n, p, s, d, u, b}; }, glowM = c => new THREE.MeshBasicMaterial({color:c});
+  const word = (t, w, h, px = 84) => { const c = document.createElement('canvas'); c.width = Math.round(128*w/h); c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#c8161e'; g.fillRect(0, 0, c.width, 128); g.strokeStyle = '#f0c050'; g.lineWidth = 6; g.strokeRect(5, 5, c.width - 10, 118); g.fillStyle = '#1a1210'; g.font = `bold ${px}px ${KAI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, c.width/2, 68); return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), side:THREE.DoubleSide})); };
+  add('ny1', '冰糖葫蘆', 12, 'hand', '山楂裹上糖衣，又酸又脆。', {t:'eat', m:'喀！糖衣碎了，裡面酸酸的。'}, g => { cyl(0.025, 0.025, 1.3, '#d9b878', 0, 0.25, 0, g, 6); for (let i = 0; i < 5; i++) ball(0.14, new THREE.MeshPhongMaterial({color:'#d8202a', shininess:120}), 0, 0.15 + i*0.23, 0, g); });
+  add('ny2', '手寫「福」字', 14, 'hand', '紅紙黑字，寫的人手很穩。', {t:'read', h:'很多人家會把「福」倒過來貼，因為「倒」和「到」同音，討個「福到了」的吉利。也有人認為大門上的福字要正著貼，才顯得端正，兩種做法都看得到。'}, g => { const m = word('福', 0.72, 0.72, 92); m.position.y = 0.2; m.rotation.z = Math.PI/4; g.add(m); });
+  add('ny3', '小羊燈籠', 22, 'hand', '今年是羊年，提一隻會發光的小羊。', {t:'say', m:'小羊燈籠晃呀晃，像在跟著你走。'}, g => { C(0.03, 1, 0.03, '#8a5a3a', 0, 0.25, 0, g); const q = new THREE.Group(); q.position.set(0, 0.62, 0.32); g.add(q); C(0.4, 0.34, 0.56, glowM('#fff1cf'), 0, 0, 0, q); C(0.26, 0.26, 0.22, glowM('#ffd9a0'), 0, 0.14, 0.34, q); for (const s of [-1, 1]){ C(0.1, 0.16, 0.16, '#c9862f', s*0.18, 0.22, 0.3, q); C(0.04, 0.05, 0.02, '#1b1b1b', s*0.07, 0.17, 0.46, q); for (const z of [-0.16, 0.16]) C(0.08, 0.18, 0.08, '#8a5a3a', s*0.12, -0.24, z, q); } g.userData.fx = t => { q.rotation.z = Math.sin(t*2.4)*0.12; }; });
+  add('ny4', '捲捲羊角帽', 24, 'head', '戴上去，頭上就多了兩隻羊角。', {t:'say', m:'咩——新年快樂！'}, g => { for (let i = 0; i < 9; i++) ball(0.19, '#fffaf0', Math.cos(i*0.7)*0.33, 0.86 + (i%2)*0.06, Math.sin(i*0.7)*0.33, g); ball(0.26, '#fffaf0', 0, 0.95, 0, g); for (const s of [-1, 1]){ const h = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.07, 7, 16, 4.6), mat('#c9862f')); h.position.set(s*0.52, 0.72, 0.04); h.rotation.y = Math.PI/2; g.add(h); } });
+  add('ny5', '發糕', 10, 'hand', '裂得越開，象徵來年越發。', {t:'read', h:'發糕會裂開，是因為泡打粉或酵母產生二氧化碳。大火把表面先蒸熟，裡面的氣體還在膨脹，就從最弱的地方撐開，火力越大、蒸氣越足，裂口越漂亮。'}, g => { cyl(0.34, 0.24, 0.3, '#f4f0e6', 0, 0, 0, g, 12); for (let i = 0; i < 4; i++){ const a = i*Math.PI/2 + 0.4; ball(0.19, '#f2a0ae', Math.cos(a)*0.17, 0.24, Math.sin(a)*0.17, g); } });
+  add('ny6', '瓜子糖盒', 14, 'hand', '一格一格，甜的鹹的都有。', {t:'eat', m:'瓜子一開始嗑就停不下來。'}, g => { cyl(0.46, 0.46, 0.14, '#a8201f', 0, 0, 0, g, 8); ['#2b2018', '#f2b632', '#f6efe0', '#c9762a', '#e85d6a', '#4f9a4a'].forEach((c, i) => C(0.17, 0.08, 0.17, c, Math.cos(i*1.047)*0.26, 0.09, Math.sin(i*1.047)*0.26, g)); });
+  add('ny7', '大吉桶柑', 8, 'hand', '「橘」和「吉」聽起來像，過年一定要有。', {t:'eat', m:'果汁噴出來了，好甜。'}, g => { ball(0.28, '#ff9a1f', 0, 0.12, 0, g); C(0.05, 0.1, 0.05, '#5a7a2f', 0, 0.42, 0, g); C(0.26, 0.03, 0.12, '#4f8a3a', 0.12, 0.44, 0, g); });
+  add('ny8', '水仙盆', 16, 'hand', '清水就能養，過年剛好開花。', {t:'read', h:'水仙把養分存在鱗莖裡，所以只用清水也能開花。天氣暖，花開得快；想讓花剛好在除夕開，就靠移動位置來調溫度和光照。'}, g => { cyl(0.34, 0.26, 0.2, '#3f6fb8', 0, -0.05, 0, g, 16); ball(0.16, '#d9c9a0', 0, 0.1, 0, g); for (let i = 0; i < 5; i++){ const a = i*1.26, q = C(0.05, 0.66, 0.03, '#5fa04a', Math.cos(a)*0.1, 0.42, Math.sin(a)*0.1, g); q.rotation.set(Math.sin(a)*0.18, 0, -Math.cos(a)*0.18); ball(0.09, '#ffffff', Math.cos(a)*0.2, 0.78, Math.sin(a)*0.2, g); ball(0.045, '#ffd03a', Math.cos(a)*0.2, 0.86, Math.sin(a)*0.2, g); } });
+  add('ny9', '爆米香', 10, 'hand', '「碰」一聲，米就變胖了。', {t:'read', h:'把米封在鐵筒裡加熱，米粒裡的水變成高壓蒸氣。突然打開蓋子，外面壓力瞬間變小，蒸氣猛然膨脹，就把米粒撐成好幾倍大。那聲巨響，是筒裡的高壓氣體衝出來造成的。'}, g => { C(0.66, 0.42, 0.24, '#f2dcae', 0, 0.12, 0, g); for (let i = 0; i < 14; i++) C(0.09, 0.07, 0.05, i%3 ? '#fff4d8' : '#c98a4a', -0.26 + (i%5)*0.13, 0 + (i % 3)*0.12, 0.13, g); });
+  add('ny10', '烏魚子', 30, 'hand', '切薄片烤一下，夾蒜苗和蘿蔔。', {t:'eat', m:'鹹香黏牙，配白蘿蔔剛剛好。'}, g => { for (const s of [-1, 1]){ const m = ball(0.2, '#d9731f', s*0.16, 0.2, 0, g); m.scale.set(0.8, 2.1, 0.35); } C(0.5, 0.1, 0.14, '#f6efdc', 0, 0.62, 0, g); });
+  add('ny11', '仙女棒', 12, 'hand', '亮晶晶的，記得離別人遠一點。', {t:'read', h:'仙女棒的火花是燒得通紅的金屬粉，遇到空氣繼續燃燒。火花溫度可以超過一千度，不過每一顆都非常小，帶的熱量很少。還是不可以拿來碰人，燒過的鐵絲也很燙。'}, g => { cyl(0.018, 0.018, 1, '#9aa0a8', 0, 0.3, 0, g, 5); const q = new THREE.Group(); q.position.y = 0.85; g.add(q); for (let i = 0; i < 12; i++){ const m = C(0.02, 0.3, 0.02, glowM(i%2 ? '#ffe9a0' : '#ffb040'), 0, 0, 0, q); m.rotation.set(i*1.1, i*0.7, i*1.9); } g.userData.fx = t => { q.rotation.set(t*9, t*13, 0); q.scale.setScalar(0.8 + Math.sin(t*31)*0.3); }; });
+  add('ny12', '旺來鳳梨', 14, 'hand', '台語念起來就是「旺來」。', {t:'say', m:'旺來旺來，好運跟著來！'}, g => { const m = ball(0.28, '#e8a82a', 0, 0.1, 0, g); m.scale.y = 1.35; for (let i = 0; i < 9; i++){ const q = C(0.07, 0.42, 0.03, '#4f8a3a', Math.cos(i)*0.07, 0.62, Math.sin(i)*0.07, g); q.rotation.set(Math.sin(i)*0.45, 0, -Math.cos(i)*0.45); } });
+  add('ny13', '紅豆年糕', 12, 'hand', '年年高，要煎得外脆內軟。', {t:'eat', m:'外面酥酥的，裡面牽絲。'}, g => { cyl(0.38, 0.38, 0.2, '#8a3a2a', 0, 0.05, 0, g, 20); for (let i = 0; i < 9; i++) ball(0.04, '#5a1a1a', Math.cos(i*2.2)*0.22, 0.16, Math.sin(i*2.2)*0.22, g); const m = word('年', 0.3, 0.3); m.rotation.x = -Math.PI/2; m.position.y = 0.165; g.add(m); });
+}
+const NYD = {                                                // 十二個攤位：攤主、話題、貨物
+  '糖葫蘆':{c:'#d8202a', g:['ny1'], boss:['糖葫蘆老爹', '男', '#8a3a2a', 1], hi:'糖葫蘆——又酸又甜的糖葫蘆！', q:[['糖衣為什麼會脆？', '糖漿熬到大約一百五十度，水分幾乎都跑光了。離火很快變冷，糖來不及排整齊，就成了像玻璃一樣的脆殼。'], ['放久了為什麼會黏？', '糖會吸空氣裡的水。水一進去，脆殼就變軟變黏，所以買了要趕快吃。']]},
+  '春聯攤':{c:'#b5161e', g:['ny2'], boss:['寫春聯的先生', '男', '#3a3f4a', 1], hi:'要寫什麼字？我現場揮毫。', q:[['上聯貼哪一邊？', '面對大門，上聯貼右手邊，下聯貼左手邊。最後一個字念起來往下沉的（仄聲）是上聯，平的是下聯。'], ['墨汁為什麼不會糊開？', '紅紙先處理過，吸水沒那麼快。水還沒往旁邊跑太遠，墨裡的細炭就先留在纖維上了。']]},
+  '花燈攤':{c:'#f2b632', g:['ny3', 'ny4'], boss:['花燈師傅', '女', '#c9762a'], hi:'今年羊年，小羊燈籠賣得最好！', q:[['走馬燈為什麼會轉？', '裡面的燭火把空氣加熱，熱空氣往上升，推動頂端的葉輪，燈就轉起來了。'], ['為什麼叫三陽開泰？', '「羊」和「陽」同音。古人認為冬天過後陽氣一天比一天多，正月是「三陽」，所以用三隻羊來祝福新年。']]},
+  '年糕發糕':{c:'#e88a9a', g:['ny5', 'ny13'], boss:['蒸糕阿嬤', '女', '#8a5a6a', 1], hi:'剛掀蓋，小心蒸氣燙。', q:[['蒸氣為什麼比熱水還燙？', '同樣是一百度，蒸氣碰到皮膚會先凝結成水，這時候還會放出一大筆熱，所以燙傷更嚴重。'], ['年糕為什麼黏黏的？', '糯米的澱粉幾乎都是支鏈澱粉，長得像樹枝，煮熟後互相勾住，就又黏又軟。']]},
+  '糖果瓜子':{c:'#7a3fa0', g:['ny6'], boss:['糖果姐姐', '女', '#b06ac0'], hi:'試吃不用錢，抓一把！', q:[['糖盒為什麼有很多格？', '古早叫「攢盒」。格數常取吉利的數字，裝不同的糖和果乾，每一樣都有好話。'], ['過年要說什麼吉祥話？', '今年可以說「三羊開泰」「喜氣羊羊」。對考生就說「金榜題名」。']]},
+  '水果攤':{c:'#4f8a3a', g:['ny7', 'ny12'], boss:['水果大叔', '男', '#5f8a4a'], hi:'旺來、大吉，過年都要擺一盤！', q:[['怎麼挑桶柑？', '拿在手上比一比，一樣大的挑重的，水分比較多。這就是在比密度。'], ['鳳梨為什麼咬舌頭？', '鳳梨裡有會分解蛋白質的酵素，舌頭表面會被它作用。泡一下鹽水，感覺會好一點。']]},
+  '年花市集':{c:'#d86a98', g:['ny8', 'fl1'], boss:['花農阿桃', '女', '#7aa05a'], hi:'水仙含苞的最好，除夕剛好開。', q:[['水仙有毒嗎？', '有。整株都不能吃，鱗莖長得像洋蔥，家裡有小朋友或貓狗要放高一點。'], ['金桔可以吃嗎？', '觀賞用的金桔噴過藥，不要直接吃，看看就好。想吃要買食用的。']]},
+  '爆米香':{c:'#c98a3a', g:['ny9'], boss:['爆米香阿伯', '男', '#6b5a3a', 1], hi:'要爆囉——耳朵摀起來！', q:[['為什麼會「碰」一聲？', '鐵筒裡的壓力是外面的好幾倍，一開蓋，氣體衝出來，空氣被猛推了一下，就是你聽到的巨響。'], ['米為什麼會變大？', '米粒裡的水瞬間變成蒸氣往外撐，米就被撐得鬆鬆胖胖的。重量沒變多，只是體積變大。']]},
+  '南北貨':{c:'#8a5a2c', g:['ny10'], boss:['南北貨掌櫃', '男', '#8a6a3a'], hi:'烏魚子、香菇、干貝，識貨的來！', q:[['乾貨為什麼放得久？', '水分少，細菌長不起來。用太陽曬、用鹽醃，都是在把水趕走。'], ['香菇要怎麼泡？', '冷水慢慢泡，香味比較足。急著用溫水，外面軟了裡面還是硬的。']]},
+  '臘味攤':{c:'#a8402a', g:['nd3'], boss:['臘味師傅', '男', '#a86a4a'], hi:'香腸臘肉，吊起來風乾的才香！', q:[['為什麼要吊起來？', '四面都吹得到風，水分跑得平均，油也會慢慢滴下來。'], ['風大為什麼乾得快？', '風把貼在表面的濕空氣吹走，換成乾的，水分就能一直蒸發。']]},
+  '鞭炮煙火':{c:'#e0402a', g:['ny11'], boss:['煙火師', '男', '#3a2f3f'], hi:'這裡只賣仙女棒，大的由我來放。', q:[['煙火為什麼有不同顏色？', '不同金屬元素燒起來顏色不同：鍶是紅色，鋇是綠色，銅是藍色，鈉是黃色。這叫焰色。'], ['先看到光才聽到聲音，差多久？', '聲音一秒大約走三百四十公尺。看到光以後數三秒才聽到，煙火大概在一公里外。']]},
+  '熱飲攤':{c:'#6a4a3a', g:['do2', 'nd2'], boss:['熱湯嬸', '女', '#b5603c'], hi:'天氣冷，喝碗熱的再逛。', q:[['為什麼吹一吹就涼了？', '你把湯面上又熱又濕的空氣吹走，水更容易蒸發，蒸發會帶走熱。'], ['保溫瓶怎麼保溫？', '兩層瓶壁中間抽成真空，熱傳不過去；內壁像鏡子，把輻射熱反射回來。']]}
+};
+if (FEST){
+  const L = LAND.g, red = mat('#c8202a', noiseTex), gold = M.gold, Z = PLZ.z, grp = (x, z, r, p = L) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = r; p.add(g); return g; }, dark = '#1a1210';
+  const paper = (txt, vert, bg = '#c8161e', fg = dark) => { const c = document.createElement('canvas'), n = txt.length; c.width = vert ? 96 : n*96 + 24; c.height = vert ? n*88 + 24 : 104; const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#f0c050'; g.lineWidth = 5; g.strokeRect(4, 4, c.width - 8, c.height - 8); g.font = `bold 74px ${KAI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = fg; [...txt].forEach((ch, i) => vert ? g.fillText(ch, 48, 56 + i*88) : g.fillText(ch, 60 + i*96, 54)); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return new THREE.MeshBasicMaterial({map:t}); };
+  const hang = (g, m, w, h, x, y, z, ry = 0) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y, z); p.rotation.y = ry; g.add(p); return p; }, FU = paper('福', true);
+  const CP = {'琅嬛書肆':['開卷春風翻舊頁', '挑燈明月照新書', '開卷有益'], '松風茶舍':['一壺春水松風起', '半盞清茶歲月長', '茶香迎春'], '古早味麵攤':['湯鮮麵滑迎賓客', '火旺爐紅過好年', '熱氣騰騰'], '冰果室':['冰清玉潔甜如蜜', '果熟花開福滿門', '甜甜蜜蜜'], '單車行':['雙輪踏遍春天路', '一路平安萬里風', '一路順風'], '留影軒':['一張笑臉留春色', '萬里江山入鏡頭', '歲歲留影'], '樂器行':['琴聲引得春風到', '笛韻吹開臘月梅', '五音賀歲'], '花店':['花開富貴春常在', '竹報平安福自來', '花開富貴'], '麵包坊':['爐中麥氣三更暖', '案上春香四季甜', '麥香滿屋'], '玩具店':['童心不怕年年長', '笑口常隨日日開', '童心未老'], '文具行':['筆下生花書壯志', '燈前展卷惜春光', '金榜題名'], '天文用品':['抬頭星斗明如鏡', '舉步前程闊似天', '星光滿載'], '豆花店':['石磨轉出團圓味', '瓷碗盛來富貴春', '細水長流'], '郵局':['一紙家書傳喜訊', '千山春色送平安', '見字如面'],
+    '聽竹軒':['竹影搖風添雅興', '牌聲入耳樂新春', '和氣致祥'], '濠上觀魚':['水暖池中魚起舞', '春回濠上客忘機', '年年有餘'], '爛柯棋院':['一局未終山色改', '三杯方盡歲華新', '落子無悔']};
+  for (const s of WSTREET){ const q = CP[s.n]; if (!q) continue; const x = -s.w*0.28; hang(s.g, paper(q[0], true), 0.42, 2.5, x + 1.3, 1.5, 4.56); hang(s.g, paper(q[1], true), 0.42, 2.5, x - 1.3, 1.5, 4.56); hang(s.g, FU, 0.62, 0.62, x, 1.55, 4.63).rotation.z = Math.PI/4; }
+  for (const n of ['聽竹軒', '濠上觀魚', '爛柯棋院']){ const q = CP[n], g = WSD[n].b.group; hang(g, paper(q[0], true), 0.48, 2.9, 2.2, 2.5, 5.17); hang(g, paper(q[1], true), 0.48, 2.9, -2.2, 2.5, 5.17); hang(g, paper(q[2], false), 1.9, 0.48, 0, 4.05, 3.34); hang(g, FU, 0.8, 0.8, 0, 2.3, 3.35).rotation.z = Math.PI/4; }
+  // ----- 燈籠串：西大街橫掛在兩排店中間，西大路三館前也有 -----
+  const P = [], LN = [], line = (x0, z0, x1, z1, y) => { const n = 7, a = Math.atan2(x1 - x0, z1 - z0), d = Math.hypot(x1 - x0, z1 - z0); let px = x0, py = y, pz = z0; for (let i = 0; i <= n + 1; i++){ const u = i/(n + 1), X = x0 + (x1 - x0)*u, Y = y - 4*u*(1 - u)*1.3, ZZ = z0 + (z1 - z0)*u; if (i) LN.push(px, py, pz, X, Y, ZZ); if (i && i <= n) P.push([X, Y - 0.62, ZZ]); px = X; py = Y; pz = ZZ; } };
+  for (let i = 0; i < 9; i++) line(-60 - i*9.2, Z - 9.8, -60 - i*9.2, Z + 9.8, i%2 ? 6.9 : 7.6); for (const z of [113, 125.5, 134, 145, 152, 166]){ line(-156.8, z, -142.6, z, 7.4); for (const x of [-156.8, -142.6]) cube(0.24, 7.6, 0.24, red, x, 3.8, z, L, false); }
+  { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(LN, 3)); L.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({color:'#2a1a12'}))); }
+  { const o = new THREE.Object3D(), A = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 12, 8), new THREE.MeshLambertMaterial({color:'#e02c24', emissive:'#c02a14'}), P.length), B = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 1.1, 0.34), gold, P.length); P.forEach((p, i) => { o.position.set(...p); o.scale.set(1, 0.84, 1); o.updateMatrix(); A.setMatrixAt(i, o.matrix); o.scale.set(1, 1, 1); o.updateMatrix(); B.setMatrixAt(i, o.matrix); }); A.frustumCulled = B.frustumCulled = false; L.add(A, B);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P.flat(), 3)); L.add(new THREE.Points(g, new THREE.PointsMaterial({map:glowTex, color:'#ff8a3a', size:3.6, transparent:true, opacity:0.38, depthWrite:false, blending:THREE.AdditiveBlending}))); }
+  // ----- 牌樓 -----
+  const arch = (x, z, r, t, w = 13.4) => { const g = grp(x, z, r), h = w/2; for (const s of [-1, 1]){ cube(0.9, 8, 0.9, red, s*h, 4, 0, g); cube(1.5, 0.7, 1.5, M.stoneLight, s*h, 0.35, 0, g); solidBox(g, s*h, 0, 1.4, 1.4, 8); } cube(w + 1.6, 0.6, 0.7, red, 0, 6, 0, g); cube(w + 1.6, 0.5, 0.7, gold, 0, 8, 0, g, false); for (let i = 0; i < 3; i++) cube(w + 3.4 - i*1.5, 0.34, 2.6 - i*0.7, mat('#2f6b4f', noiseTex), 0, 8.5 + i*0.34, 0, g, i < 1);
+    for (const k of [0, Math.PI]){ const m = paper(t, false, '#a8141c', '#ffe08a'), q = hang(g, m, t.length*1.75, 1.75, 0, 7, k ? -0.4 : 0.4, k); q.renderOrder = 1; } for (const s of [-1, 1]) for (const k of [0, Math.PI]) hang(g, paper((s > 0) === !k ? '張燈結綵迎新歲' : '辦貨挑糕過好年', true), 0.66, 4.3, s*h, 3.4, k ? -0.47 : 0.47, k); return g; };
+  arch(-53.5, Z, Math.PI/2, '年貨大街'); arch(-142.5, Z, Math.PI/2, '年貨大街');
+  // ----- 攤位：一攤合成一塊，逛的人多也不會慢 -----
+  const ITEMS = {                                            // 檯面上和吊著的貨：[寬, 高, 深, 顏色, x, y, z]
+    '糖葫蘆':r => [[0.5, 1.5, 0.5, '#d9b878', -1, 2, 0], ...[...Array(26)].map((_, i) => [0.16, 0.16, 0.16, '#d8202a', -1 + Math.cos(i*2.4)*(0.42 + (i%2)*0.14), 1.5 + (i%9)*0.15, Math.sin(i*2.4)*(0.42 + (i%2)*0.14)]), ...[0, 1, 2, 3, 4, 5].flatMap(i => [0, 1, 2].map(k => [0.2, 0.2, 0.2, '#e0303a', 0 + i*0.3, 1.32, -0.3 + k*0.24]))],
+    '春聯攤':r => [...[0, 1, 2, 3, 4, 5, 6].map(i => [0.34, 1.1, 0.03, i%2 ? '#d8161e' : '#b81018', -1.55 + i*0.5, 2.6, 0.72]), ...[0, 1, 2].map(i => [0.7, 0.03, 0.5, '#d8161e', -1.2 + i*0.9, 1.24 + i*0.01, 0.1]), [0.3, 0.1, 0.24, '#1b1b1b', 1.5, 1.28, 0.1], [0.05, 0.5, 0.05, '#8a5a2c', 1.5, 1.5, 0.1]],
+    '花燈攤':r => [0, 1, 2, 3, 4].flatMap(i => { const x = -1.6 + i*0.8, y = i%2 ? 2.5 : 2.75; return [[0.46, 0.4, 0.4, '#fff1cf', x, y, 0.6], [0.24, 0.24, 0.2, '#ffd9a0', x + 0.28, y + 0.16, 0.6], [0.1, 0.14, 0.24, '#c9862f', x + 0.28, y + 0.3, 0.6], [0.5, 0.42, 0.42, ['#e02c24', '#f2b632', '#e85d9a', '#3f9ad0', '#5fae52'][i], x, 1.45, 0]]; }),
+    '年糕發糕':r => [0, 1, 2].flatMap(i => [[1, 0.24, 1, '#d9b878', -1.2 + i*1.2, 1.34, 0], ...[0, 1, 2, 3].map(k => [0.3, 0.26, 0.3, i === 1 ? '#8a3a2a' : k%2 ? '#f2a0ae' : '#ffe0c0', -1.42 + i*1.2 + (k%2)*0.44, 1.55, -0.22 + (k >> 1)*0.44])]),
+    '糖果瓜子':r => [...Array(15)].flatMap((_, i) => { const x = -1.6 + (i%5)*0.8, z = -0.5 + Math.floor(i/5)*0.5; return [[0.7, 0.16, 0.44, '#8a5a34', x, 1.3, z], [0.6, 0.14, 0.34, ['#e0303a', '#f2b632', '#5fae52', '#3f9ad0', '#f6efe0', '#2b2018', '#e88ab0', '#ff8a2a'][(i*3)%8], x, 1.42, z]]; }),
+    '水果攤':r => [...Array(12)].map((_, i) => [0.34, 0.32, 0.34, '#ff9a1f', -1.6 + (i%4)*0.38, 1.36 + (i > 7 ? 0.28 : 0), -0.3 + (Math.floor(i/4)%2)*0.4]).concat([0, 1, 2, 3].flatMap(i => [[0.34, 0.56, 0.34, '#e8a82a', 0.3 + i*0.45, 1.5, 0], [0.24, 0.3, 0.24, '#4f8a3a', 0.3 + i*0.45, 1.92, 0]])),
+    '年花市集':r => [...Array(12)].flatMap((_, i) => { const x = -1.65 + (i%6)*0.66, z = i < 6 ? -0.35 : 0.35; return [[0.34, 0.26, 0.34, '#3f6fb8', x, 1.35, z], [0.08, 0.5, 0.08, '#5fa04a', x, 1.7, z], [0.36, 0.22, 0.36, ['#ffffff', '#ff9a1f', '#e85d8a', '#ffd45a'][(i*3)%4], x, 2, z]]; }),
+    '爆米香':r => [...Array(10)].map((_, i) => [0.5, 0.32, 0.5, i%2 ? '#f2dcae' : '#e8c88a', -1.5 + (i%5)*0.6, 1.38 + Math.floor(i/5)*0.32, -0.2]).concat([[0.7, 0.7, 1, '#4a4f58', 1.5, 1.6, 0], [0.16, 0.16, 0.5, '#22252b', 1.5, 1.6, 0.7]]),
+    '南北貨':r => [...Array(10)].flatMap((_, i) => { const x = -1.5 + (i%5)*0.75, z = -0.3 + Math.floor(i/5)*0.62; return [[0.62, 0.3, 0.5, '#c9a878', x, 1.36, z], [0.5, 0.14, 0.4, ['#5a3a22', '#e8c88a', '#d9731f', '#2f2a26', '#f2e0c0'][i%5], x, 1.54, z]]; }).concat([0, 1, 2, 3].map(i => [0.3, 0.62, 0.1, '#d9731f', -1.2 + i*0.8, 2.65, 0.66])),
+    '臘味攤':r => [...Array(12)].map((_, i) => [0.16, i%3 ? 0.9 : 1.1, 0.14, i%3 ? '#a8302a' : '#7a3a24', -1.7 + i*0.31, 2.55, 0.5]).concat([0, 1, 2, 3].map(i => [0.7, 0.14, 0.6, i%2 ? '#8a2f22' : '#b5503c', -1.3 + i*0.85, 1.3, 0])),
+    '鞭炮煙火':r => [...Array(4)].flatMap((_, i) => [...Array(7)].map((_, k) => [0.24, 0.13, 0.13, k%2 ? '#e02c24' : '#c01820', -1.5 + i*1, 2.95 - k*0.15, 0.62])).concat([...Array(6)].map((_, i) => [0.4, 0.5, 0.3, ['#3f6fb8', '#e0402a', '#f2b632'][i%3], -1.4 + i*0.56, 1.47, -0.1])),
+    '熱飲攤':r => [[0.9, 0.8, 0.9, '#9aa0a8', -1.1, 1.62, 0], [0.96, 0.1, 0.96, '#c8ccd2', -1.1, 2.06, 0], [0.9, 0.8, 0.9, '#9aa0a8', 0.1, 1.62, 0], ...[...Array(8)].map((_, i) => [0.28, 0.2, 0.28, '#f4f0e6', 1 + (i%2)*0.36, 1.32 + Math.floor(i/4)*0.2, -0.3 + (Math.floor(i/2)%2)*0.4])]
+  };
+  const folk = (c, hat, o = {}) => [[0.3, 0.72, 0.32, o.p || '#2a2d3a', -0.19, 0.45, 0], [0.3, 0.72, 0.32, o.p || '#2a2d3a', 0.19, 0.45, 0], [0.8, 0.9, 0.46, c, 0, 1.25, 0], [0.24, 0.66, 0.28, c, -0.52, 1.3, 0.06, 0, o.a || 0], [0.24, 0.66, 0.28, c, 0.52, 1.3, 0.06, 0, o.a || 0], [0.84, 0.16, 0.5, o.s || '#f2cf73', 0, 1.64, 0], [0.72, 0.72, 0.72, o.k || '#f0cfae', 0, 2.1, 0], [0.1, 0.13, 0.03, '#1d1a1a', -0.18, 2.14, 0.37], [0.1, 0.13, 0.03, '#1d1a1a', 0.18, 2.14, 0.37], [0.2, 0.05, 0.03, '#b8503f', 0, 1.92, 0.37], [0.8, 0.24, 0.8, hat, 0, 2.5, 0], [0.8, 0.5, 0.14, hat, 0, 2.26, -0.36]];
+  const AT = [[-72.25, -1], [-88.75, -1], [-105.25, -1], [-121.75, -1], [-72.25, 1], [-88.75, 1], [-105.25, 1], [-121.75, 1], [-61.4, -1], [-110.9, -1], [-83.1, 1], [-116.1, 1]], call = ['來喔來喔！', '試吃免錢！', '俗俗賣！', '算你便宜！', '剛到的貨！', '恭喜發財！'];
+  Object.entries(NYD).forEach(([n, d], i) => {
+    d.n = n; const [x, s] = AT[i], g = grp(x, Z + s*7.1, s > 0 ? Math.PI : 0), B = [[4.2, 1.1, 1.5, '#7a4a2c', 0, 0.6, 0], [4.3, 0.1, 1.6, '#c8202a', 0, 1.18, 0], [4.24, 0.5, 0.04, '#d8a53a', 0, 0.72, 0.77]]; for (const u of [-1, 1]) for (const v of [-0.7, 0.7]) B.push([0.14, 3.4, 0.14, '#5a2f1c', u*2.05, 1.7, v]);
+    for (let k = 0; k < 8; k++) B.push([0.58, 0.12, 2.5, k%2 ? '#fff4dc' : d.c, -2.03 + k*0.58, 3.52, 0.25, 0, 0.16]); for (let k = 0; k < 8; k++) B.push([0.58, 0.34, 0.06, k%2 ? d.c : '#fff4dc', -2.03 + k*0.58, 3.15, 1.48]); const m = vox([...B, ...ITEMS[n]()]); m.castShadow = !SOFT_GL; g.add(m); solidBox(g, 0, 0, 4.2, 1.5, 3);
+    hang(g, paper(n, false, '#a8141c', '#ffe08a'), n.length*0.72, 0.72, 0, 3.85, 1.2); const v = vox(folk(d.boss[2], i%3 ? '#2b1f1a' : '#d9b878', {a:-0.7})); v.position.set(0.3, 0.12, -1.35); g.add(v); const bub = [0, 1].map(k => { const c = document.createElement('canvas'); c.width = 256; c.height = 72; const q = c.getContext('2d'); q.fillStyle = 'rgba(255,250,238,.94)'; q.fillRect(0, 0, 256, 72); q.fillStyle = '#8a1a1a'; q.font = `bold 40px ${KAI}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(call[(i*2 + k)%6], 128, 38); const t = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), depthWrite:false})); t.scale.set(2.3, 0.65, 1); t.position.set(0.3, 4.75, 0.6); t.visible = false; g.add(t); return t; });
+    NY.stalls.push({v, bub, i}); g.updateMatrixWorld(true); INFO.push({p:g.localToWorld(new THREE.Vector3(0, 0, 1.9)), r:2.1, title:n.endsWith('攤') ? n : n + '攤', hint:`跟${d.boss[0]}買年貨`, act:() => wsTalk(null, d)});
+    if (n === '熱飲攤' || n === '年糕發糕'){ const st = [0, 1, 2].map(k => { const q = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:'#ffffff', transparent:true, opacity:0.25, depthWrite:false})); g.add(q); return q; }); NY.fx.push(t => st.forEach((q, k) => { const u = (t*0.4 + k/3)%1; q.position.set(-1.1 + k*0.4, 2 + u*1.6, 0); q.scale.setScalar(0.6 + u*1.3); q.material.opacity = 0.3*(1 - u); })); }
+  });
+  // ----- 逛街的人：沿街走，兩頭折返 -----
+  const CL = ['#b5303a', '#3f6fa8', '#5f8a4a', '#c9862f', '#8a4a8a', '#3f8a8a', '#d86a8a', '#6a5a4a'], BAG = ['#e02c24', '#f2b632', '#4f9a4a'];
+  for (let i = 0; i < (SOFT_GL ? 8 : 14); i++){ const kid = i%5 === 4, m = vox([...folk(CL[i%8], ['#2b1f1a', '#4a2f1c', '#1b1b1f', '#8a8f98'][i%4], {p:['#2a2d3a', '#5a4a3a', '#3a3f5a'][i%3], s:i%2 ? '#d8202a' : '#f2cf73', k:SKIN[i%SKIN.length]}), [0.42, 0.5, 0.26, BAG[i%3], i%2 ? 0.68 : -0.68, 0.72, 0.1], ...(i%4 === 1 ? [[0.36, 0.5, 0.26, BAG[(i + 1)%3], -0.68, 0.72, 0.1]] : [])]); m.scale.setScalar(kid ? 0.68 : 0.95 + (i%3)*0.05); m.position.set(-60 - (i*17)%78, 0.14, Z + [-3.2, 3, -1.9, 1.8][i%4]); L.add(m); NY.folk.push({m, d:i%2 ? 1 : -1, v:1 + (i%4)*0.25, ph:i, z:m.position.z}); }
+  // ----- 羊年主燈：三羊開泰 -----
+  const sheep = k => { const W = '#fff3dc', F = '#f2cfa0', H = '#d99a2f', b = [[2.6, 1.9, 3.6, W, 0, 2.5, 0], [2.2, 0.5, 3.2, W, 0, 3.6, 0], [2.9, 1.2, 2.8, W, 0, 2.5, 0], [2.2, 1.6, 4, W, 0, 2.5, 0], [0.9, 0.9, 0.6, W, 0, 3, -2.1]]; for (const x of [-0.8, 0.8]) for (const z of [-1.2, 1.2]){ b.push([0.55, 1.5, 0.55, F, x, 0.95, z], [0.62, 0.35, 0.62, '#5a3a22', x, 0.2, z]); } const h = [[1.5, 1.5, 1.4, F, 0, 0, 0], [1.1, 0.8, 0.5, '#ffe2bd', 0, -0.25, 0.85], [1.7, 0.6, 1.3, W, 0, 0.9, -0.1], [0.4, 0.16, 0.06, '#8a4a3a', 0, -0.35, 1.12]]; for (const s of [-1, 1]) h.push([0.26, 0.3, 0.06, '#1b1b1b', s*0.42, 0.15, 0.71], [0.09, 0.1, 0.07, '#ffffff', s*0.37, 0.22, 0.73], [0.3, 0.2, 0.05, '#ff9a8a', s*0.55, -0.15, 0.71], [0.5, 0.5, 0.5, H, s*0.95, 0.75, -0.2], [0.5, 0.5, 0.5, H, s*1.25, 0.4, -0.4], [0.46, 0.5, 0.46, H, s*1.3, -0.1, -0.15], [0.4, 0.4, 0.44, H, s*1.2, -0.35, 0.25], [0.6, 0.24, 0.3, F, s*0.95, 0.15, -0.3]); const g = new THREE.Group(), B = vox(b), head = new THREE.Group(); head.position.set(0, 3.9, 2); head.add(vox(h)); g.add(B, head, vox([[1.9, 0.5, 1.5, '#d8202a', 0, 3.1, 1.7], [0.7, 0.7, 0.3, '#f2b632', 0, 2.7, 2.5]])); g.scale.setScalar(k); return {g, head}; };
+  { const SX = NY.SX = -24, SZ = NY.SZ = 131, g = grp(SX, SZ, Math.PI/2 + 0.35); cube(9.6, 1, 8.4, red, 0, 0.5, 0, g); cube(10, 0.24, 8.8, gold, 0, 1.06, 0, g, false); cube(8.4, 0.6, 7.2, mat('#a8141c', noiseTex), 0, 1.4, 0, g); solidBox(g, 0, 0, 9.8, 8.6, 7); hang(g, paper('羊年行大運', false, '#a8141c', '#ffe08a'), 4.6, 0.94, 0, 0.55, 4.24); hang(g, paper('羊年行大運', false, '#a8141c', '#ffe08a'), 4.6, 0.94, 0, 0.55, -4.24, Math.PI);
+    const a = sheep(1.25), b = sheep(0.52), c = sheep(0.46); a.g.position.set(0, 1.7, -0.4); b.g.position.set(3.3, 1.7, 1.6); b.g.rotation.y = -0.3; c.g.position.set(-3.3, 1.7, 1.8); c.g.rotation.y = 0.35; g.add(a.g, b.g, c.g); const lg = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:'#ffc870', transparent:true, opacity:0.34, depthWrite:false, blending:THREE.AdditiveBlending})); lg.scale.setScalar(17); lg.position.set(0, 5.4, 0); g.add(lg);
+    NY.fx.push(t => { a.head.rotation.set(Math.sin(t*0.8)*0.08, Math.sin(t*0.5)*0.28, 0); [b, c].forEach((q, i) => { q.g.position.y = 1.7 + Math.max(0, Math.sin(t*3 + i*1.8))*0.7; q.head.rotation.y = Math.sin(t*1.7 + i)*0.4; }); lg.material.opacity = 0.3 + Math.sin(t*1.5)*0.06; }); g.updateMatrixWorld(true); INFO.push({p:g.localToWorld(new THREE.Vector3(0, 0, 6.4)), r:3.4, title:'三羊開泰主燈', hint:'看羊年主燈', act:() => wsOpen('三羊開泰', '<p class="wsr">2027 年是農曆丁未年，生肖屬羊，從 2 月 6 日初一開始。</p><p class="wsr">「羊」和「陽」同音。《易經》的泰卦下面有三個陽爻，古人拿它代表正月：冬天過去，白天一天比一天長，所以用「三陽開泰」祝賀新年，也常畫成三隻羊。</p><p class="wsr">白天變長是真的：冬至過後，北半球白晝就開始一天比一天長。</p>')}); }
+  // ----- 財神：每天一個紅包 -----
+  { const g = grp(-56.5, Z + 8.6, Math.PI*0.75), m = vox([...folk('#c8161e', '#1b1b1f', {p:'#8a1018', s:'#f2b632', a:-1}), [1, 0.5, 0.6, '#c8161e', 0, 0.75, 0], [0.9, 0.1, 0.52, '#f2b632', 0, 1.02, 0], [1.7, 0.14, 0.2, '#1b1b1f', 0, 2.52, -0.1], [0.3, 0.24, 0.1, '#f2b632', 0, 2.52, 0.42], [0.5, 0.5, 0.1, '#1b1b1b', 0, 1.72, 0.37], [0.2, 0.05, 0.05, '#b8503f', 0, 1.92, 0.4], [0.62, 0.24, 0.3, '#ffd03a', 0, 1.36, 0.62], [0.3, 0.2, 0.24, '#ffd03a', 0, 1.54, 0.62]]); m.scale.setScalar(1.2); g.add(m); cube(2.4, 0.3, 2, red, 0, 0.15, 0, g, false); m.position.y = 0.3; const tg = nameTag('財神爺', '#ffe08a', '每天一個紅包'); tg.position.y = 4; tg.scale.multiplyScalar(1.2); g.add(tg); solidBox(g, 0, 0, 1.6, 1.4, 3); NY.fx.push(t => { m.rotation.y = Math.sin(t*1.2)*0.2; m.position.y = 0.3 + Math.abs(Math.sin(t*2.4))*0.1; });
+    const SAY = ['三羊開泰，萬事如意！', '喜氣羊羊，學業進步！', '恭喜發財，金榜題名！', '年年有餘，題題會寫！', '心想事成，考的都會！'], key = () => 'gewu-hong-' + (AUTH && AUTH.no != null ? AUTH.no : 'g');
+    g.updateMatrixWorld(true); INFO.push({p:g.localToWorld(new THREE.Vector3(0, 0, 2.2)), r:2.4, title:'財神爺', hint:'向財神爺拜年', act:() => { const d = dayOf(Date.now()); let had = 0; try { had = +localStorage.getItem(key()); } catch (e) {} const w = SAY[d%5]; if (had === d) return toast(`財神爺：今天的紅包領過囉，明天再來。${w}`, 4000); const n = [28, 36, 66, 88, 168][Math.floor(Math.random()*Math.random()*5)]; try { localStorage.setItem(key(), d); } catch (e) {} wsBag().c += n; wsSave(); if (mode === 'fps') burst(player.pos.clone().setY(player.pos.y + 2.4), '#ffd03a', 4); toast(`🧧 財神爺給你一個紅包：${n} 顆靈石。${w}`, 5000); }}); }
+  scene.updateMatrixWorld(true); COLL.forEach(q => { q.inv = null; });
+  { const p = PLACES.find(q => q.name === '西大街'); if (p) p.note = '年貨大街：十二攤年貨、財神發紅包，十四間店都能進去'; }
+  TOWN_FX.push(t => { if (mode === 'interior' || mode === 'fps' && Math.hypot(player.pos.x + 70, player.pos.z - 165) > 170) return; const dt = Math.min(0.1, Math.max(0, t - (NY.t || t))); NY.t = t; for (const f of NY.fx) f(t);
+    for (const s of NY.stalls){ s.v.position.y = 0.12 + Math.abs(Math.sin(t*2 + s.i))*0.05; s.v.rotation.y = Math.sin(t*0.9 + s.i*2)*0.35; const k = Math.floor(t/3.2 + s.i*1.7)%7; s.bub[0].visible = k === 1; s.bub[1].visible = k === 4; }
+    for (const f of NY.folk){ const m = f.m, near = mode === 'fps' && Math.abs(m.position.x + f.d*1.2 - player.pos.x) < 1.3 && Math.abs(m.position.z - player.pos.z) < 1.1, rest = Math.sin(t*0.21 + f.ph*2.1) > 0.72; if (near || rest){ m.rotation.y += ((rest ? (f.z > Z ? 0 : Math.PI) : m.rotation.y) - m.rotation.y)*0.08; m.position.y = 0.14; m.rotation.z = 0; continue; } m.position.x += f.d*f.v*dt; if (m.position.x > -57) f.d = -1; if (m.position.x < -139) f.d = 1; m.rotation.y = f.d*Math.PI/2; m.position.y = 0.14 + Math.abs(Math.sin(t*5*f.v + f.ph))*0.09; m.rotation.z = Math.sin(t*5*f.v + f.ph)*0.04; } });
+}
+// ===== 格物廣場大螢幕：用 YouTube 官方播放器循環播放（老師 2027-01-02 指定《怎羊》）。不下載影片；換歌只改 BTV.id =====
+// 做法：播放器放在 3D 畫布後面，螢幕那一塊畫成透明的洞，人和樹擋在前面也正確。瀏覽器規定要先靜音才能自動播，有按過畫面就試著開聲音。
+const BTV = {id:'AgCIIro0isg', name:'怎羊', by:'bailing_Shan', W:960, H:540, w:17, h:17*9/16, st:'off', p:null, mute:false, near:false, big:false, loud:false, at:0};
+{
+  const g = BTV.g = new THREE.Group(), steel = mat('#2e353f'), red = mat('#c8202a', noiseTex), y = 5.2 + BTV.h/2; g.position.set(-25.9, 0, 0); g.rotation.y = Math.PI/2; PZ.g.add(g);
+  cube(BTV.w + 1.1, BTV.h + 1.1, 0.7, steel, 0, y, -0.42, g); cube(BTV.w + 1.8, 0.45, 1, M.gold, 0, y + BTV.h/2 + 0.75, -0.3, g, false); cube(BTV.w + 1.8, 0.3, 1, M.gold, 0, y - BTV.h/2 - 0.68, -0.3, g, false);
+  for (const s of [-1, 1]){ cube(0.9, y*2 - 5, 0.9, red, s*(BTV.w/2 + 1.1), y - 2.5, -0.4, g); cube(1.5, 0.5, 1.5, M.stoneLight, s*(BTV.w/2 + 1.1), 0.3, -0.4, g); solidBox(g, s*(BTV.w/2 + 1.1), -0.4, 1.4, 1.4, 14); for (let i = 0; i < 2; i++) cube(0.8, 1, 0.8, M.lantern, s*(BTV.w/2 + 1.1), 4.6 - i*1.6, 0.35, g, false); }
+  const c = BTV.cv = document.createElement('canvas'); c.width = 768; c.height = 432; BTV.tex = new THREE.CanvasTexture(c); BTV.tex.anisotropy = 4;
+  BTV.m = new THREE.Mesh(new THREE.PlaneGeometry(BTV.w, BTV.h), new THREE.ShaderMaterial({uniforms:{map:{value:BTV.tex}, hole:{value:0}}, blending:THREE.NoBlending, vertexShader:'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }', fragmentShader:'uniform sampler2D map; uniform float hole; varying vec2 u; void main(){ gl_FragColor = hole > .5 ? vec4(0.) : vec4(texture2D(map, u).rgb, 1.); }'}));
+  BTV.m.position.set(0, y, 0.02); g.add(BTV.m); BTV.m.onBeforeRender = (r, s, cam) => { const h = BTV.st === 'play' && !BTV.big && cam === camera && !r.getRenderTarget() ? 1 : 0, M0 = BTV.m.material; if (M0.uniforms.hole.value !== h){ M0.uniforms.hole.value = h; } M0.uniformsNeedUpdate = true; };
+  { const b = document.createElement('canvas'); b.width = 768; b.height = 432; const q = b.getContext('2d'); q.fillStyle = '#b5161e'; q.fillRect(0, 0, 768, 432); q.strokeStyle = '#f0c050'; q.lineWidth = 12; q.strokeRect(16, 16, 736, 400); q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#ffe08a'; q.font = `bold 128px ${KAI}`; q.fillText(FEST ? FEST.animal + '年大吉' : '格物廣場', 384, 180); q.font = `bold 50px ${KAI}`; q.fillText('大螢幕在另一面', 384, 320); const m = new THREE.Mesh(new THREE.PlaneGeometry(BTV.w, BTV.h), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(b)})); m.position.set(0, y, -0.79); m.rotation.y = Math.PI; g.add(m); }
+  scene.updateMatrixWorld(true); COLL.forEach(q => { q.inv = null; }); BTV.c = BTV.m.getWorldPosition(new THREE.Vector3());
+  INFO.push({p:g.localToWorld(new THREE.Vector3(-7, 0, 5.5)), r:2.6, title:'大螢幕', hint:'近看大螢幕', act:() => tvBig(true)}, {p:g.localToWorld(new THREE.Vector3(7, 0, 5.5)), r:2.6, title:'大螢幕', hint:'近看大螢幕', act:() => tvBig(true)});
+  $('c').insertAdjacentHTML('beforebegin', '<div id="tvw"><div id="tvc"><div id="tvo"><div id="tvp"></div></div></div></div>');
+  document.body.insertAdjacentHTML('beforeend', `<div id="tvb" role="group" aria-label="大螢幕"><button class="btn" id="tvm"></button><button class="btn" id="tvz">⛶ 近看</button></div><div id="tvx"><span>《${BTV.name}》　${BTV.by}</span><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${BTV.id}">到 YouTube 看</a><button class="btn gold" id="tvq">關閉</button></div>`);
+}
+function tvPaint(a, b){ const k = a + b; if (BTV.key === k) return; BTV.key = k; const q = BTV.cv.getContext('2d'), l = q.createLinearGradient(0, 0, 768, 432); l.addColorStop(0, '#5a0f1c'); l.addColorStop(1, '#c8342a'); q.fillStyle = l; q.fillRect(0, 0, 768, 432); q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#ffe08a'; q.font = `bold 104px ${KAI}`; q.fillText(a, 384, 180); q.fillStyle = '#ffffff'; q.font = `38px ${KAI}`; q.fillText(b, 384, 310); BTV.tex.needsUpdate = true; }
+const tvIdle = () => tvPaint('《' + BTV.name + '》', '走近就會播放');
+function tvStart(){                                          // 第一次走近才連 YouTube
+  if (BTV.p || BTV.st === 'load' || BTV.st === 'bad') return; BTV.st = 'load'; tvPaint('《' + BTV.name + '》', '載入中……'); const bad = t => { BTV.st = 'bad'; try { BTV.p && BTV.p.destroy && BTV.p.destroy(); } catch (e) {} BTV.p = null; tvPaint('《' + BTV.name + '》', t); tvBar(); }; BTV.bad = bad;
+  BTV.to = setTimeout(() => BTV.st === 'load' && !BTV.ready && bad('這裡的網路連不上 YouTube'), 15000);
+  const go = () => { BTV.p = new YT.Player('tvp', {width:BTV.W, height:BTV.H, videoId:BTV.id, host:'https://www.youtube-nocookie.com', playerVars:{autoplay:1, mute:1, loop:1, playlist:BTV.id, controls:1, playsinline:1, rel:0, fs:1, origin:location.origin}, events:{
+    onReady:() => { BTV.ready = true; clearTimeout(BTV.to); BTV.p.mute(); tvTick(); },
+    onStateChange:e => { if (e.data === 1){ const first = BTV.st !== 'play'; BTV.st = 'play'; BTV.ask = false; if (first) tvSound(); } else if (e.data === 0) BTV.p.playVideo(); else if (e.data === 2 && BTV.want && !BTV.big){ if (BTV.un && Date.now() - BTV.un < 1500){ BTV.un = 0; BTV.mute = true; BTV.p.mute(); BTV.p.playVideo(); toast('瀏覽器要您按一下才能出聲：按「開聲音」', 5000); } } tvBar(); },
+    onError:e => bad(e.data === 101 || e.data === 150 ? '這支影片目前不開放嵌入' : '影片暫時無法播放') }}); };
+  if (window.YT && YT.Player) return go(); const old = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { old && old(); go(); }; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => bad('這裡的網路連不上 YouTube'); document.head.append(s);
+}
+function tvSound(){ if (!BTV.p || !BTV.ready) return; if (BTV.mute || !BTV.want){ BTV.p.mute(); BTV.loud = false; } else { if (BTV.p.isMuted()){ BTV.un = Date.now(); BTV.p.unMute(); } BTV.loud = true; } tvBar(); }
+function tvBar(){ const on = BTV.near && BTV.st !== 'bad' && !BTV.big; $('tvb').classList.toggle('on', on); const k = touchMode ? ['', ''] : ['（V）', '（C）']; $('tvm').textContent = (BTV.st === 'play' ? (BTV.mute ? '🔊 開聲音' : '🔇 靜音') : '▶ 播放') + k[0]; $('tvz').textContent = '⛶ 近看' + k[1]; }
+function tvTick(){                                           // 每半秒看一次距離：靠近才播，越遠越小聲，離開就停
+  const fps = mode === 'fps' && player.p && !WS.play && !document.hidden, d = fps ? Math.hypot(player.pos.x - BTV.c.x, player.pos.z - BTV.c.z) : 1e9; BTV.near = BTV.big || d < 42; BTV.want = BTV.big || d < (BTV.want ? 72 : 62);
+  if (BTV.want && !BTV.p && !((SOFT_GL || touchMode && navigator.connection && navigator.connection.saveData) && !BTV.ask)) tvStart(); else if (BTV.want && !BTV.p && BTV.st === 'off') tvPaint('《' + BTV.name + '》', '按「播放」開始');
+  if (BTV.p && BTV.ready){ const s = BTV.p.getPlayerState ? BTV.p.getPlayerState() : -1; if (!BTV.want && s === 1){ BTV.p.pauseVideo(); BTV.loud = false; } else if (BTV.want && !BTV.big && (s === 2 || s === 5 || s === -1) && !(BTV.un && Date.now() - BTV.un < 1500)){ if (BTV.mute || s !== 2) BTV.p.mute(); BTV.p.playVideo(); } if (BTV.want && s === 1){ if (!BTV.mute && BTV.p.isMuted && BTV.p.isMuted() && !BTV.un) tvSound(); BTV.loud = !BTV.mute; BTV.p.setVolume(Math.round(BTV.big ? 80 : Math.pow(Math.max(0.05, Math.min(1, 1 - (d - 14)/52)), 1.4)*75)); } }
+  tvBar();
+}
+function tvBig(on){ if (on && BTV.st === 'bad') return window.open('https://www.youtube.com/watch?v=' + BTV.id, '_blank', 'noopener'); if (on === BTV.big) return; BTV.big = on; if (on){ freeMouse(); BTV.ask = true; } document.body.classList.toggle('tvbig', on); tvTick(); if (on){ BTV.mute = false; tvSound(); } tvPlace(); if (!on) relock(); }
+$('tvm').onclick = () => { if (BTV.st !== 'play'){ BTV.ask = true; BTV.mute = false; if (BTV.p) BTV.p.playVideo(); tvTick(); return; } BTV.mute = !BTV.mute; BTV.un = 0; tvSound(); if (!BTV.mute) BTV.p.playVideo(); $('tvm').blur(); };
+$('tvz').onclick = () => tvBig(true); $('tvq').onclick = () => tvBig(false);
+addEventListener('keydown', e => { if (e.code === 'Escape' && BTV.big){ e.preventDefault(); tvBig(false); } else if ((e.code === 'KeyV' || e.code === 'KeyC') && !e.repeat && BTV.near && !BTV.big && BTV.st !== 'bad' && mode === 'fps' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) e.code === 'KeyC' ? tvBig(true) : $('tvm').onclick(); });
+const BTVE = x => Math.abs(x) < 1e-10 ? 0 : x;
+function tvPlace(){                                          // 把播放器擺到螢幕的位置（算法同 three.js 的 CSS3DRenderer）
+  const w = $('tvw'), o = $('tvo'); if (BTV.big){ w.style.visibility = 'visible'; w.style.perspective = ''; $('tvc').style.transform = o.style.transform = ''; return; }
+  const see = BTV.st === 'play' && mode === 'fps' && BTV.near; w.style.visibility = see ? 'visible' : 'hidden'; if (!see) return;
+  const W = innerWidth, H = innerHeight, f = camera.projectionMatrix.elements[5]*H/2, a = camera.matrixWorldInverse.elements, b = BTV.m.matrixWorld.elements, s = BTV.w/BTV.W, e = BTVE;
+  w.style.perspective = f + 'px'; const c = $('tvc'); c.style.width = W + 'px'; c.style.height = H + 'px';
+  c.style.transform = `translateZ(${f}px) matrix3d(${[a[0], -a[1], a[2], a[3], a[4], -a[5], a[6], a[7], a[8], -a[9], a[10], a[11], a[12], -a[13], a[14], a[15]].map(e)}) translate(${W/2}px,${H/2}px)`;
+  o.style.transform = `translate(-50%,-50%) matrix3d(${[b[0], b[1], b[2], b[3], -b[4], -b[5], -b[6], -b[7], b[8], b[9], b[10], b[11], b[12], b[13], b[14], b[15]].map(e)}) scale(${s})`;
+}
+tvIdle(); setInterval(tvTick, 500);
 // ===== 順暢：靜止的方塊合併繪製、依裝置快慢自動調整畫質 =====
 // 世界有上萬個方塊，一個一個畫會拖垮電腦。站著不動的方塊依材質和位置合併成大塊；原本的方塊留著（移到相機看不到的圖層），
 // 之後只要有誰移動、換材質、隱藏或被拿掉，就把它從大塊裡抽出來改回自己畫，所以遊戲程式不用知道這件事。
@@ -10028,7 +10175,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'19abb40cde', at:0};
+const VER = {id:'6183192e3f', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
@@ -10168,7 +10315,7 @@ renderer.setAnimationLoop(() => {
     updateFollow(dt);
     controls.update();
   } else { updateFPS(dt); updateRitual(dt); }
-  updateView(raw); updateHowto(raw);
+  updateView(raw); updateHowto(raw); camera.updateMatrixWorld(); tvPlace();
   renderer.render(mode === 'interior' ? inScene : scene, camera);
 });
 </script>
