@@ -1940,8 +1940,8 @@ for (let i=0;i<9;i++){
 const SKIN = ['#f1c27d','#e0ac69','#ffdbac','#d9a066'];
 const HAIR = ['#1a1a1a','#2b1d14','#3a2a20'];
 const MASTER={no:0,name:'CK生蠔真人',gender:'男',pers:'掌門',title:'掌門'};
-const ROSTER=window.PACK ? PACK.roster : [[1,"阿福","男","話癆","採藥人"],[2,"小滿","女","好學","書僮"],[3,"老葉","男","溫柔","茶博士"],[4,"青禾","女","溫柔","賣花人"],[5,"石生","男","懶散","漁夫"],[6,"墨白","男","神秘","說書人"],[7,"雲娘","女","熱血","鏢師"],[8,"木青","男","嚴肅","木匠"],[9,"知秋","女","神秘","畫師"],[10,"鐵牛","男","熱血","鐵匠"],[11,"半夏","女","傲嬌","藥童"],[12,"長風","男","話癆","旅人"],[13,"白露","女","好學","抄經人"],[14,"阿原","男","懶散","牧童"],[15,"阿拓","男","嚴肅","晶圓廠掌事"]];
-const isBoss = p => p.no === (window.PACK ? PACK.boss : 15);
+const ROSTER=window.PACK ? PACK.roster : [[1,"菁英弟子","男","熱血","菁英弟子"],[2,"弟子","男","懶散","弟子"],[3,"弟子","男","好學","弟子"],[4,"弟子","女","神秘","弟子"],[5,"弟子","女","嚴肅","弟子"],[6,"弟子","女","嚴肅","弟子"],[7,"弟子","男","嚴肅","弟子"],[8,"弟子","女","熱血","弟子"],[9,"弟子","女","神秘","弟子"],[10,"弟子","男","熱血","弟子"],[11,"弟子","男","神秘","弟子"],[12,"菁英弟子","男","好學","菁英弟子"],[13,"菁英弟子","女","懶散","菁英弟子"],[14,"弟子","男","嚴肅","弟子"],[15,"弟子","男","嚴肅","弟子"],[16,"菁英弟子","女","溫柔","菁英弟子"],[17,"掌事","男","傲嬌","掌事"],[18,"首席大弟子","男","熱血","首席大弟子"],[19,"弟子","男","嚴肅","弟子"],[20,"菁英弟子","女","神秘","菁英弟子"],[21,"弟子","男","話癆","弟子"],[22,"弟子","男","嚴肅","弟子"],[23,"弟子","男","話癆","弟子"],[24,"菁英弟子","男","溫柔","菁英弟子"],[25,"菁英弟子","男","傲嬌","菁英弟子"],[26,"弟子","男","話癆","弟子"],[27,"首席大弟子","男","懶散","首席大弟子"],[28,"弟子","女","神秘","弟子"],[29,"弟子","男","嚴肅","弟子"],[30,"弟子","男","話癆","弟子"],[31,"弟子","男","神秘","弟子"],[32,"弟子","女","嚴肅","弟子"],[33,"菁英弟子","男","傲嬌","菁英弟子"],[34,"弟子","女","話癆","弟子"],[35,"弟子","男","傲嬌","弟子"],[36,"首席大弟子","女","傲嬌","首席大弟子"],[37,"掌事","女","熱血","掌事"],[38,"菁英弟子","男","懶散","菁英弟子"],[39,"掌事","男","熱血","掌事"],[40,"弟子","女","溫柔","弟子"],[41,"菁英弟子","男","傲嬌","菁英弟子"],[42,"弟子","男","溫柔","弟子"],[43,"弟子","女","懶散","弟子"],[44,"弟子","男","熱血","弟子"],[45,"菁英弟子","女","好學","菁英弟子"],[46,"弟子","男","熱血","弟子"],[47,"菁英弟子","男","好學","菁英弟子"],[48,"弟子","女","話癆","弟子"],[49,"弟子","男","溫柔","弟子"],[50,"弟子","女","神秘","弟子"],[51,"弟子","男","神秘","弟子"],[52,"弟子","男","嚴肅","弟子"],[53,"弟子","男","話癆","弟子"],[54,"弟子","女","傲嬌","弟子"],[55,"菁英弟子","女","熱血","菁英弟子"],[56,"弟子","男","神秘","弟子"],[57,"弟子","男","傲嬌","弟子"],[58,"弟子","男","神秘","弟子"],[59,"弟子","男","神秘","弟子"],[60,"弟子","女","好學","弟子"],[61,"弟子","男","神秘","弟子"],[62,"弟子","男","懶散","弟子"],[63,"弟子","男","溫柔","弟子"],[64,"弟子","男","溫柔","弟子"],[65,"菁英弟子","男","話癆","菁英弟子"],[66,"菁英弟子","男","溫柔","菁英弟子"],[67,"菁英弟子","男","懶散","菁英弟子"],[68,"弟子","男","懶散","弟子"],[69,"弟子","男","話癆","弟子"],[70,"弟子","女","好學","弟子"],[71,"菁英弟子","男","神秘","菁英弟子"],[72,"弟子","男","嚴肅","弟子"],[73,"弟子","女","傲嬌","弟子"],[74,"弟子","女","好學","弟子"],[75,"弟子","女","懶散","弟子"],[76,"弟子","男","嚴肅","弟子"],[77,"弟子","男","熱血","弟子"],[78,"弟子","女","傲嬌","弟子"],[79,"弟子","男","話癆","弟子"],[80,"弟子","男","嚴肅","弟子"],[81,"弟子","女","好學","弟子"],[82,"弟子","女","神秘","弟子"],[83,"弟子","男","溫柔","弟子"],[84,"菁英弟子","女","溫柔","菁英弟子"],[85,"菁英弟子","男","好學","菁英弟子"],[86,"菁英弟子","女","話癆","菁英弟子"],[87,"弟子","女","好學","弟子"],[201,"地科長老","女","神秘","傳功長老"],[202,"英文長老","女","溫柔","傳功長老"],[203,"生物長老","男","溫柔","傳功長老"],[204,"生物長老","男","好學","傳功長老"],[205,"數學長老","男","嚴肅","傳功長老"],[206,"國文長老","女","溫柔","傳功長老"],[207,"化學長老","女","溫柔","傳功長老"]];
+const isBoss = p => p.no === (window.PACK ? PACK.boss : 17);
 // ===== 名冊結束 =====
 // 個性：pre 開頭語氣、end 句尾語氣
 const PERS = {
@@ -2026,7 +2026,7 @@ function makeDisciple(isl, color, rec){
   const idx = master ? 13 : elder ? 9 + rec.no % 3 : /首席大弟子/.test(rec.title || '') ? 8 : /掌事/.test(rec.title || '') ? 6 + rec.no % 3 : (rec.no*7) % 12;
   const p = Object.assign(m, {isl, home:isl, color, no:rec.no, name:rec.name, gender:rec.gender, title:rec.title || '', master, state:'walk', timer:0, target:plazaPoint(isl), speed:rand(1.4,2.0), phase:rand(0,10), job:null,
     persKey, pers:PERS[persKey], realmIdx:idx, realm:master ? '大乘期' : REALMS[Math.floor(idx/3)] + ['初期','中期','後期'][idx % 3], mem:[], chatCD:rand(2,12), speaking:0, skills:null, school:''});
-  m.g.add(nameTag(rec.name, master ? '#ffd56a' : '#ffffff', rec.title));
+  m.g.add(rec.name === rec.title ? nameTag(rec.name, titleColor(rec.title)) : nameTag(rec.name, master ? '#ffd56a' : '#ffffff', rec.title));
   if (XMAS && !master && !rec.style && !/首席大弟子/.test(rec.title || '')){            // 聖誕帽（有特殊造型的角色、首席大弟子戴玉冠，不戴）
     const h = m.head, red = mat('#d32f2f'), white = M.snow;
     cube(0.62, 0.12, 0.62, white, 0, 0.56, 0, h, false); cube(0.5, 0.22, 0.5, red, 0, 0.72, 0, h, false);
@@ -2450,12 +2450,13 @@ function closeServant(){
   $('svc').classList.remove('on');
   if (!touchMode && mode !== 'overview'){ try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { if (mode !== 'overview') resumeControl(); }); } catch (e) { if (mode !== 'overview') resumeControl(); } }
 }
-const rankOf = p => /首席大弟子$/.test(p.title || '') ? 'chief' : /掌事$/.test(p.title || '') ? 'lead' : /[精菁]英$/.test(p.title || '') ? 'elite' : 'reg';
+const resNum = n => { const C = '一二三四五六七八九十'; return n <= 10 ? C[n - 1] : (n > 19 ? C[Math.floor(n/10) - 1] : '') + '十' + (n % 10 ? C[n % 10 - 1] : ''); };
+const rankOf = p => /首席大弟子$/.test(p.title || '') ? 'chief' : /掌事$/.test(p.title || '') ? 'lead' : /[精菁]英(弟子)?$/.test(p.title || '') ? 'elite' : 'reg';
 const RES = [], ESUB = {201:'地科', 202:'英文', 203:'生物', 204:'生物2', 205:'數學', 206:'國文', 207:'化學', 208:'禪', 209:'院長', 210:'舞'};      // 住所先登記，模型備好之後由 resReady 一次蓋好；ESUB＝長老編號 → 科目（老師 2027-01-02 15:23 告知），沒填的用「書」
 const ROOM = {reg:{n:4, w:10, d:9, word:'寢'}, elite:{n:2, w:13, d:10, word:'菁英居'}, lead:{n:1, w:22, d:18, word:'掌事居'}, chief:{n:1, w:30, d:21, word:'首席居'}};
 function dormRoom(isl, cx, z, kind, title, ps, color){
-  const R = ROOM[kind], g = isl.g, allow = p => !ps.length || ps.includes(p), zf = z - R.d/2 + (kind === 'lead' ? 8.6 : kind === 'chief' ? 11.5 : R.d), z1 = z + R.d/2;
-  RES.push({kind, isl, x:cx, z, w:R.w, d:R.d, title, sub:ps.length ? ps.map(p => p.name).join('、') : '虛位以待', ps, own:ps.length > 0, allow, color});
+  const R = ROOM[kind], g = isl.g, allow = p => !window.PACK || !ps.length || ps.includes(p), zf = z - R.d/2 + (kind === 'lead' ? 8.6 : kind === 'chief' ? 11.5 : R.d), z1 = z + R.d/2;
+  RES.push({kind, isl, x:cx, z, w:R.w, d:R.d, title, sub:!ps.length ? '虛位以待' : window.PACK ? ps.map(p => p.name).join('、') : `住 ${ps.length} 位`, ps, own:ps.length > 0 && !!window.PACK, allow, color});
   ps.forEach(p => { p.bed = new THREE.Vector3(cx, 0, kind === 'reg' || kind === 'elite' ? z : zf - 4); p.bedIsl = isl; });
   const c = {name:title, isl, cx, z:(zf + z1)/2 + 0.6, w:kind === 'lead' ? 9 : 12, d:z1 - zf - 0.6, plants:[], allow:p => p === ps[0]};
   if (kind === 'lead' && ps[0] && isBoss(ps[0])){ cube(2.2, 0.25, 1.6, mat('#7a4a2a', noiseTex), cx - 2.9, 0.15, z1 - 1.6, g, false); cube(1.8, 0.12, 1.2, mat('#c62828'), cx - 2.9, 0.32, z1 - 1.6, g, false); ps[0].dog = dogServant(isl, cx - 2.9, z1 - 1.6, c); }   // 狗窩
@@ -2471,13 +2472,13 @@ function buildResidences(){
   // 弟子居所峰：一般弟子四人一寢（最下層）、菁英兩人一間、掌事與首席大弟子一人一間（最高層、房間最大）；同一間只住同性別
   const TIER = {reg:'reg', elite:'elite', chief:'chief', lead:'lead'}, rooms = {reg:[], elite:[], lead:[], chief:[]}, full = people.some(p => dormOf(p) === '三才天機');
   for (const grp of full ? ['十方躍龍', '三才天機'] : ['十方躍龍']){
-    const ps = people.filter(p => dormOf(p) === grp), short = grp.slice(2);
+    const ps = people.filter(p => dormOf(p) === grp), short = window.PACK ? grp.slice(2) : '';
     for (const kind of ['reg', 'elite', 'chief', 'lead']){
       const n = ROOM[kind].n, bucket = rooms[TIER[kind]];
       if (kind !== 'reg' && !ps.some(p => rankOf(p) === kind)) bucket.push({title:short + ROOM[kind].word, grp, kind, ps:[], color:grp === '三才天機' ? '#7a6fb0' : '#3f7fb5'});      // 還沒有人升上來：先空著，大家都能參觀
       for (const sex of ['男', '女', '']){
         const list = ps.filter(p => rankOf(p) === kind && (sex ? p.gender === sex : !/[男女]/.test(p.gender || '')));
-        for (let i = 0; i < list.length; i += n) bucket.push({title:short + ROOM[kind].word + '・' + '一二三四五六七八九十'.charAt(bucket.filter(r => r.grp === grp && r.kind === kind).length % 10), grp, kind, ps:list.slice(i, i + n), color:grp === '三才天機' ? '#7a6fb0' : '#3f7fb5'});
+        for (let i = 0; i < list.length; i += n) bucket.push({title:short + ROOM[kind].word + '・' + resNum(bucket.filter(r => r.grp === grp && r.kind === kind).length + 1), grp, kind, ps:list.slice(i, i + n), color:grp === '三才天機' ? '#7a6fb0' : '#3f7fb5'});
       }
     }
   }
@@ -2506,7 +2507,7 @@ function buildResidences(){
     }
     L.items.forEach((j, s) => {
       const e = elders[j] || null, name = ELDER_HOME_NAMES[j % ELDER_HOME_NAMES.length];
-      const spot = compound(ls[k], (s ? 1 : -1)*18.5, name, e ? e.name + '・洞府' : '空置', p => !e || p === e, false, e ? 'e' + e.no : 'slot' + j, e);
+      const spot = compound(ls[k], (s ? 1 : -1)*18.5, name, e ? e.name + '・洞府' : '空置', p => !window.PACK || !e || p === e, false, e ? 'e' + e.no : 'slot' + j, e);
       if (e){ e.homeSpot = spot; e.homeIsl = ls[k]; }
     });
   });
@@ -2608,7 +2609,7 @@ people.filter(p => /首席大弟子/.test(p.title || '')).forEach(styleChief);
 buildResidences();
 // ===== 三八學測戰士：住在文昌殿旁的「寒窗苦讀」廟，平常在書案前苦讀（本機版、網頁版都有） =====
 // [編號, 姓名, 性別, 個性, 稱號, 外型]；網頁版只顯示名字
-const WARRIORS = window.PACK ? PACK.warriors : [];
+const WARRIORS = window.PACK ? PACK.warriors : [[301, '・三八學長', '男', '好學', '三八學測戰士', 'scientist'], [302, '・三八學長', '男', '熱血', '三八學測戰士', 'armor']];
 const TEMPLE = {spots:[]};
 function verticalBoard(parent, x, y, z, text){          // 直式對聯
   const c = document.createElement('canvas'); c.width = 96; c.height = 640;
@@ -6341,7 +6342,7 @@ function resize(){
 // ===== 人物索引：點人物，鏡頭飛過去並一路跟著 =====
 let followP = null;
 const STATE_TXT = {walk:'散步', meditate:'打坐', idle:'閒晃', fly:'御劍中', chat:'聊天', talk:'交談', hit:'被打', summon:'趕去幫忙', toDoor:'趕去幫忙', enter:'進樓閣', inside:'在樓閣裡', watch:'看演武', watchGo:'去演武台', player:'被操控中', down:'暈倒中', rest:'回居所休息', study:'苦讀中', toStudy:'去苦讀', summoned:'被傳喚', copy:'罰抄門規', cliff:'思過中'};
-function personGroup(p){ return p.master ? '掌門' : (p.title ? p.title.replace(/(首席大弟子|掌事|菁英|弟子)$/, '') : p.isl.name); }
+function personGroup(p){ return p.master ? '掌門' : p.name === p.title ? '門派弟子' : (p.title ? p.title.replace(/(首席大弟子|掌事|菁英|弟子)$/, '') : p.isl.name); }
 function renderPeopleIndex(){
   const q = $('pq').value.trim(), list = $('plist'); list.innerHTML = '';
   const ps = people.slice().sort((a, b) => (b.master - a.master) || (a.no - b.no));
@@ -10585,7 +10586,7 @@ const resCan = r => !AUTH || AUTH.role === 'master' || !r.own || (!!player.p && 
 function resReady(){
   const V = (g, x, z) => g.localToWorld(new THREE.Vector3(x, 0, z));
   for (const r of RES){ const g = r.isl.g; g.updateMatrixWorld(true); const zf = RES_OUT[r.kind](g, r); r.b = {name:r.title, color:r.color || '#8a6a3a', isl:{g}, group:g, lx:r.x, lz:zf + 2.4 - 7.8, rel:'', shop:{res:r}, res:r};
-    INFO.push({p:V(g, r.x, zf + 1.5), r:2.4, home:true, title:r.title, hint:'走進「' + r.title + '」' + (r.own ? '' : '（虛位以待，歡迎參觀）'), act:() => resCan(r) ? enterRes(r.b) : toast('🚪「' + r.title + '」不是你的居所，不得擅入')}); }
+    INFO.push({p:V(g, r.x, zf + 1.5), r:2.4, home:true, title:r.title, hint:'走進「' + r.title + '」' + (r.own ? '' : r.owner || r.ps && r.ps.length ? '（歡迎參觀）' : '（虛位以待，歡迎參觀）'), act:() => resCan(r) ? enterRes(r.b) : toast('🚪「' + r.title + '」不是你的居所，不得擅入')}); }
 }
 const RGOLD = {roof:'#d09a2c', wall:'#a8322d', pil:'#e2b552', door:'#7a1a1a', gold:true, stud:true, h:6, n:5, up:true, dw:1.7, dh:3.7};
 const RES_OUT = {
@@ -11179,7 +11180,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'fdf8b2f5e6', at:0};
+const VER = {id:'47c4641c6c', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
@@ -11226,7 +11227,7 @@ function tourAreas(){                                      // 內容從場景和
         ['諾貝爾獎殿堂', '六個獎項的精選得主，以及他們的發現怎麼改變生活。', goGate('諾貝爾獎殿堂')],
         ['探界科技園區', '半導體、光電、能源、醫學影像、科系與職業五個館連成一座園區，巨型器材都可以自己動手調；走到底就是晶圓廠，沿著參觀線看一顆晶片怎麼做出來。', goGate('探界科技園區')],
         ['滄海', '坐船、釣魚，靠近鯨魚、海豚就能認識牠們。', goGate('觀海碼頭')]]],
-        ['找人聊天', [['掌門', SECT + '的掌門，平常在宗門大殿附近走動。', goWho(p => p.master)], ['掃地僧', '身形高大，拿著掃把，在宗門大殿前掃地。', goWho(p => p.title === '掃地僧')], ['晶圓廠長', '黃仁勳（趣味致敬的卡通角色，並非本人），在探界科技園區的廠長室和產線之間走動。', goWho(null, FAB.investor)], ['研究院院長', '躺在物理研究院門口的露天院長室。', goWho(p => p.dean)], [window.PACK ? '江老師' : '街舞老師', '在費曼仙山的舞台上跳街舞，喜歡帶人研究高階物理。', goWho(p => p.dancer)]].filter(r => r[2])]]},
+        ['找人聊天', [['掌門', SECT + '的掌門，平常在宗門大殿附近走動。', goWho(p => p.master)], ['掃地僧', '身形高大，拿著掃把，在宗門大殿前掃地。', goWho(p => p.title === '掃地僧')], ['傳功長老', '教各科的老師，平常在各區走動；住所在後山，照任教科目布置。', goWho(p => p.title === '傳功長老')], ['晶圓廠長', '黃仁勳（趣味致敬的卡通角色，並非本人），在探界科技園區的廠長室和產線之間走動。', goWho(null, FAB.investor)], ['研究院院長', '躺在物理研究院門口的露天院長室。', goWho(p => p.dean)], [window.PACK ? '江老師' : '街舞老師', '在費曼仙山的舞台上跳街舞，喜歡帶人研究高階物理。', goWho(p => p.dancer)]].filter(r => r[2])]]},
     {id:'inst', n:'物理研究院', lv:'進階・想挑戰的人', c:'#4f4a9c', d:'學長做的教學網站：動手模擬、競賽題目、虛擬實驗和大學數學。', first:['從院區大門開始', goGate('物理研究院')],
       how:'走到大樓門口，' + useKey() + '就會打開那一棟的內容。模擬大樓從國中程度就能玩，其他幾棟比較深，高中課程熟了再來。',
       secs:[['每棟樓教什麼', [['模擬大樓', '一百多間可以動手操作的模擬，1 樓國中、2 樓基礎物理、3 到 7 樓選修物理、頂樓競賽。第一次來先逛這棟。'],
@@ -11311,7 +11312,7 @@ if (AUTH && AUTH.role === 'master' && AUTH.db){
     $('svcT').textContent = '🎖️ 弟子階級'; $('svc').classList.add('on', 'rk'); svcButtons('<p>讀取中…</p>');
     let d = null; try { const s = await RK.doc().get(); if (s.exists) d = s.data(); } catch (e) {}
     const now = people.filter(p => p.no > 0 && p.no < 200), C = d ? d.c : now.filter(p => rankOf(p) === 'chief').map(p => p.no), E = d ? d.e : now.filter(p => rankOf(p) === 'elite').map(p => p.no);
-    svcButtons(`<p>目前依據：<b>${esc(d ? d.t : '電腦裡的「段考菁英名單」')}</b>。首席是各班段考物理第一名（同分並列），菁英是物理頂標以上；掌事不變。</p><label for="rkL">名單（填座號，可以整段貼上）</label><textarea id="rkL" rows="6"></textarea>
+    svcButtons(`<p>目前依據：<b>${esc(d ? d.t : '電腦裡的名單')}</b>。首席是各班段考物理第一名（同分並列），菁英是物理頂標以上；掌事不變。</p><label for="rkL">名單（填座號，可以整段貼上）</label><textarea id="rkL" rows="6"></textarea>
 <details><summary>用成績算名單</summary><p>從 Excel 複製「座號、分數」兩欄貼上。分數只在這裡計算，不會存起來。</p><label>考試名稱<input id="rkT" maxlength="30" placeholder="115-1 期末考"></label><label>年級物理頂標<input id="rkV" inputmode="decimal"></label><div class="rk2"><label>3班<textarea id="rkA" rows="4" placeholder="1　88"></textarea></label><label>10班<textarea id="rkB" rows="4" placeholder="1　80"></textarea></label></div><button class="btn" id="rkC">算出名單</button></details>
 <div id="rkM" role="status"></div><button class="btn" id="rkP">核對名單</button><button class="btn gold" id="rkS" disabled>儲存並套用</button>${d ? '<button class="btn" id="rkD">改回電腦名單</button>' : ''}`);
     const L = $('rkL'), M = $('rkM'), S = $('rkS'); let R = null; L.value = RK.text(d ? d.t : '', C, E).trim(); L.oninput = () => { S.disabled = true; M.textContent = ''; };
