@@ -464,6 +464,10 @@ body:has(#fab.rig.on) #tzoomIn,body:has(#fab.rig.on) #tzoomOut,body:has(#fab.rig
 .wqbar{position:sticky;top:-12px;z-index:2;display:flex;justify-content:space-between;background:#241512;border-bottom:1px solid var(--line);margin:-12px -14px 8px;padding:12px 14px;font-size:16px}.wqbar b{color:#ffd56a}.wqbar .hot{color:#ff9a8a;font-weight:700}.wqq{margin:0 0 18px}#tbody textarea{width:100%;box-sizing:border-box;min-height:84px;padding:10px 12px;font:16px/1.6 inherit;font-family:inherit;border-radius:6px;border:1px solid var(--line);background:#fffaf0;color:#2b1a12}#tbody select#wqw{min-height:36px}
 .wqg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}.wqk{border-top:4px solid var(--k);background:rgba(0,0,0,.18);border-radius:6px;padding:8px 12px 12px}.wqk h4{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 6px;font-size:16px;color:#ffe08a}.wqk h4 small,.wqn small{color:var(--muted);font-weight:400}.wqn{padding:18px 0;text-align:center;font-size:16px}.wqi{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:#ffe08a}
 .wqd{margin:8px 0}.wqd summary{cursor:pointer;min-height:36px;line-height:36px;color:#ffe08a}.wqa{padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:6px}.wqa.hot{border-color:#ffb347}.wqa p{margin:4px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}.wqa input{width:72px;min-height:40px;font-size:16px;text-align:center}.wqa small{display:block;margin-top:6px;color:#d8c9a8}
+
+#bootMsg.ph{padding:24px;text-align:center}
+#bootMsg.ph b{font-size:34px}#bootMsg.ph p{margin:12px 0;font:16px/1.7 "PingFang TC","Microsoft JhengHei",sans-serif;color:#e9e2d0}#bootMsg.ph .pc{font-size:22px;font-weight:bold;color:#ffe3a0;margin-top:22px}#bootMsg.ph .sm{font-size:14px;color:#b9b6c8}
+#bootMsg.ph button{margin:14px 0 4px;min-height:52px;padding:0 30px;border:1px solid #e2b552;border-radius:10px;background:#7a2230;color:#ffe9b8;font:bold 18px "PingFang TC","Microsoft JhengHei",sans-serif}
 /* ===== 手機操作（body.touch）：左下移動、右下互動，其餘收起來，中間和上方留給畫面；電腦版不受影響 ===== */
 body.touch.fps #fpsTarget,body.touch.fps #tpause,body.touch.fps:not(.tinfo) #fpsInfo{display:none!important}
 body.touch.fps #fpsInfo{left:12px;top:12px;transform:none;max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#ffe3a0}
@@ -929,18 +933,36 @@ function finishXmas(){
   });
 }
 
-function textCanvas(lines, w, h, bg, border){
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d');
-  if (bg){ g.fillStyle = bg; g.fillRect(0,0,w,h); }
-  if (border){ g.strokeStyle = border; g.lineWidth = 8; g.strokeRect(6,6,w-12,h-12); }
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  lines.forEach(([txt, size, color, y]) => {
-    let s = size; g.font = `bold ${s}px ${KAI}`;
-    while (g.measureText(txt).width > w-40 && s > 12){ s -= 2; g.font = `bold ${s}px ${KAI}`; }
-    g.fillStyle = color; g.fillText(txt, w/2, y);
+// ===== 手機記憶體：看板的圖走近要畫的時候才產生，交給顯示卡後就放掉（全部先畫好要 540 MB，iPhone 會當掉） =====
+const PHONE = matchMedia('(hover: none) and (pointer: coarse)').matches, LZ = {on:new Map(), max:(PHONE ? 40 : 400)*1048576, sum:0};
+function lazyTexs(n, w, h, draw){                          // draw(g1, g2…)：在 w×h 的座標上畫；之後要重畫只要設 needsUpdate
+  const q = PHONE && Math.max(w, h) > 300 ? 0.6 : 1, W = Math.max(1, Math.round(w*q)), H = Math.max(1, Math.round(h*q)), cs = Array(n).fill(null);
+  return cs.map((_, k) => {
+    const t = new THREE.CanvasTexture(null); t.lazy = true; t.anisotropy = 4;
+    Object.defineProperty(t, 'image', {configurable:true, set(){}, get(){
+      if (!cs[k]){ const gs = cs.map((c, i) => { c = cs[i] = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.scale(W/w, H/h); return g; }); draw(...gs); }
+      return cs[k]; }});
+    t.onUpdate = () => { const c = cs[k]; if (c){ cs[k] = null; c.width = c.height = 0; } if (!LZ.on.has(t)){ const b = W*H*16/3; LZ.on.set(t, b); LZ.sum += b; } };
+    t.addEventListener('dispose', () => { if (LZ.on.has(t)){ LZ.sum -= LZ.on.get(t); LZ.on.delete(t); } });
+    return t;
   });
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+}
+const lazyTex = (w, h, draw) => lazyTexs(1, w, h, draw)[0];
+function lazyTrim(){
+  if (LZ.sum <= LZ.max) return; const now = performance.now(); if (now - (LZ.at || -1e9) < 2500) LZ.max = Math.min(LZ.max*1.4, (PHONE ? 90 : 900)*1048576);              // 剛放掉又滿了，表示眼前就要這麼多，別一直重畫
+  LZ.at = now; [...LZ.on.keys()].forEach(t => t.dispose());
+}     // 走過的看板累積太多就全部放掉，看得到的下一格會自己重畫
+function textCanvas(lines, w, h, bg, border){
+  return lazyTex(w, h, g => {
+    if (bg){ g.fillStyle = bg; g.fillRect(0,0,w,h); }
+    if (border){ g.strokeStyle = border; g.lineWidth = 8; g.strokeRect(6,6,w-12,h-12); }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    lines.forEach(([txt, size, color, y]) => {
+      let s = size; g.font = `bold ${s}px ${KAI}`;
+      while (g.measureText(txt).width > w-40 && s > 12){ s -= 2; g.font = `bold ${s}px ${KAI}`; }
+      g.fillStyle = color; g.fillText(txt, w/2, y);
+    });
+  });
 }
 function labelSprite(lines, w, h, sx, sy){
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:textCanvas(lines, w, h, '#3a2216', '#c9962f'), transparent:true}));
@@ -8034,9 +8056,9 @@ $('aview').onclick = () => { const list = $('atlas').classList.contains('list');
 // ----- 全境圖：從高空拍一張真實的仙境（節慶佈置也會拍到），染成古地圖，再疊上可以點的標示 -----
 const MAP = {x:0, z:(LIMZ + 82 + MTN.z - 56)/2, r:(LIMZ + 82 - MTN.z + 56)/2, s:1, cx:0, cz:0, pins:null, sel:null, ptr:new Map(), ready:false};
 function mapPhoto(){
-  const N = Math.min(touchMode ? 2048 : 2560, renderer.capabilities.maxTextureSize), hid = [], fog = [scene.fog.near, scene.fog.far], back = scene.background, ca = renderer.getClearAlpha();
+  const N = Math.min(PHONE ? 1280 : 2560, renderer.capabilities.maxTextureSize), hid = [], fog = [scene.fog.near, scene.fog.far], back = scene.background, ca = renderer.getClearAlpha();
   const hide = o => { if (o.visible){ o.visible = false; hid.push(o); } };
-  hide(SKY); hide(MIST); people.forEach(p => hide(p.g)); clouds.forEach(hide); cranes.forEach(hide); scene.traverse(o => { if (o.isSprite || o.isPoints) hide(o); });
+  hide(SKY); hide(MIST); people.forEach(p => hide(p.g)); clouds.forEach(hide); cranes.forEach(hide); scene.traverse(o => { if (o.isSprite || o.isPoints || o.isMesh && [].concat(o.material).some(m => m.map && m.map.lazy)) hide(o); });      // 招牌從高空看不到，不用為了拍照全部畫出來
   const c = new THREE.OrthographicCamera(-MAP.r, MAP.r, MAP.r, -MAP.r, 1, 500); c.position.set(MAP.x, 160, MAP.z); c.up.set(0, 0, -1); c.lookAt(MAP.x, 0, MAP.z);
   scene.background = null; renderer.setClearAlpha(0); scene.fog.near = 5000; scene.fog.far = 9000; const rt = new THREE.WebGLRenderTarget(N, N), px = new Uint8Array(N*N*4);
   renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, c); renderer.readRenderTargetPixels(rt, 0, 0, N, N, px); renderer.setRenderTarget(null); rt.dispose();
@@ -8204,8 +8226,7 @@ const GATES = [], GATE = {armed:true, on:null};
 const STELE = '"GewuStele","PMingLiU",serif';
 function steleSign(name){                              // 告示：一塊橫放的天然石，兩面刻行書、填金；石色和拱門同一種青灰
   const W = 1024, H = 288, seed = [...name].reduce((a, c) => (a*31 + c.charCodeAt(0)) >>> 0, 7), R = (() => { let s = seed; return () => (s = (s*1664525 + 1013904223) >>> 0)/4294967296; })();
-  const c = document.createElement('canvas'), c2 = document.createElement('canvas'); c.width = c2.width = W; c.height = c2.height = H;
-  const t = new THREE.CanvasTexture(c), t2 = new THREE.CanvasTexture(c2); t.anisotropy = t2.anisotropy = 4;
+  const [t, t2] = lazyTexs(2, W, H, (g, q) => draw(g, q));
   // 石形：上緣有起伏、兩端一高一低，底邊平，立得住
   const w = 3.75, h = 1.06, out = [[-0.9, -1], [-0.45, -0.97], [0.1, -1], [0.55, -0.97], [0.9, -1], [0.98, -0.62], [0.95, -0.1], [1, 0.38], [0.9, 0.74], [0.68, 0.86], [0.42, 0.82], [0.12, 0.97], [-0.2, 0.92], [-0.5, 1.02], [-0.78, 0.86], [-0.93, 0.6], [-0.97, 0.12], [-1, -0.4]]
     .map(([x, y]) => [(x + (R() - 0.5)*0.035)*w, (y + (y > -0.9 ? (R() - 0.5)*0.12 : 0))*h]);
@@ -8214,8 +8235,8 @@ function steleSign(name){                              // 告示：一塊橫放�
   const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv; for (let k = 0; k < P.count; k++){ const nz = N.getZ(k);
     if (Math.abs(nz) > 0.99) U.setXY(k, 0.5 + Math.sign(nz)*P.getX(k)/8, 0.5 + P.getY(k)/2.25); else U.setXY(k, (P.getX(k) + P.getZ(k))*0.3, (P.getY(k) + P.getZ(k)*0.5)*0.3); }
   const px = []; for (let y = 0; y < 18; y++) for (let x = 0; x < 64; x++) px.push(R()); const patch = Array.from({length:9}, () => [R()*64, R()*18, 3 + R()*7, R()]);
-  const draw = () => {
-    const g = c.getContext('2d'), q = c2.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, W, H);
+  const draw = (g, q) => {
+    q.fillStyle = '#000'; q.fillRect(0, 0, W, H);
     px.forEach((v, n) => { const x = n % 64, y = n/64 | 0; let a = 118 + v*34, r = a*0.86, b = a*1.04;                 // 和拱石一樣的方格紋，夾幾片風化的褐色
       for (const [cx, cy, rr, k] of patch) if (Math.hypot(x - cx, (y - cy)*1.6) < rr*(0.7 + v*0.5)){ if (k < 0.6){ r = a*0.98; b = a*0.84; } else { r *= 0.86; a *= 0.88; b *= 0.88; } break; }
       g.fillStyle = `rgb(${r | 0},${a*0.94 | 0},${b | 0})`; g.fillRect(x*16, y*16, 16, 16); });
@@ -8230,9 +8251,9 @@ function steleSign(name){                              // 告示：一塊橫放�
     const pass = (g, col, dx, dy, extra) => { g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.fillStyle = g.strokeStyle = col; let X = x;
       for (const o of L){ if (o.sp){ X += o.sp*z; continue; } const u = z*o.f/100; g.font = `${100*u}px ${STELE}`; const cx = X + o.adv*z/2 - o.s.cx*u + dx, cy = H/2 + (o.k < 1 ? z*0.1 : 0) + 4 - o.s.cy*u + dy, lw = Math.max(0, 8.5 - o.s.th)*0.8*u + extra; if (lw > 0){ g.lineWidth = lw; g.strokeText(o.ch, cx, cy); } g.fillText(o.ch, cx, cy); X += o.adv*z + (o.gap || 0); } };
     pass(g, 'rgba(24,22,20,.92)', -3, -4, 5); pass(g, 'rgba(225,226,220,.55)', 3, 4, 3); pass(g, '#5b3d08', 0, 0, 3); pass(g, '#f2b632', 0.5, 1, 0);                  // 刻痕：上緣暗、下緣受光，裡面填金
-    pass(q, '#a8701a', 0.5, 1, 0); t.needsUpdate = t2.needsUpdate = true;
+    pass(q, '#a8701a', 0.5, 1, 0);
   };
-  draw(); if (document.fonts && document.fonts.load) document.fonts.load('60px GewuStele', name).then(draw, () => {});
+  if (document.fonts && document.fonts.load) document.fonts.load('60px GewuStele', name).then(() => { t.needsUpdate = t2.needsUpdate = true; }, () => {});
   const m = new THREE.Mesh(geo, [new THREE.MeshLambertMaterial({map:t, emissive:'#ffffff', emissiveMap:t2}), mat('#7c8794', stoneTex)]); m.castShadow = true; return m;
 }
 // 門面：星光在藍色拱門裡慢慢往上飄（所有傳送門共用同一組材質，不多花繪製）
@@ -8838,18 +8859,18 @@ const SCI_NET = (() => {
   const g = new THREE.Group(); g.position.set(0, 0, 100); LAND.g.add(g);
   const stele = (txt, x, tilt) => {                    // 立碑：天然石，前後兩面直刻金字
     const W = 256, H = 1024, w = 1.75, h = 5.1, R = (() => { let s = txt.charCodeAt(0)*977 + 13; return () => (s = (s*1664525 + 1013904223) >>> 0)/4294967296; })();
-    const c = document.createElement('canvas'), c2 = document.createElement('canvas'); c.width = c2.width = W; c.height = c2.height = H; const t = new THREE.CanvasTexture(c), t2 = new THREE.CanvasTexture(c2); t.anisotropy = t2.anisotropy = 4;
+    const [t, t2] = lazyTexs(2, W, H, (a, b) => draw(a, b));
     const out = [[-1, -1], [1, -1], [1.02, -0.6], [0.93, -0.2], [0.98, 0.25], [0.9, 0.7], [0.72, 0.97], [0.2, 1.0], [-0.35, 0.98], [-0.8, 0.93], [-0.94, 0.55], [-0.9, 0.1], [-1, -0.35]].map(([a, b]) => [(a*tilt + (b > -0.9 ? (R() - 0.5)*0.09 : 0))*w, b*h]);
     const sh = new THREE.Shape(); out.forEach(([a, b], n) => n ? sh.lineTo(a, b) : sh.moveTo(a, b)); sh.closePath();
     const geo = new THREE.ExtrudeGeometry(sh, {depth:1.4, bevelEnabled:true, bevelThickness:0.3, bevelSize:0.24, bevelSegments:1, curveSegments:1}); geo.translate(0, 0, -0.7);
     const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv; for (let k = 0; k < P.count; k++){ const nz = N.getZ(k); if (Math.abs(nz) > 0.99) U.setXY(k, 0.5 + Math.sign(nz)*P.getX(k)/3.98, 0.5 + P.getY(k)/10.8); else U.setXY(k, (P.getX(k) + P.getZ(k))*0.25, (P.getY(k) + P.getZ(k)*0.5)*0.25); }
     const px = Array.from({length:16*64}, R);
-    const draw = () => { const a = c.getContext('2d'), b = c2.getContext('2d'); b.fillStyle = '#000'; b.fillRect(0, 0, W, H);
+    const draw = (a, b) => { b.fillStyle = '#000'; b.fillRect(0, 0, W, H);
       px.forEach((v, n) => { const k = 116 + v*34; a.fillStyle = `rgb(${k*0.88 | 0},${k*0.95 | 0},${k*1.02 | 0})`; a.fillRect(n%16*16, (n >> 4)*16, 16, 16); });
       [a, b].forEach((q, i) => { q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineJoin = 'round'; q.font = `122px ${STELE}`; [...txt].forEach((ch, n) => { const y = 136 + n*130; if (i){ q.fillStyle = '#9a6416'; q.fillText(ch, W/2, y); return; }
         for (const [col, dx, dy, lw] of [['rgba(24,22,20,.92)', -3, -4, 6], ['rgba(225,226,220,.5)', 3, 4, 4], ['#5b3d08', 0, 0, 4], ['#f2b632', 0, 1, 1]]){ q.fillStyle = q.strokeStyle = col; q.lineWidth = lw; q.strokeText(ch, W/2 + dx, y + dy); q.fillText(ch, W/2 + dx, y + dy); } }); });
-      t.needsUpdate = t2.needsUpdate = true; };
-    draw(); if (document.fonts && document.fonts.load) document.fonts.load('60px GewuStele', txt).then(draw, () => {});
+    };
+    if (document.fonts && document.fonts.load) document.fonts.load('60px GewuStele', txt).then(() => { t.needsUpdate = t2.needsUpdate = true; }, () => {});
     const m = new THREE.Mesh(geo, [new THREE.MeshLambertMaterial({map:t, emissive:'#ffffff', emissiveMap:t2}), mat('#7c8794', stoneTex)]); m.castShadow = true; m.position.set(x, h + 0.7, 0); g.add(m);
     cube(5.4, 0.7, 3.8, mat('#566271', stoneTex), x, 0.35, 0, g); cube(4.6, 0.5, 3, mat('#a3acb4', stoneTex), x, 0.9, 0, g); solidBox(g, x, 0, 5.4, 3.8, 11);
   };
@@ -9076,7 +9097,7 @@ if (towerOn()) (async () => { await trReady(); trPaint(); if (towerBoss()) await
   const bc = document.createElement('canvas'); bc.width = 4; bc.height = 128; { const q = bc.getContext('2d'), l = q.createLinearGradient(0, 0, 0, 128); l.addColorStop(0, '#000'); l.addColorStop(1, '#ffd98a'); q.fillStyle = l; q.fillRect(0, 0, 4, 128); }
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 1.6, 90, 16, 1, true), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(bc), transparent:true, opacity:0.5, depthWrite:false, blending:THREE.AdditiveBlending, fog:false, side:THREE.DoubleSide})); beam.position.y = Y + 11.4 + 45; beam.renderOrder = 3; S.add(beam); GX.beam = beam;
   // 四面：塔名、科別旗、大門
-  const plate = (g, w, h, px, draw, x, y, z) => { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px*h/w); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; const q = c.getContext('2d'), f = () => { draw(q, c.width, c.height); t.needsUpdate = true; }; f(); GX.paint.push(f); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:t, fog:false})); m.position.set(x, y, z); g.add(m); return m; }; GX.paint = [];
+  const plate = (g, w, h, px, draw, x, y, z) => { const ph = Math.round(px*h/w), t = lazyTex(px, ph, q => draw(q, px, ph)); GX.paint.push(() => { t.needsUpdate = true; }); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:t, fog:false})); m.position.set(x, y, z); g.add(m); return m; }; GX.paint = [];
   const down = (q, s, W, H, size, pad) => { q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = `bold ${size}px ${KAI}`; const st = (H - pad*2)/s.length; [...s].forEach((ch, i) => q.fillText(ch, W/2, pad + st*(i + 0.5))); };
   GX.subs.forEach(s => {
     const c = GX.col[s], g = new THREE.Group(); g.rotation.y = GX.dir[s]; S.add(g); const T0 = GX.tiers[0], f0 = T0.r*C8;
@@ -9395,10 +9416,10 @@ if (FEST){
     '選修 IV・電磁一':['電動磁生輝歲月', '雷鳴雲起煥乾坤', '來電迎春'], '選修 V・電磁二與量子':['量子微塵藏宇宙', '星河大象入春風', '見微知著'], '基礎物理':['窮理先從分寸起', '觀天漸見宇宙寬', '萬丈根基'], '補充與延伸':['課外猶藏深道理', '書中更有好山川', '學無止境']}, MC = [['數形相映春光好', '函式初開萬象新', '一元復始'], ['級數層層添喜氣', '機緣處處遇良辰', '步步高升'], ['弧角迴環迎歲月', '向量指引向前程', '圓滿如意'], ['空間開闊乾坤大', '矩陣縱橫歲月新', '四方來福'], ['極限無窮登峻嶺', '微分有道見真章', '積少成多'], ['橢圓雙曲皆成趣', '實數虛根各有家', '萬象歸一']],
     GC = [['深思自有凌雲志', '巧解能開萬仞山', '更上層樓'], ['一題百解心猶喜', '萬理同源意更新', '好學不倦'], ['敢向高峰尋妙理', '肯從小處見真功', '精益求精'], ['獨立思考千般趣', '反覆推敲一字真', '格物致知']],
     JC = [['試管輕搖生百色', '燭光細看有乾坤', '日新月異'], ['動手方知天地理', '用心便見古今春', '樂在其中']], VC = [['一筆推開千古奧', '半生不負九天星', '海闊天空'], ['寸寸微分求至理', '年年積累見大成', '登堂入室']];
-  const paper = (txt, vert) => { const c = document.createElement('canvas'), n = txt.length; c.width = vert ? 96 : n*96 + 24; c.height = vert ? n*88 + 24 : 104; const g = c.getContext('2d');
-    g.fillStyle = '#c8161e'; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#f0c050'; g.lineWidth = 5; g.strokeRect(4, 4, c.width - 8, c.height - 8);
-    g.font = `bold 74px ${KAI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = black; [...txt].forEach((ch, i) => vert ? g.fillText(ch, 48, 56 + i*88) : g.fillText(ch, 60 + i*96, 54));
-    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return new THREE.MeshBasicMaterial({map:t}); };
+  const paper = (txt, vert) => { const n = txt.length, cw = vert ? 96 : n*96 + 24, ch0 = vert ? n*88 + 24 : 104; const t = lazyTex(cw, ch0, g => {
+    g.fillStyle = '#c8161e'; g.fillRect(0, 0, cw, ch0); g.strokeStyle = '#f0c050'; g.lineWidth = 5; g.strokeRect(4, 4, cw - 8, ch0 - 8);
+    g.font = `bold 74px ${KAI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = black; [...txt].forEach((ch, i) => vert ? g.fillText(ch, 48, 56 + i*88) : g.fillText(ch, 60 + i*96, 54)); });
+    return new THREE.MeshBasicMaterial({map:t}); };
   const hang = (g, m, w, h, x, y, z) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y, z); g.add(p); return p; };
   depts.forEach(d => { const X = {j:JC, v:VC}[d.site], [a, b, c] = X ? X[d.math%X.length] : d.site === 'g' ? GC[d.math%GC.length] : d.math != null ? MC[d.math] : COUPLET[d.dept], ma = paper(a, true), mb = paper(b, true), mc = paper(c, false);
     allBuildings.filter(x => x.unit && x.dept === d.dept).forEach(x => { if (x.tower){ if (x.lift === x){ hang(x.group, ma, 0.56, 3.35, 3, 2.7, 5.5); hang(x.group, mb, 0.56, 3.35, -3, 2.7, 5.5); } return; } hang(x.group, ma, 0.46, 2.75, 1.62, 2.25, 4.14); hang(x.group, mb, 0.46, 2.75, -1.62, 2.25, 4.14); hang(x.group, mc, 1.9, 0.48, 0, 3.46, 4.14); }); });
@@ -10095,7 +10116,7 @@ const NYD = {                                                // 十二個攤位�
 };
 if (FEST){
   const L = LAND.g, red = mat('#c8202a', noiseTex), gold = M.gold, Z = PLZ.z, grp = (x, z, r, p = L) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = r; p.add(g); return g; }, dark = '#1a1210';
-  const paper = (txt, vert, bg = '#c8161e', fg = dark) => { const c = document.createElement('canvas'), n = txt.length; c.width = vert ? 96 : n*96 + 24; c.height = vert ? n*88 + 24 : 104; const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#f0c050'; g.lineWidth = 5; g.strokeRect(4, 4, c.width - 8, c.height - 8); g.font = `bold 74px ${KAI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = fg; [...txt].forEach((ch, i) => vert ? g.fillText(ch, 48, 56 + i*88) : g.fillText(ch, 60 + i*96, 54)); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return new THREE.MeshBasicMaterial({map:t}); };
+  const paper = (txt, vert, bg = '#c8161e', fg = dark) => { const n = txt.length, cw = vert ? 96 : n*96 + 24, ch0 = vert ? n*88 + 24 : 104; const t = lazyTex(cw, ch0, g => { g.fillStyle = bg; g.fillRect(0, 0, cw, ch0); g.strokeStyle = '#f0c050'; g.lineWidth = 5; g.strokeRect(4, 4, cw - 8, ch0 - 8); g.font = `bold 74px ${KAI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = fg; [...txt].forEach((ch, i) => vert ? g.fillText(ch, 48, 56 + i*88) : g.fillText(ch, 60 + i*96, 54)); }); return new THREE.MeshBasicMaterial({map:t}); };
   const hang = (g, m, w, h, x, y, z, ry = 0) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y, z); p.rotation.y = ry; g.add(p); return p; }, FU = paper('福', true);
   const CP = {'琅嬛書肆':['開卷春風翻舊頁', '挑燈明月照新書', '開卷有益'], '松風茶舍':['一壺春水松風起', '半盞清茶歲月長', '茶香迎春'], '古早味麵攤':['湯鮮麵滑迎賓客', '火旺爐紅過好年', '熱氣騰騰'], '冰果室':['冰清玉潔甜如蜜', '果熟花開福滿門', '甜甜蜜蜜'], '單車行':['雙輪踏遍春天路', '一路平安萬里風', '一路順風'], '留影軒':['一張笑臉留春色', '萬里江山入鏡頭', '歲歲留影'], '樂器行':['琴聲引得春風到', '笛韻吹開臘月梅', '五音賀歲'], '花店':['花開富貴春常在', '竹報平安福自來', '花開富貴'], '麵包坊':['爐中麥氣三更暖', '案上春香四季甜', '麥香滿屋'], '玩具店':['童心不怕年年長', '笑口常隨日日開', '童心未老'], '文具行':['筆下生花書壯志', '燈前展卷惜春光', '金榜題名'], '天文用品':['抬頭星斗明如鏡', '舉步前程闊似天', '星光滿載'], '豆花店':['石磨轉出團圓味', '瓷碗盛來富貴春', '細水長流'], '郵局':['一紙家書傳喜訊', '千山春色送平安', '見字如面'],
     '聽竹軒':['竹影搖風添雅興', '牌聲入耳樂新春', '和氣致祥'], '濠上觀魚':['水暖池中魚起舞', '春回濠上客忘機', '年年有餘'], '爛柯棋院':['一局未終山色改', '三杯方盡歲華新', '落子無悔']};
@@ -10261,7 +10282,7 @@ function feySolid(x, y, z){                                   // 飛行時撞得
   const grp = (x, y, z, r, p = L) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = r; p.add(g); return g; }, W = (x, y, z) => new THREE.Vector3(x, GY + y, z);
   const cyl = (r0, r1, h, m, x, y, z, g, n = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, h, n), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
   const text = (q, s, x, y, px, c) => { q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = `bold ${px}px ${KAI}`; q.fillStyle = c; q.fillText(s, x, y); };
-  const plate = (g, w, h, px, draw, x, y, z, ry = 0) => { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px*h/w); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; const f = () => { draw(c.getContext('2d'), c.width, c.height); t.needsUpdate = true; }; f(); FY.mk.push(f); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:t})); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; };
+  const plate = (g, w, h, px, draw, x, y, z, ry = 0) => { const ph = Math.round(px*h/w), t = lazyTex(px, ph, q => draw(q, px, ph)); FY.mk.push(() => { t.needsUpdate = true; }); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:t})); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; };
   const glowS = (g, c, s, x, y, z, op = 0.5) => { const o = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:c, transparent:true, opacity:op, depthWrite:false, blending:THREE.AdditiveBlending})); o.scale.set(s, s, 1); o.position.set(x, y, z); g.add(o); return o; };
   // 瀑布：發光的水簾，越往下越淡
   const FT = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const q = c.getContext('2d'); for (let i = 0; i < 90; i++){ q.fillStyle = `rgba(255,255,255,${0.12 + (i%5)*0.13})`; q.fillRect((i*23)%64, (i*67)%256, 1 + i%3, 50 + (i%7)*18); q.fillRect((i*23)%64, (i*67)%256 - 256, 1 + i%3, 50 + (i%7)*18); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })(); FY.fx.push(t => { FT.offset.y = t*0.42 % 1; });
@@ -10295,8 +10316,8 @@ function feySolid(x, y, z){                                   // 飛行時撞得
   // ----- 三座仙山 -----
   for (const p of FY.P){
     const from = p.v > 1 ? M0 : G0, a0 = Math.atan2(from.x - p.x, from.z - p.z), CH = FYL.filter(c => c[0] === p.v), T = mat(p.c, tileTex), T2 = mat(darken(p.c, 0.25), tileTex), g = p.g = grp(p.x, 0, p.z, 0); let k = 0;
-    const gx = 13, gy = Math.ceil(CH.length/gx), cw = 156, chh = 288, cv = document.createElement('canvas'); cv.width = gx*cw; cv.height = gy*chh; const tex = new THREE.CanvasTexture(cv), pos = [], uv = [], idx = []; tex.anisotropy = 8;
-    const draw = () => { const q = cv.getContext('2d'); CH.forEach((c, i) => { const X = i%gx*cw, Y = Math.floor(i/gx)*chh, s = [...c[2].replace(/（.*?）/g, '').replace(/[：，、]/g, '　')], hot = !!c[3], l = q.createLinearGradient(X, Y, X, Y + chh); l.addColorStop(0, hot ? '#ffe9a8' : '#fffaf0'); l.addColorStop(1, hot ? '#ffd37a' : '#efe6cf'); q.fillStyle = l; q.fillRect(X, Y, cw, chh); q.fillStyle = p.c; q.fillRect(X, Y, 9, chh); q.fillRect(X + cw - 9, Y, 9, chh); q.strokeStyle = '#c9962f'; q.lineWidth = 3; q.strokeRect(X + 15, Y + 12, cw - 30, chh - 24); text(q, `第${fyNum(c[1])}章`, X + cw/2, Y + 36, 25, '#a8321f'); const n = s.length <= 6 ? 1 : 2, m = Math.ceil(s.length/n), px = Math.min(n > 1 ? 42 : 50, 214/m); for (let u = 0; u < n; u++) s.slice(u*m, (u + 1)*m).forEach((ch, j) => text(q, ch, X + cw/2 + (n > 1 ? (u ? -1 : 1)*px*0.68 : 0), Y + 62 + (chh - 84)/m*(j + 0.5), px, '#2b1a12')); }); tex.needsUpdate = true; }; draw(); FY.mk.push(draw);
+    const gx = 13, gy = Math.ceil(CH.length/gx), cw = 156, chh = 288, tex = lazyTex(gx*cw, gy*chh, q => draw(q)), pos = [], uv = [], idx = [];
+    const draw = q => { CH.forEach((c, i) => { const X = i%gx*cw, Y = Math.floor(i/gx)*chh, s = [...c[2].replace(/（.*?）/g, '').replace(/[：，、]/g, '　')], hot = !!c[3], l = q.createLinearGradient(X, Y, X, Y + chh); l.addColorStop(0, hot ? '#ffe9a8' : '#fffaf0'); l.addColorStop(1, hot ? '#ffd37a' : '#efe6cf'); q.fillStyle = l; q.fillRect(X, Y, cw, chh); q.fillStyle = p.c; q.fillRect(X, Y, 9, chh); q.fillRect(X + cw - 9, Y, 9, chh); q.strokeStyle = '#c9962f'; q.lineWidth = 3; q.strokeRect(X + 15, Y + 12, cw - 30, chh - 24); text(q, `第${fyNum(c[1])}章`, X + cw/2, Y + 36, 25, '#a8321f'); const n = s.length <= 6 ? 1 : 2, m = Math.ceil(s.length/n), px = Math.min(n > 1 ? 42 : 50, 214/m); for (let u = 0; u < n; u++) s.slice(u*m, (u + 1)*m).forEach((ch, j) => text(q, ch, X + cw/2 + (n > 1 ? (u ? -1 : 1)*px*0.68 : 0), Y + 62 + (chh - 84)/m*(j + 0.5), px, '#2b1a12')); }); }; FY.mk.push(() => { tex.needsUpdate = true; });
     // 山體：中間一根往上長的奇峰，底下收成尖端浮在雲裡
     const top = p.y + p.N*FY.step; { let y = p.y - 1, w = 9.6; for (let i = 0; y < top - 3; i++){ const h = Math.min(6.5, top - 2.2 - y) , o = cyl(w + rnd(-0.4, 0.5), w - 0.6, h + 0.3, rock[i%3], rnd(-0.5, 0.5), y + h/2, rnd(-0.5, 0.5), g, 9); o.rotation.y = rnd(0, 6); for (let j = 0; j < 6; j++){ const u = j*1.05 + rnd(0, 0.6), s = rnd(2.2, 4), b = cube(s, h*rnd(0.8, 1.5), s, rock[(i + j)%3], Math.sin(u)*(w - 0.6), y + h*rnd(0.3, 0.7), Math.cos(u)*(w - 0.6), g); b.rotation.y = u + rnd(-0.4, 0.4); shrub(g, Math.sin(u)*(w + 0.7), y + h*rnd(0.5, 0.95), Math.cos(u)*(w + 0.7), 2.1, j%3 ? leaf : j%2 ? pink[0] : vio); } y += h; w = Math.max(6.4, w - 0.42); }
       y = p.y - 1; w = 9.2; for (let i = 0; i < 5; i++){ const h = 2.9, w2 = w*(0.8 - i*0.04), o = cyl(w2, w, h, rock[i%3], rnd(-0.4, 0.4), y - h/2, rnd(-0.4, 0.4), g, 9); o.rotation.y = rnd(0, 6); y -= h; w = w2; } FY.pl.push({x:p.x, y:top - 1, z:p.z, r:8.4, d:p.N*FY.step + 12}); }
@@ -10443,7 +10464,7 @@ function batchWatch(n){
 }
 // ----- 畫質：自動／流暢／精緻 -----
 const VIEW = {mode:'auto', lv:0, ms:[], good:0, hold:0, frame:0};
-const VIEW_LV = [{px:2, map:4096, every:2, far:1500}, {px:1.25, map:2048, every:3, far:1500}, {px:0.85, map:0, every:0, far:420}, {px:0.6, map:0, every:0, far:230}];
+const VIEW_LV = [PHONE ? {px:1.6, map:1024, every:3, far:700} : {px:2, map:4096, every:2, far:1500}, PHONE ? {px:1.25, map:1024, every:4, far:520} : {px:1.25, map:2048, every:3, far:1500}, {px:0.85, map:0, every:0, far:420}, {px:0.6, map:0, every:0, far:230}];
 const viewKeep = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
 const FOG0 = [scene.fog.near, scene.fog.far];
 function setView(lv){
@@ -10454,11 +10475,11 @@ function setView(lv){
   if (VIEW.mode === 'auto') viewKeep('gewu-lv', lv);
 }
 function viewMode(m){
-  VIEW.mode = m; viewKeep('gewu-view', m); setView(m === 'fast' ? 3 : m === 'fine' ? 0 : Math.min(3, Math.max(SOFT_GL ? 3 : 0, +viewKeep('gewu-lv') || 0)));
+  VIEW.mode = m; viewKeep('gewu-view', m); setView(m === 'fast' || GW.low ? 3 : m === 'fine' ? 0 : Math.min(3, Math.max(SOFT_GL ? 3 : 0, +viewKeep('gewu-lv') || 0)));
   $('viewBtn').textContent = '畫面：' + {auto:'自動', fast:'流暢', fine:'精緻'}[m];
 }
 function updateView(raw){
-  VIEW.frame++; const q = VIEW_LV[VIEW.lv];
+  VIEW.frame++; const q = VIEW_LV[VIEW.lv]; if (VIEW.frame % 40 === 0) lazyTrim();
   if (q.map && VIEW.frame % q.every === 0) renderer.shadowMap.needsUpdate = true;
   const far = mode === 'fps' ? q.far : 1500;                 // 走路時遠處隱入霧中，全景照常
   if (camera.far !== far){ camera.far = far; camera.updateProjectionMatrix(); const s = far < 1500; scene.fog.near = s ? far*0.45 : FOG0[0]; scene.fog.far = s ? far*0.97 : FOG0[1]; }
@@ -10542,7 +10563,7 @@ function updateHowto(){                                   // 看真正的時鐘�
   if (HOW.t <= 0) HOW.el.classList.remove('on'); else howCount();
 }
 // 有新版本時提醒：進站、每 5 分鐘、切回這個分頁時看一次 version.txt；由使用者決定何時更新
-const VER = {id:'78cefac967', at:0};
+const VER = {id:'b9844ebfe4', at:0};
 async function checkVersion(){
   if (WORLD.preview || document.hidden || Date.now() - VER.at < 60000 || $('newver')) return; VER.at = Date.now();
   try { const r = await fetch('version.txt?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if (!/^[0-9a-f]{10}$/.test(v) || v === VER.id || $('newver')) return;
@@ -10695,7 +10716,15 @@ window.GW = {live: location.hostname === 'ckboy7788.github.io', fb:null, booted:
   const FB = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-', KEEP = 'gewu-member';
   const store = v => { try { v === null ? localStorage.removeItem(KEEP) : v === undefined || localStorage.setItem(KEEP, v); return localStorage.getItem(KEEP); } catch (e) { return null; } };
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  const boot = () => { if (GW.booted) return; GW.booted = true; const s = document.createElement('script'); s.textContent = document.getElementById('worldSrc').textContent; document.body.append(s); if (!GW.noGL) document.getElementById('bootMsg').remove(); };
+  const run = () => { const s = document.createElement('script'), src = document.getElementById('worldSrc'); s.textContent = src.textContent; src.remove(); document.body.append(s); s.textContent = ''; if (!GW.noGL) document.getElementById('bootMsg').remove(); };
+  // 手機：場景載入前先看到「建議用電腦開」，按了才載入。當掉時記號會留著，下次改用最省的畫面
+  const PH = matchMedia('(hover: none) and (pointer: coarse)').matches, TRY = 'gewu-try', mark = v => { try { v === null ? localStorage.removeItem(TRY) : v === undefined || localStorage.setItem(TRY, v); return localStorage.getItem(TRY); } catch (e) { return null; } };
+  const boot = () => {
+    if (GW.booted) return; GW.booted = true; if (!PH) return run();
+    const fell = +mark() || 0, m = document.getElementById('bootMsg'); m.className = 'ph'; m.innerHTML = '<div><b>格物仙境</b><p class="pc">建議同學用電腦開</p><p>螢幕大，走路和看題目比較方便。</p><button type="button">用手機進去</button><p class="sm"></p></div>';
+    m.querySelector('.sm').textContent = fell ? '上次沒有開成功，這次改用最省的畫面。還是進不去的話，請先關掉其他分頁，或改用電腦。' : '卡住的話，先關掉其他分頁再試。';
+    m.querySelector('button').onclick = () => { GW.low = fell > 0; mark(fell + 1); m.className = ''; m.textContent = '入山中…'; addEventListener('pagehide', () => mark(null)); setTimeout(() => mark(null), 30000); setTimeout(run, 120); };
+  };
   const load = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error('連不到登入服務，請檢查網路')); document.head.append(s); });
   const late = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('登入服務太久沒有回應，請再試一次')), ms))]);
   GW.ready = !GW.live ? Promise.resolve(null) : (async () => { await load(FB + 'app-compat.js'); await Promise.all([load(FB + 'auth-compat.js'), load(FB + 'firestore-compat.js')]);
